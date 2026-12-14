@@ -1,0 +1,508 @@
+"""Local scientific integrity triage, version 1.0. Never modify input files."""
+
+import argparse
+import csv
+import hashlib
+import io
+import json
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+from collections import Counter
+from datetime import datetime, timezone
+from importlib.metadata import distributions
+from pathlib import Path
+from zipfile import ZipFile
+
+BASE = Path(__file__).resolve().parent
+V = BASE / "vendor"
+sys.path.extend(str(p) for p in (V, V / "geng", V / "integrity"))
+import blot_gel_lane_audit
+import claims
+import geng_check
+import interval_check
+import paperconan
+import profiles
+import raw
+import stats_check
+import vision
+from fingerprints import Fingerprints
+from PIL import Image
+from reports import publish
+from verify import seal
+
+PICTURES = {".png", ".jpeg", ".jpg", ".tiff", ".tif", ".bmp", ".webp"}
+TABLES = {".csv", ".tsv", ".xlsx", ".xlsm", ".xls", ".xlsb", ".pdf", ".docx"}
+
+
+def sha(p):
+    with p.open("rb") as f:
+        return hashlib.file_digest(f, "sha256").hexdigest()
+
+
+def save(path, obj):
+    path.write_text(
+        json.dumps(obj, ensure_ascii=False, indent=2, default=str), encoding="utf-8"
+    )
+
+
+class Audit:
+    def __init__(self, args, tmp):
+        self.args = args
+        self.out = args.out
+        self.tmp = tmp
+        self.hits = []
+        self.gaps = []
+        self.meta = {}
+        self.ids = {}
+        self.images = 0
+        self.flow = []
+        self.readsets = []
+        self.curves = {}
+        self.matrices = []
+        self.cover = {
+            "sparse pairs": 0,
+            "FCS pairs": 0,
+            "FASTQ pairs": 0,
+            "sequence_overlap": [],
+            "text statistics": {},
+            "blots": [],
+        }
+        self.gallery = vision.Gallery(self)
+        self.fp = Fingerprints(self)
+
+    def hit(self, test, locations, details, image=None):
+        self.hits.append(
+            dict(
+                id=f"E{len(self.hits) + 1:05d}",
+                test=test,
+                locations=locations,
+                details=details,
+                image=image,
+            )
+        )
+
+    def skip(self, test, source, reason):
+        self.gaps.append(dict(check=test, source=source, reason=reason))
+
+    def attempt(self, test, source, func):
+        try:
+            return func()
+        except (Exception, SystemExit) as e:
+            self.skip(test, source, f"{type(e).__name__} {e}")
+
+    def add_csv(self, data, name):
+        key = f"in{len(self.ids):04d}.csv"
+        (self.tmp / key).write_bytes(data)
+        self.ids[key] = name
+        self.fp.table(name, csv.reader(io.StringIO(data.decode("utf-8-sig"))))
+
+    def geng_hits(self, name, items):
+        for x in items:
+            self.hit(
+                "reporting / " + x["type"],
+                [name, x.get("location", "")],
+                x.get("stat", x),
+            )
+
+    def text_stats(self, name, text):
+        reported = stats_check.extract_reported_tests(text)
+        hits = stats_check.check_reported_tests(
+            text, name, geng_check.chi_square_pvalue
+        )
+        hits += stats_check.check_effect_sizes(text, name)
+        hits += interval_check.check_text_intervals(text, name)
+        self.cover["text statistics"][name] = dict(
+            reported_tests=len(reported), characters=len(text)
+        )
+        self.geng_hits(name, hits)
+
+    def word(self, name, p):
+        result = geng_check.analyze(str(p))
+        key = f"manuscript-{len(self.cover['text statistics'])}.json"
+        save(self.out / key, result)
+        self.cover["text statistics"][name] = dict(raw=key, counts=result["stats"])
+        self.geng_hits(name, result["findings"])
+
+    def image(self, p, name):
+        if p.suffix.lower() in (".tif", ".tiff"):
+            self.attempt("TIFF tags", name, lambda: raw.tiff(self, p, name))
+        with Image.open(p) as im:
+            self.meta[name].update(mode=im.mode, size=list(im.size))
+            self.gallery.add(name, im)
+            if self.args.channels and im.mode in ("RGB", "RGBA"):
+                for channel, plane in zip("RGB", im.split()[:3]):
+                    if plane.getextrema()[0] != plane.getextrema()[1]:
+                        self.gallery.add(name + " channel " + channel, plane)
+        if p in self.args.blot:
+            r = blot_gel_lane_audit.run([str(p)], self.args.lanes, 3.0, 6)
+            self.cover["blots"].append(name)
+            for x in r["findings"]:
+                self.hit(x["method"], [name, x["location"]], x["statistics"])
+
+    def ingest(self, p):
+        name = str(p)
+        ext = p.suffix.lower()
+        stat = p.stat()
+        self.meta[name] = m = dict(bytes=stat.st_size, modified_ns=stat.st_mtime_ns)
+        if stat.st_size > self.args.max_mb * 1000000:
+            raise ValueError("larger than --max-mb, skipped before hashing")
+        m["sha256"] = sha(p)
+        for k, v in self.meta.items():
+            if k != name and v.get("sha256") == m["sha256"]:
+                self.hit("identical bytes", [k, name], dict(sha256=m["sha256"]))
+                break
+        if ext in (".xlsx", ".xlsm", ".xlsb", ".docx", ".prism", ".pptx"):
+            raw.archive_ok(p)
+        if p in self.args.claims:
+            claims.run(self, p, name)
+            return
+        if p.name in ("matrix.mtx", "matrix.mtx.gz"):
+            if self.args.mode == "deep":
+                profiles.run(self, p, name)
+            else:
+                self.skip(
+                    "sparse counts", name, "use deep mode with features and barcodes"
+                )
+            return
+        if p.name in (
+            "features.tsv",
+            "barcodes.tsv",
+            "features.tsv.gz",
+            "barcodes.tsv.gz",
+        ) and any(
+            str(p.parent / t) in self.selected for t in ("matrix.mtx", "matrix.mtx.gz")
+        ):
+            m["role"] = "sparse matrix companion"
+            return
+        if ext in TABLES:
+            key = f"in{len(self.ids):04d}" + ext
+            stage = self.tmp / key
+            shutil.copyfile(p, stage)
+            if sha(stage) != m["sha256"]:
+                stage.unlink()
+                raise ValueError("file changed during staging")
+            self.ids[key] = name
+        if ext in (".xlsx", ".xlsm"):
+            raw.workbook(self, p, name)
+        elif ext in (".xls", ".xlsb"):
+            from python_calamine import CalamineWorkbook
+
+            with CalamineWorkbook.from_path(str(p)) as wb:
+                for s in wb.sheet_names:
+                    self.fp.table(
+                        name + "::" + s,
+                        wb.get_sheet_by_name(s).to_python(skip_empty_area=False),
+                    )
+        elif ext in (".csv", ".tsv"):
+            with p.open(encoding="utf-8-sig", newline="") as f:
+                self.fp.table(
+                    name, csv.reader(f, delimiter="\t" if ext == ".tsv" else ",")
+                )
+        elif ext == ".prism":
+            raw.prism(self, p, name)
+        elif ext == ".pzfx":
+            raw.pzfx(self, p, name)
+        elif ext == ".pdf":
+            raw.pdf(self, p, name)
+        elif ext in (".docx", ".pptx"):
+            with ZipFile(p) as z:
+                raw.media(
+                    self, z, name, "word/media/" if ext == ".docx" else "ppt/media/"
+                )
+            if ext == ".docx":
+                self.word(name, p)
+            else:
+                self.skip(
+                    "PPTX",
+                    name,
+                    "embedded images only. Check slide crops, labels and transforms manually",
+                )
+        elif ext in (".tex", ".txt", ".md"):
+            self.text_stats(name, p.read_text(encoding="utf8"))
+        elif ext in PICTURES:
+            self.image(p, name)
+        elif ext == ".fcs" or name.lower().endswith(
+            (".fq", ".fastq", ".fq.gz", ".fastq.gz")
+        ):
+            if self.args.mode != "deep":
+                self.skip("raw events or reads", name, "use --mode deep")
+            elif ext == ".fcs":
+                raw.fcs(self, p, name)
+            else:
+                raw.reads(self, p, name)
+        else:
+            self.skip("contents", name, "unsupported format. Hash only")
+
+    def pc(self):
+        if not self.ids:
+            return
+        d = self.out / "tables"
+        cmd = [
+            sys.executable,
+            "-B",
+            "-E",
+            "-s",
+            "-m",
+            "paperconan",
+            str(self.tmp),
+            "--out",
+            str(d),
+            "--profile",
+            "forensic",
+            "--no-html",
+        ]
+        r = subprocess.run(
+            cmd, cwd=V, capture_output=True, text=True, timeout=self.args.timeout
+        )
+        (self.out / "table-engine.log").write_text(r.stdout + r.stderr)
+        if not (d / "scan.json").is_file():
+            raise RuntimeError("No scan.json. See table-engine.log")
+        z = json.loads((d / "scan.json").read_text())
+        self.cover["PaperConan"] = {
+            "status": z["scan_status"],
+            **z["coverage"],
+            "omitted": z.get("findings_omitted"),
+            "exit": r.returncode,
+        }
+        if (
+            z["scan_errors"]
+            or r.returncode
+            or z.get("findings_omitted")
+            or z["coverage"].get("truncated")
+            or z["coverage"].get("limitations")
+            or z["coverage"].get("sheets_skipped")
+            or z["coverage"].get("blocks_skipped")
+        ):
+            self.skip(
+                "table engine",
+                "tables/scan.json",
+                "Check coverage, scan errors and omitted entries",
+            )
+        if not z["coverage"]["blocks_analyzed"]:
+            self.skip("table engine", "all tables", "No eligible blocks detected")
+        compact = (
+            self.attempt(
+                "table prefilter",
+                "tables/scan.json",
+                lambda: paperconan.distill_findings_for_review(z),
+            )
+            or []
+        )
+        save(self.out / "prefilter.json", compact)
+        self.cover["prefilter"] = dict(
+            Counter(str(x.get("prefilter")) for x in compact)
+        )
+        for i, b in enumerate(z["relations_blocks"]):
+            for group in paperconan.BLOCK_FINDING_GROUPS:
+                for j, x in enumerate(b.get(group, [])):
+                    self.pc_item(
+                        x,
+                        [self.ids.get(b["file"], b["file"]), b["sheet"]],
+                        f"relations_blocks/{i}/{group}/{j}",
+                        b["block"],
+                        group,
+                    )
+        for group in (
+            "cross_sheet_findings",
+            "digit_distribution",
+            "decimal_endings",
+            "decimal_tail_clusters",
+        ):
+            for j, x in enumerate(z[group]):
+                loc = [
+                    self.ids.get(x[k], x[k])
+                    for k in ("file_a", "file_b", "file", "label")
+                    if x.get(k)
+                ]
+                self.pc_item(x, loc, f"{group}/{j}", {}, group)
+
+    def pc_item(self, x, loc, ptr, block, group):
+        loc = [
+            self.ids.get(str(t).split("::")[0], t)
+            + (
+                "::" + t.split("::", 1)[1]
+                if "::" in str(t) and str(t).split("::")[0] in self.ids
+                else ""
+            )
+            if isinstance(t, str)
+            else t
+            for t in loc
+        ]
+        detail = {
+            k: v
+            for k, v in x.items()
+            if k
+            in (
+                "kind",
+                "rule",
+                "n",
+                "p",
+                "p_adj",
+                "sheet",
+                "sheet_a",
+                "sheet_b",
+                "row_a",
+                "row_b",
+                "col_a",
+                "col_b",
+                "col",
+                "label",
+                "prefilter_reason",
+                "profile_action",
+                "false_positive_context",
+            )
+        }
+        detail.update(pointer="tables/scan.json#/" + ptr, block=block)
+        self.hit("table / " + str(x.get("kind", group)), loc, detail)
+
+    def run(self, files):
+        self.selected = set(map(str, files))
+        for p in files:
+            self.attempt("ingest", str(p), lambda: self.ingest(p))
+        self.fp.finish()
+        self.cover["selection"] = dict(
+            requested_files=len(files),
+            unsupported=[g["source"] for g in self.gaps if g["check"] == "contents"],
+            eligible_table_inputs=len(self.ids),
+            raw_flow_files=len(self.flow),
+            fastq_files=len(self.readsets),
+            sparse_matrices=len(self.matrices),
+            manual_only=[
+                "claim interpretation and independent reproduction",
+                "authorship and intent",
+                "AI image generation",
+                "clinical or biological plausibility",
+                "raw Prism analysis links and exclusion decisions",
+                "population identity and clinical linkage",
+            ],
+        )
+
+        self.attempt("PaperConan", "staged tables", self.pc)
+        self.attempt("registration", "gallery", self.gallery.scan)
+        for path, m in self.meta.items():
+            if (
+                "sha256" in m
+                and self.attempt("rehash", path, lambda: sha(Path(path))) != m["sha256"]
+            ):
+                self.skip(
+                    "INVALIDATED",
+                    path,
+                    "Source changed or unavailable. Discard dependent results and rerun",
+                )
+        data = dict(
+            version="1.0",
+            utc=datetime.now(timezone.utc).isoformat(),
+            args=vars(self.args),
+            inputs=self.meta,
+            staged_aliases=self.ids,
+            coverage=self.cover,
+            gaps=self.gaps,
+            signals=self.hits,
+            python=sys.version,
+            dependencies={d.name: d.version for d in distributions()},
+            code={
+                str(p.relative_to(BASE)): sha(p)
+                for p in sorted(BASE.rglob("*"))
+                if p.is_file()
+                and (p.suffix in (".py", ".R", ".txt") or p.name in ("run", "check"))
+            },
+        )
+        save(self.out / "audit.json", data)
+        publish(self.out, data)
+        seal(self.out)
+        print(
+            f"{len(self.meta)} files | {len(self.hits)} screening observations | {len(self.gaps)} limitations | {self.out}/index.html"
+        )
+
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("inputs", type=Path, nargs="+")
+    p.add_argument(
+        "--out", type=Path, required=True, help="new directory outside inputs"
+    )
+    p.add_argument("--mode", choices=["quick", "full", "deep"], default="full")
+    p.add_argument(
+        "--seeds",
+        default="0,1,2,3,7,10,11,12,21,42,99,100,123,321,777,1000,1234,2020,2021,2022,2023,2024,2025,2026,12345,123456,123456789",
+    )
+    p.add_argument("--window", type=int, default=12)
+    p.add_argument("--offset", type=int, default=8)
+    p.add_argument(
+        "--atol",
+        type=float,
+        default=0.0,
+        help="absolute tolerance in measurement units",
+    )
+    p.add_argument("--pages", type=int, default=40)
+    p.add_argument("--max-images", type=int, default=48)
+    p.add_argument("--max-mb", type=int, default=200)
+    p.add_argument("--timeout", type=int, default=300)
+    p.add_argument(
+        "--channels",
+        action="store_true",
+        help="also compare nonconstant RGB channels of standalone images",
+    )
+    p.add_argument(
+        "--claims",
+        type=Path,
+        action="append",
+        default=[],
+        help="explicit five-column claims CSV, also supplied as an input",
+    )
+    p.add_argument("--blot", type=Path, action="append", default=[])
+    p.add_argument("--lanes", type=int)
+    a = p.parse_args()
+    try:
+        a.seeds = list(dict.fromkeys(map(int, a.seeds.split(","))))
+    except ValueError:
+        p.error("comma-separated integer seeds required")
+    if (
+        min(a.seeds) < 0
+        or max(a.seeds) > 4294967295
+        or not 10 <= a.window <= 200
+        or not 0 <= a.offset <= 512
+        or len(a.seeds) * (a.offset + 1) * 9 * a.window > 2500000
+        or not 0 <= a.atol < 1e30
+    ):
+        p.error("invalid RNG grid or excessive memory")
+    if min(a.pages, a.max_images, a.max_mb, a.timeout) < 1:
+        p.error("use positive resource limits")
+    a.out = a.out.resolve()
+    paths = set()
+    for f in a.inputs:
+        if f.is_symlink() or not f.exists():
+            p.error(f"absent or linked input {f}")
+        f = f.resolve()
+        if f.is_dir() and (f == a.out or f in a.out.parents):
+            p.error("output inside scanned directory")
+        for item in [f] if f.is_file() else f.rglob("*"):
+            if item.is_symlink():
+                p.error(f"linked input {item}. Provide explicit source files")
+            if item.is_file() and item.name != ".DS_Store":
+                paths.add(item)
+    a.claims = [x.resolve() for x in a.claims]
+    if any(x not in paths for x in a.claims):
+        p.error("include claims among inputs")
+    a.blot = [x.resolve() for x in a.blot]
+    if a.blot and (
+        not a.lanes
+        or a.lanes < 2
+        or any(x not in paths or x.suffix.lower() not in PICTURES for x in a.blot)
+    ):
+        p.error("specify input blot images and actual --lanes >=2")
+    if not paths:
+        p.error("no files")
+    os.umask(0o077)
+    if a.out.exists():
+        p.error("choose a new --out directory")
+    a.out.mkdir(parents=True)
+    with tempfile.TemporaryDirectory() as d:
+        Audit(a, Path(d)).run(sorted(paths))
+
+
+if __name__ == "__main__":
+    main()

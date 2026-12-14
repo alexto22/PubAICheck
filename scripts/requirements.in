@@ -1,0 +1,13 @@
+numpy
+scipy
+openpyxl
+python-calamine
+pdfplumber
+python-docx
+pillow>=12
+pypdfium2>=5
+opencv-python-headless
+flowio
+tifffile
+defusedxml
+pyyaml

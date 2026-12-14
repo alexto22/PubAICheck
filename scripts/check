@@ -1,0 +1,4 @@
+#!/bin/sh
+set -eu
+here=$(cd "$(dirname "$0")" && pwd)
+exec "${FORENSICS_PYTHON:-$HOME/.local/share/scientific-forensics/v1/bin/python}" -B -E -s "$here/verify.py" "$@"

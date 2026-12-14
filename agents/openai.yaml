@@ -1,0 +1,4 @@
+interface:
+  display_name: "Scientific Forensics"
+  short_description: "Audit scientific data, figures and experimental provenance"
+  default_prompt: "Use $scientific-forensics to audit the available research files and report reproducible concerns, alternative explanations and coverage gaps."

@@ -10,7 +10,7 @@ Keep sealed observations and prior versions intact. Use linked group decisions b
 ./scripts/check /case/scan --issues /case/issues.json --complete
 ```
 
-The first command creates a new template. Replace template text and copy the object per independent case. Use distinct IDs. For a manual finding, give precise accessible sources and leave signals empty. Cross-link related issues without combining different questions. Legacy v1 reviews remain usable with legacy runs. A pass checks source hashes, sealed outputs, IDs, structural consistency and completeness when requested. It cannot confirm a statement from an external source.
+The first command creates a new template. Replace template text and copy the object per independent case. Use distinct IDs. For a manual finding, give precise accessible sources and leave signals empty. Cross-link related issues without combining different questions. Review files using schema version 1 remain compatible with scans in that format. A pass checks source hashes, sealed outputs, IDs, structural consistency and completeness when requested. It cannot confirm a statement from an external source.
 
 ## Make one decision for related observations
 

@@ -19,7 +19,7 @@ Read the slide without the footer. Can someone identify what to look at, why it 
 
 ## Reusable local layout
 
-Use scripts/evidence_slides.py with Python 3.10+, ReportLab, Pillow and pypdfium2. The Codex primary runtime includes these on this Mac. Keep the case-specific builder in the case analysis folder. Import the helper from the installed skill via PYTHONPATH. Supply a new output directory. No case data belongs in the skill.
+Use `scripts/evidence_slides.py` with the [PubpeerCheck reporting environment](MAINTENANCE.md). Keep the case-specific builder in the case analysis folder. Import the helper from the installed skill via PYTHONPATH. Supply a new output directory. No case data belongs in the skill.
 
     from evidence_slides import Deck, nav
     deck = Deck(output_directory, document_title)
@@ -44,11 +44,11 @@ Use the concise visual structure of a scientific evidence post. Lead with a spec
 
 One material point per slide, even for linked issues. Show the published reading beside the proposed alternative, with the best countercheck and the remaining limit. Separate explained reuse, confirmed errors, unresolved discrepancies, possible invention and possible misrepresentation. State the impact separately. Give brief chat takeaways plus the PDF for follow-up explanations. Keep detector details in the technical record.
 
-## Worked layout options for version 2
+## Layouts for individual findings
 
 Start on the first finding. Skip a generic title slide. When an orientation page is necessary, give the answer there. Put a different issue on its own page even if both came from one article. A frequent reader question is “How do you know?” Answer it on the page. A claim about a reversed group needs both group names and the independent anchor visible before any proposed relabelling. Place uncertainty alongside the observation. Avoid general accusations or vague adjectives.
 
-Use the new helpers for source-based slides. Coordinates for excerpt are native image pixels, distinct from pic's legacy 800-pixel coordinates. Keep text and table values outside the screenshot. Label added marks and any reformatted or rounded contents.
+Use the layout helpers for source-based slides. Coordinates for excerpt are native image pixels, distinct from pic's legacy 800-pixel coordinates. Keep text and table values outside the screenshot. Label added marks and any reformatted or rounded contents.
 
     deck.head(article_and_panel, observation)
     deck.excerpt(png, native_box, 40, 145, 335, circles=[(cx, cy, rx, ry)])
@@ -63,7 +63,7 @@ Can a new reader identify the exact two things being compared, see the marked ev
 
 ## Make a deck without writing a Python script
 
-Use the reviewed v2 issues and original scan. The first command writes a skeleton with the eligible issues only. It omits unreviewed, cosmetic, explained and internal cases. Set title, ISO date, scope and limitations. Fill in evidence for each page. Keep the main findings ahead of clarifications. A report with no eligible issue contains a scope page only.
+Use the reviewed issues (JSON schema version 2) and the original scan. The first command writes a skeleton with the eligible issues only. It omits unreviewed, cosmetic, explained and internal cases. Set title, ISO date, scope and limitations. Fill in evidence for each page. Keep the main findings ahead of clarifications. A report with no eligible issue contains a scope page only.
 
 ```sh
 ./scripts/present /case/scan --issues /case/issues.json --init-plan /case/layout.json

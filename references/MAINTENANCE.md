@@ -1,13 +1,15 @@
 # Maintenance and provenance
 
-Use Python 3.12 on this Mac at ~/.local/share/scientific-forensics/v1/bin/python. Set FORENSICS_PYTHON to a compatible absolute interpreter path for a different environment. For a fresh install use a new isolated environment and scripts/requirements.txt from the skill root. Never replace an existing working environment in place.
+Run these commands from the PubpeerCheck root directory with Python 3.12. If you already have a working environment, use its interpreter or create a separate environment in a new directory.
 
 ```sh
-python3.12 -m venv /path/to/new-environment
-export FORENSICS_PYTHON=/path/to/new-environment/bin/python
-"$FORENSICS_PYTHON" -m pip install -r scripts/requirements.txt
-"$FORENSICS_PYTHON" -B tests/acceptance.py
+python3.12 -m venv .venv
+.venv/bin/python -m pip install -r scripts/requirements.txt
+.venv/bin/python -m pip install reportlab
+./scripts/doctor
 ```
+
+The launchers default to `.venv/bin/python`. To use another interpreter, set `PUBPEERCHECK_PYTHON` to its absolute path. For a separate PDF environment, set `PUBPEERCHECK_REPORT_PYTHON` to an interpreter with openpyxl, Pillow, pypdfium2 and ReportLab. The PDF builder accepts three TrueType font paths via `fonts=`.
 
 ## Upstream components
 
@@ -27,37 +29,37 @@ Keep new releases staged, review diffs and licences, rerun tests with new synthe
 
 ## Regression suites
 
-Use the isolated interpreter in place of python. Run from this directory's parent (the skill root).
+Run these commands from the PubpeerCheck root directory. Substitute your interpreter path if you chose a different environment.
 
 ```sh
-python -B tests/acceptance.py
-python -B tests/extended.py
-python -B tests/guardrails.py
-python -B tests/linked.py
-python -B tests/challenge.py
+.venv/bin/python -B tests/acceptance.py
+.venv/bin/python -B tests/extended.py
+.venv/bin/python -B tests/guardrails.py
+.venv/bin/python -B tests/linked.py
+.venv/bin/python -B tests/challenge.py
 ```
 
 Each creates disposable synthetic inputs and outputs. For the first, second and fourth, pass an existing empty folder to retain them. The first suite covers end-to-end file intake, transformed imagery, event subsets, read overlap, known controls, malformed files and source preservation. The extended suite covers transcribed arithmetic, exclusion of methods-only signals, vector geometry, count matrices and RNG grid boundaries. The R test runs only when Rscript is available. The guardrails suite changes its own disposable inputs and output to test integrity verification. The challenge suite checks a fixed field with 13 transformations and six independent fields, plus 21 seeded Python/NumPy streams and a seed outside the configured grid. Synthetic tests are part of development. None estimate external accuracy.
 
 For historical reproducibility of the archived upstream checks only, obtain the pinned repositories above in a separate temporary environment. Copy PaperConan tests build_fixture.py and test_{grim,grim_e2e,block_value_duplication,row_relations,relations_tolerance,within_row_shared_fraction}.py and HoneyMeta tests test_{v16,v17,table_math,summary_tables,numbering}.py into a common tests directory. Place HoneyMeta's testdoc next to that directory and copy scripts/vendor/geng to the adjacent scripts directory. With pytest 9.2.0 and xlwt 1.3.0 available, put the skill's scripts/vendor on PYTHONPATH and run python -m pytest -q tests there. Review any new upstream code before execution. The 135 selected tests check the pinned table and reporting engines. They do not validate every upstream option.
 
-Run these additional suites in the same isolated environment. Use the launcher defaults on this Mac or export FORENSICS_PYTHON first.
+Run the remaining PubpeerCheck suites in the same isolated environment.
 
 ```sh
-python -B tests/relations.py
-python -B tests/field.py
-python -B tests/decisions.py
-python -B tests/reconciliation.py
-python -B tests/presentation.py
-python -B tests/batch.py
-python -B tests/jats.py
-python -B tests/identifiers.py
-python -B tests/collection.py
-python -B tests/reader.py
+.venv/bin/python -B tests/relations.py
+.venv/bin/python -B tests/field.py
+.venv/bin/python -B tests/decisions.py
+.venv/bin/python -B tests/reconciliation.py
+.venv/bin/python -B tests/presentation.py
+.venv/bin/python -B tests/batch.py
+.venv/bin/python -B tests/jats.py
+.venv/bin/python -B tests/identifiers.py
+.venv/bin/python -B tests/collection.py
+.venv/bin/python -B tests/reader.py
 ```
 
-They cover a changed cell, legitimate unit transformations, rounded and segmented streams, wrong offsets, uncomputed formulas, adjacent groups, panel geometry, blank planes, two transforms in one pair, and reader selection. The numeric runtime needs Python 3.11 or newer with the pinned dependencies. On this Mac the existing environment name v1 identifies the interpreter, not the skill version. The separate slide builder uses ReportLab, openpyxl, Pillow and pypdfium2 in the Codex primary Python runtime. Override FORENSICS_REPORT_PYTHON for another installation. It also needs three TrueType faces. Use fonts= for a different machine. Test by reopening a generated deck. Check hashes of focused outputs against their checksums.json. These manifests detect changes with a trusted copy. They are not signatures.
+They cover a changed cell, legitimate unit transformations, rounded and segmented streams, wrong offsets, uncomputed formulas, adjacent groups, panel geometry, blank planes, two transforms in one pair, and reader selection.
 
 ## Local readiness check
 
-From the skill root run `./scripts/doctor` before a first use or after a move. It checks dependencies, command loading, optional R and the local package manifest without changing anything. Add `--tests` to run the synthetic suites. On another Mac set FORENSICS_PYTHON and FORENSICS_REPORT_PYTHON to absolute interpreter paths. An isolated report environment needs openpyxl, Pillow, pypdfium2 and reportlab. The verification log identifies version drift. A package digest is a consistency check, not a digital signature.
+Run `./scripts/doctor` after installation or after moving PubpeerCheck. It checks dependencies, command loading and the package manifest without changing files. Run `./scripts/doctor --tests` to include all synthetic suites. The checks report dependency version differences. A matching digest verifies file contents against a trusted manifest but cannot authenticate its origin.

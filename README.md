@@ -12,7 +12,7 @@ PubpeerCheck is a Codex skill for checking a paper against the evidence its read
 2. Exclude private drafts, lab records and native Prism projects. No GraphPad software or project files are needed. Check availability yourself. The scanner cannot tell whether a spreadsheet came from a public repository or a private drive.
 3. For a simulated review, isolate only the packet a reader would receive and label it as simulated throughout. If a source is missing, report which comparison remains untested.
 
-All modes follow these rules. Deep mode adds checks on publicly released data. The previous internal mode has been removed. Recheck any earlier internal findings from eligible sources in a new scan.
+All modes use reader-accessible evidence. Deep mode runs additional checks on publicly released data.
 
 ## First review with Codex
 
@@ -22,14 +22,12 @@ Install the folder containing SKILL.md as `pubpeercheck` in your Codex skills di
 
 ## Local setup
 
-From the skill directory, use Python 3.12. Rscript is optional for R reference streams. Keep the environment variables in the shell running the tools.
+From the skill directory, use Python 3.12. Rscript is optional for R reference streams. The launchers use the Python environment in `.venv` by default.
 
 ```sh
 python3.12 -m venv .venv
-export FORENSICS_PYTHON="$PWD/.venv/bin/python"
-"$FORENSICS_PYTHON" -m pip install -r scripts/requirements.txt
-"$FORENSICS_PYTHON" -m pip install reportlab
-export FORENSICS_REPORT_PYTHON="$FORENSICS_PYTHON"
+.venv/bin/python -m pip install -r scripts/requirements.txt
+.venv/bin/python -m pip install reportlab
 ./scripts/doctor
 ```
 

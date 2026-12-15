@@ -1,6 +1,5 @@
 #!/bin/sh
 set -eu
 here=$(cd "$(dirname "$0")" && pwd)
-fallback="$HOME/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/bin/python"
-if test ! -x "$fallback"; then fallback="${FORENSICS_PYTHON:-$HOME/.local/share/scientific-forensics/v1/bin/python}";fi
-exec "${FORENSICS_REPORT_PYTHON:-$fallback}" -B -E -s "$here/present.py" "$@"
+fallback="${PUBPEERCHECK_PYTHON:-${FORENSICS_PYTHON:-$here/../.venv/bin/python}}"
+exec "${PUBPEERCHECK_REPORT_PYTHON:-${FORENSICS_REPORT_PYTHON:-$fallback}}" -B -E -s "$here/present.py" "$@"

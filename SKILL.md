@@ -1,6 +1,6 @@
 ---
 name: pubpeercheck
-description: Examine scientific papers, figures, supplementary spreadsheets and reader-accessible source data for evidence of data fabrication, falsification, reuse, transformed measurements, generated numbers or contradictions with results. Use for scientific fraud or frad detection, PubPeer-style comments, Blacklight-style seeded RNG checks, image duplication, gels, flow cytometry, microscopy and research integrity audits. Exclude financial fraud and routine manuscript or statistical reporting review.
+description: Examine scientific papers, figures, supplementary spreadsheets and reader-accessible source data for evidence of data fabrication, falsification, reuse, transformed measurements, generated numbers or contradictions with results. Use for scientific fraud detection, PubPeer-style comments, Blacklight-style seeded RNG checks, image duplication, gels, flow cytometry, microscopy and research integrity audits. Exclude financial fraud and routine manuscript or statistical reporting review.
 ---
 
 # PubpeerCheck

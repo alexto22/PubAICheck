@@ -1,4 +1,4 @@
-"""Local scientific integrity triage, version 2.0. Never modify input files."""
+"""PubpeerCheck scientific integrity screening. Never modify input files."""
 
 import argparse
 import csv

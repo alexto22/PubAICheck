@@ -1,7 +1,7 @@
 {
-  "version": "2.0.3",
+  "version": "0.3.0-alpha",
   "files": {
-    "SKILL.md": "17434a4f9e5281ef09867edeafa65a9d37978b940c36e126d11ff52b6b47b295",
+    "SKILL.md": "bfebec79bbe4372277fd684d8bed2b84a646a7c7b3cf3864b88d9f1b7cf4ded8",
     "agents/openai.yaml": "e9c71cf5943f9f8b443c9f111ae620937d721572abd96241ab2ec5eb03519df1",
     "assets/access.csv": "5c4db5f1c5179f9295303354fc815667c9e11f12f86cb0409a144120863bd25c",
     "assets/batch-example.json": "2f881b55d4d9b5b6d8b3b8c0f9f597d230ce3eba5c1e6029b84593ee372479ba",
@@ -34,7 +34,7 @@
     "scripts/contact": "4eb1d25ed1422cafac544fcdb6dc3dfcb3a35cd1f93f54c004f8be6b78cb6039",
     "scripts/contact.py": "65f6e08c38487d74e414361b38b2a048befa8120422a5a50bac8f4dba15f221b",
     "scripts/doctor": "b7db8b0fbfb48ec8a343b24fc7794090240bf376d63d05d60dc69c0420251d07",
-    "scripts/doctor.py": "82238ed76546455ad024476de9cc1c53bfe7da8ff0d92c48a9f0da19478b505d",
+    "scripts/doctor.py": "2ec67ea652ad59fe873b0bf0cf104fd649e83d9b261165c9dd2ec1fcac3a1449",
     "scripts/endpoints.py": "e5d33227f16f92f8678455661d9257bf1f8dbbc6f00bf5747bc4f8a0219efada",
     "scripts/evidence_slides.py": "9587943d7f9a89e51ef76144453f3e5e54040783bce4ed53d54183db7d0ff2d4",
     "scripts/fingerprints.py": "f4bf3061d18ebda11fbddf18b079d57a75f33881e1fae86eeb3c355b8cb8178e",

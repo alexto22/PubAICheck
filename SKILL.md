@@ -5,6 +5,8 @@ description: Examine scientific papers, figures, supplementary spreadsheets and 
 
 # PubpeerCheck
 
+**v0.3.0-alpha** · Independent benchmarks have yet to establish how often the skill misses real problems or flags harmless patterns. Verify each finding against the original evidence.
+
 This independent skill has no affiliation with PubPeer.
 
 Start with what a reader could no longer trust if the observation holds. **A detector finds a relationship. The experiment tells you whether that relationship is a problem.** Never score authors, infer intent or turn a count of alerts into a misconduct claim.

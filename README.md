@@ -1,4 +1,6 @@
-# PubpeerCheck 2.0.3
+# PubpeerCheck v0.3.0-alpha
+
+**Alpha release.** Independent benchmarks have yet to establish how often the skill misses real problems or flags harmless patterns. Verify each finding against the original evidence.
 
 PubpeerCheck is an independent project with no affiliation to PubPeer.
 

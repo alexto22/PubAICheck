@@ -19,7 +19,7 @@ parser.add_argument(
 a = parser.parse_args()
 errors = []
 notes = []
-print("PubpeerCheck 2.0.3")
+print("PubpeerCheck v0.3.0-alpha")
 print("Analysis runtime", sys.executable, sys.version.split()[0])
 if sys.version_info[:2] < (3, 11):
     errors.append("Python 3.11 or later required. Use 3.12 with pinned packages.")

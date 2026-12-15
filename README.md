@@ -2,6 +2,8 @@
 
 PubpeerCheck is a Codex skill for checking a paper against the evidence its readers can inspect. It can flag repeated measurements, numerical transformations, matches to seeded random sequences and overlapping images. A reviewer checks each lead against the study design and the original figure or table.
 
+![PubpeerCheck detects three patterns in synthetic data. All 12 treated values equal the controls multiplied by 2.5, two images match after a horizontal flip, and Python seed 123 reproduces all 17 values.](docs/PubpeerCheck-features.png)
+
 **Alpha release.** Independent benchmarks have yet to establish how often the skill misses real problems or flags harmless patterns. A match alone cannot establish fabrication or intent. This project is independent of PubPeer.
 
 ## Choose the evidence

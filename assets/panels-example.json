@@ -1,0 +1,4 @@
+{"panels":[
+  {"id":"a","label":"Figure 1a, first condition","file":"fig","box":[60,30,360,240]},
+  {"id":"b","label":"Figure 1b, second condition","file":"fig","box":[380,30,680,240]}
+]}

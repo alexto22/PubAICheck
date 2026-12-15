@@ -1,0 +1,10 @@
+{
+  "kind":"rates",
+  "source":"Synthetic example. Replace every value and reference.",
+  "assumptions":"Counts fixed. Test both denominator assignments and both displayed units.",
+  "scales":[10,100],
+  "rates":[
+    {"period":"Year 1","group":"A","count":8,"count_ref":"B2","denominator":100,"denominator_abs_error":1,"denominator_ref":"C2","displayed":4,"display_abs_error":0.1,"display_ref":"D2"},
+    {"period":"Year 1","group":"B","count":3,"count_ref":"B3","denominator":200,"denominator_abs_error":1,"denominator_ref":"C3","displayed":3,"display_abs_error":0.1,"display_ref":"D3"}
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "id":"I001","label":"Figure 1a    /    Two cohorts",
+  "images":[{"file":"panel.png","caption":"Figure 1a, added orange outline","box":[0,0,540,310],"circles":[[205,187,48,39]]}],
+  "table":{"file":"observations.xlsx","sheet":"Measurements","caption":"Source rows 4 and 5, reformatted",
+     "rows":[["Group","First","Second","Third"],["@A4","@B4","@C4","@D4"],["@A5","@B5","@C5","@D5"]],
+     "widths":[165,110,120,125],"highlight":[[1,1],[2,1]]},
+  "locator":"Reader-accessible source workbook, Measurements!A4:D5"
+}

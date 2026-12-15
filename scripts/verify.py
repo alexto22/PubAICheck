@@ -22,7 +22,88 @@ def seal(out):
     (out / "checksums.json").write_text(json.dumps(record, indent=2))
 
 
-def verify(out, complete=False):
+def review_rows(out, issues=None):
+    """Apply only explicit, source-linked group decisions to an in-memory copy."""
+    ledger = json.loads((out / "review.json").read_text())
+    if issues is None:
+        return ledger
+    obj = json.loads(issues.read_text())
+    if obj.get("version") != 2 or not any("disposition" in i for i in obj["issues"]):
+        return ledger
+    from issues import require, validate
+    from priorities import route
+
+    validate(issues, sha(out / "audit.json"), ledger, False)
+    byid = {r["id"]: r for r in ledger}
+    assigned = set()
+    for item in obj["issues"]:
+        status = item.get("disposition", "unreviewed")
+        if status == "unreviewed":
+            continue
+        require(
+            status
+            in (
+                "explained",
+                "informational",
+                "unresolved",
+                "verified inconsistency",
+                "strong unexplained relationship",
+            ),
+            "Unknown linked disposition",
+        )
+        if status == "explained":
+            require(
+                route(item) == "Explained", "Explanation requires positive evidence"
+            )
+        if status == "verified inconsistency":
+            require(
+                item["decision"]["compatibility"] == "conflict"
+                and item["decision"]["evidence"] != "lead"
+                and item["decision"]["alternative_checked"],
+                "A verified conflict needs a replay and countercheck",
+            )
+        if status == "strong unexplained relationship":
+            require(
+                item["decision"]["evidence"] != "lead"
+                and item["decision"]["compatibility"] != "compatible"
+                and item["decision"]["alternative_checked"],
+                "A strong relationship needs a replay and countercheck",
+            )
+        if route(item) == "Main finding":
+            require(
+                status
+                in (
+                    "verified inconsistency",
+                    "strong unexplained relationship",
+                    "unresolved",
+                ),
+                "The disposition would hide a material finding",
+            )
+        for signal in item["signals"]:
+            require(
+                signal not in assigned,
+                "Two dispositions for " + signal + ". Link related cases instead.",
+            )
+            assigned.add(signal)
+            old = byid[signal]
+            require(
+                old["status"].strip().lower() in ("unreviewed", status),
+                "Conflicts with an existing review of " + signal,
+            )
+            if old["status"].strip().lower() == "unreviewed":
+                old.update(
+                    status=status,
+                    claim=item["claim"],
+                    verification=item["verification"],
+                    alternative=item["decision"]["countercheck"],
+                    impact=item["decision"]["why"],
+                    resolution=item["resolution"],
+                    issue_id=item["id"],
+                )
+    return ledger
+
+
+def verify(out, complete=False, issues=None):
     errors = []
     warnings = []
     manifest = json.loads((out / "checksums.json").read_text())
@@ -64,7 +145,10 @@ def verify(out, complete=False):
                     errors.append("Unexpected evidence type " + key)
             except Exception:
                 errors.append("Broken evidence pointer " + key)
-    ledger = json.loads((out / "review.json").read_text())
+    try:
+        ledger = review_rows(out, issues)
+    except (OSError, ValueError, KeyError, TypeError, AttributeError) as e:
+        return ["Linked decisions: " + str(e)], warnings, {}
     if Counter(x["id"] for x in ledger) != Counter(signals.keys()):
         errors.append("Ledger IDs do not match this run")
     counts = Counter()
@@ -92,7 +176,83 @@ def verify(out, complete=False):
     return errors, warnings, dict(counts)
 
 
+def focused(out, inputs):
+    """Verify the files listed by a focused run, and supplied originals by digest."""
+    paths = [
+        "comparison.json",
+        "panels.json",
+        "trace.json",
+        "reconciliation.json",
+        "jats.json",
+        "contact.json",
+        "collection.json",
+    ]
+    available = [p for p in paths if (out / p).is_file()]
+    if len(available) != 1:
+        raise ValueError("Expected one focused manifest")
+    key = available[0]
+    checks = json.loads((out / "checksums.json").read_text())
+    if key not in checks:
+        raise ValueError("Focused record missing from checksums")
+    for k, h in checks.items():
+        t = (out / k).resolve()
+        if out not in t.parents or not t.is_file() or sha(t) != h:
+            raise ValueError("Missing or changed exhibit " + k)
+    doc = json.loads((out / key).read_text())
+    if key == "collection.json":
+        if inputs:
+            raise ValueError(
+                "Collection reports recheck all original paths automatically"
+            )
+        from collection import recheck
+
+        recheck(doc)
+        return dict(
+            errors=[],
+            warnings=[],
+            files_checked=len(checks),
+            records=len(doc["studies"]),
+            pending=doc["totals"]["pending"],
+        )
+    if key == "comparison.json":
+        need = {doc[c]["sha256"] for c in ("A", "B")}
+    elif key == "contact.json":
+        need = {r["sha256"] for r in doc["runs"]}
+        if not inputs:
+            inputs = [Path(r["run"]) / "audit.json" for r in doc["runs"]]
+        for r in doc["items"]:
+            f = Path(r["path"]).resolve()
+            if Path(r["run"]).resolve() not in f.parents or sha(f) != r["sha256"]:
+                raise ValueError("Changed preview source")
+    elif key == "jats.json":
+        need = {doc["source_sha256"]}
+    elif key == "trace.json":
+        need = set(doc["inputs"].values())
+    elif key == "panels.json":
+        need = {v["sha256"] for v in doc["sources"].values()}
+    else:
+        need = {doc["plan_sha256"]}
+    if inputs and {sha(f) for f in inputs} != need:
+        raise ValueError("Original input hashes differ or incomplete selection")
+    warnings = (
+        []
+        if inputs
+        else [
+            "Focused outputs checked without original inputs. Use --source for each original."
+        ]
+    )
+    return dict(
+        errors=[],
+        warnings=warnings,
+        files_checked=len(checks),
+        unique_sources_checked=len(need) if inputs else 0,
+    )
+
+
 if __name__ == "__main__":
+    import os
+
+    os.umask(0o077)
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("out", type=Path)
     parser.add_argument(
@@ -100,7 +260,133 @@ if __name__ == "__main__":
         action="store_true",
         help="require all signals to have documented dispositions",
     )
+    group = parser.add_mutually_exclusive_group()
+    group.add_argument(
+        "--issues", type=Path, help="validate linked issue file outside the run"
+    )
+    group.add_argument(
+        "--init-issues", type=Path, help="create a new linked review outside the run"
+    )
+    parser.add_argument(
+        "--brief",
+        type=Path,
+        help="write a new private reader brief for linked v2 decisions",
+    )
+    parser.add_argument(
+        "--reader",
+        type=Path,
+        help="write a short private draft from eligible reviewed cases only",
+    )
+    parser.add_argument(
+        "--source",
+        type=Path,
+        action="append",
+        default=[],
+        help="Recheck a focused original file or reconciliation plan. Repeat for each file.",
+    )
+    parser.add_argument(
+        "--export-ledger",
+        type=Path,
+        help="Save combined human decisions to a new private file outside the run",
+    )
     a = parser.parse_args()
-    errors, warnings, counts = verify(a.out.resolve(), a.complete)
-    print(json.dumps(dict(errors=errors, warnings=warnings, ledger=counts), indent=2))
+    if a.export_ledger and not a.issues:
+        parser.error("--export-ledger requires --issues")
+    if not (a.out / "audit.json").exists():
+        if a.issues or a.init_issues or a.reader or a.brief or a.complete:
+            parser.error("Linked reviews apply to broad audit runs only")
+        try:
+            print(json.dumps(focused(a.out.resolve(), a.source), indent=2))
+        except (ValueError, OSError, TypeError, KeyError) as e:
+            print(json.dumps(dict(errors=[str(e)], warnings=[]), indent=2))
+            sys.exit(1)
+        sys.exit(0)
+    if a.source:
+        parser.error("Broad scans recheck the original source paths automatically")
+    if (a.reader or a.brief) and not a.issues:
+        parser.error("--reader and --brief require --issues")
+    errors, warnings, counts = verify(a.out.resolve(), a.complete, a.issues)
+    result = dict(errors=errors, warnings=warnings, ledger=counts)
+    if not errors and (a.issues or a.init_issues):
+        from issues import validate
+
+        path = (a.issues or a.init_issues).resolve()
+        try:
+            if a.out.resolve() in path.parents:
+                raise ValueError("Keep linked reviews outside sealed outputs")
+            digest = sha(a.out / "audit.json")
+            if a.init_issues:
+                version = (
+                    2
+                    if json.loads((a.out / "audit.json").read_text()).get("version")
+                    == "2.0"
+                    else 1
+                )
+                template = Path(__file__).resolve().parents[1] / (
+                    "assets/issue-v2.json" if version == 2 else "assets/issue.json"
+                )
+                obj = dict(
+                    version=version,
+                    audit_sha256=digest,
+                    issues=[json.loads(template.read_text())],
+                )
+                with path.open("x") as f:
+                    json.dump(obj, f, indent=2)
+                result["template"] = str(path)
+            else:
+                ledger = review_rows(a.out.resolve(), path)
+                result["issues"] = validate(path, digest, ledger, a.complete)
+                obj = json.loads(path.read_text())
+                run = json.loads((a.out / "audit.json").read_text())
+                if run.get("version") == "2.0" and obj["version"] != 2:
+                    raise ValueError("Version 2 scans require version 2 issues")
+                if a.reader:
+                    from reader_access import require_reader
+                    require_reader(run, obj)
+                for dest in (a.reader, a.brief, a.export_ledger):
+                    if dest and (
+                        dest.exists()
+                        or dest.is_symlink()
+                        or a.out.resolve() in dest.resolve().parents
+                    ):
+                        raise ValueError(
+                            "Choose a fresh output outside the sealed scan"
+                        )
+                if a.reader and a.brief and a.reader.resolve() == a.brief.resolve():
+                    raise ValueError("Provide distinct outputs")
+                dests = [q.resolve() for q in (a.reader, a.brief, a.export_ledger) if q]
+                if len(dests) != len(set(dests)):
+                    raise ValueError("Provide different output files")
+                if obj["version"] == 2:
+                    if a.export_ledger:
+                        with a.export_ledger.open("x") as f:
+                            json.dump(
+                                dict(
+                                    audit_sha256=digest,
+                                    issues_sha256=sha(path),
+                                    decisions=ledger,
+                                ),
+                                f,
+                                indent=2,
+                            )
+                    from priorities import route, write_brief
+
+                    result["report_sections"] = dict(
+                        Counter(route(i) for i in obj["issues"])
+                    )
+                    if a.brief:
+                        if a.out.resolve() in a.brief.resolve().parents:
+                            raise ValueError("Keep the brief outside the sealed run")
+                        write_brief(obj, a.brief, ledger)
+                    if a.reader:
+                        from priorities import reader_report
+
+                        reader_report(obj, a.reader, ledger, run["gaps"])
+                elif a.brief or a.reader or a.export_ledger:
+                    raise ValueError(
+                        "Reader briefs need a version 2 review. Preserve the legacy file separately."
+                    )
+        except (OSError, ValueError, KeyError, TypeError, AttributeError) as e:
+            errors.append("Linked review: " + str(e))
+    print(json.dumps(result, indent=2))
     sys.exit(1 if errors else 0)

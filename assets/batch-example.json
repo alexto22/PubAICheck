@@ -1,0 +1,6 @@
+{
+  "studies": [
+    {"id":"study-01","title":"Training example","record":"Simulated reader packet A","availability":"One table and one image only","mode":"full","files":["source.csv","image.png"]},
+    {"id":"study-02","title":"Training example without files","record":"Simulated reader packet B","availability":"Only an abstract was available","files":[]}
+  ]
+}

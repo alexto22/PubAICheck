@@ -1,0 +1,13 @@
+{
+  "kind":"followup",
+  "source":"Synthetic example. Replace cells and observations before use.",
+  "assumptions":"All individuals enter on day 0. Test the stated visit and one day earlier.",
+  "visit_shifts":[0,-1],
+  "groups":[{
+    "group":"Reference",
+    "cohort_assumption":"One cohort, one measurement per animal and visit",
+    "events":[{"time":3,"event":1,"ref":"B2"},{"time":5,"event":0,"ref":"B3"}],
+    "visits":[{"time":4,"count":2,"ref":"D3:E3"}],
+    "curve_checks":[{"time":5,"observed_percent":50,"tolerance_pp":1,"ref":"Panel B, day 5"}]
+  }]
+}

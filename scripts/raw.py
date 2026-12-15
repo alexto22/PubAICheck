@@ -98,9 +98,35 @@ def media(a, z, name, prefix):
 
 
 def prism(a, p, name):
+    from prism_map import mapping
+
     m = a.meta[name]
     m["members"] = []
     with ZipFile(p) as z:
+        links = a.attempt("Prism links", name, lambda: mapping(z, name))
+        by_path = {}
+        omitted = 0
+        grouped = 0
+        if links:
+            from endpoints import screen
+
+            endpoint = a.attempt("Prism endpoints", name, lambda: screen(z, links))
+            if endpoint:
+                links["endpoint_check"] = endpoint
+                if endpoint["coverage"]["omitted"]:
+                    a.skip(
+                        "Prism endpoints",
+                        name,
+                        "Limited endpoint comparison. See prism-map.json",
+                    )
+            m["prism_links"] = links
+            by_path = {r["path"]: r for r in links["tables"]}
+            if links["limitations"]:
+                a.skip(
+                    "Prism links",
+                    name,
+                    f"{len(links['limitations'])} link limitations. Check prism-map.json",
+                )
         for key in z.namelist():
             if key.endswith("/"):
                 continue
@@ -108,12 +134,61 @@ def prism(a, p, name):
             info = dict(path=key, sha256=hashlib.sha256(data).hexdigest())
             m["members"].append(info)
             if key.lower().endswith(".csv"):
-                a.add_csv(data, name + "::" + key)
-            elif key.endswith(".json"):
-                obj = json.loads(data)
+                entry = by_path.get(key, {})
+                skip = (
+                    getattr(a.args, "prism_tables", "all") in ("inputs", "versions")
+                    and entry.get("role") == "stored result"
+                )
+                loc = name + "::" + key
+                groupkey = None
+                if (
+                    not skip
+                    and getattr(a.args, "prism_tables", "all") == "versions"
+                    and entry.get("table")
+                    and len(entry.get("sheets", [])) == 1
+                ):
+                    sheet = entry["sheets"][0]
+                    groupkey = (
+                        entry["sha256"],
+                        entry["table"],
+                        sheet["title"],
+                        sheet["uid"],
+                        entry["role"],
+                    )
+                    if groupkey in a.prism_versions:
+                        aliases = a.prism_versions[groupkey]
+                        aliases.append(loc)
+                        entry.update(selected_for_scan=False, represented_by=aliases[0])
+                        grouped += 1
+                        continue
+                entry["selected_for_scan"] = not skip
+                if skip:
+                    omitted += 1
+                else:
+                    ok = a.attempt(
+                        "Prism CSV", loc, lambda: (a.add_csv(data, loc), True)[1]
+                    )
+                    if ok and groupkey:
+                        a.prism_versions[groupkey] = [loc]
+            elif key.endswith(".json") and data.strip():
+                obj = a.attempt(
+                    "Prism metadata", name + "::" + key, lambda: json.loads(data)
+                )
                 if isinstance(obj, dict):
                     info["keys"] = sorted(obj.keys())
                     info["title"] = str(obj.get("title", ""))[:100]
+        if grouped:
+            a.skip(
+                "Prism version grouping",
+                name,
+                f"{grouped} repeated tables represented once. See prism-map.json for each source.",
+            )
+        if omitted:
+            a.skip(
+                "Prism result filter",
+                name,
+                f"{omitted} linked result tables inventoried only. Use --prism-tables all to scan them.",
+            )
         if not any(i["path"].lower().endswith(".csv") for i in m["members"]):
             a.skip("Prism", name, "No CSV tables found")
     a.skip(
@@ -290,19 +365,6 @@ def pdf(a, p, name):
                 import vectors
 
                 a.attempt("vector path", label, lambda: vectors.paths(a, page, label))
-                t = page.get_textpage()
-                text = t.get_text_bounded()
-                t.close()
-                if text.strip():
-                    a.attempt(
-                        "PDF statistics", label, lambda: a.text_stats(label, text)
-                    )
-                else:
-                    a.skip(
-                        "PDF text",
-                        label,
-                        "No text. OCR and manual transcription needed",
-                    )
                 if a.args.mode != "quick" or i < 4:
                     pic = page.render(scale=min(2, 1500 / max(page.get_size())))
                     a.gallery.add(label, pic.to_pil().copy())

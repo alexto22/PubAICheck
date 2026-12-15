@@ -1,0 +1,396 @@
+"""Inspection order for machines. Publication decisions require a human review."""
+
+import re
+from collections import defaultdict
+
+ORDER = (
+    "Inspect the measured values",
+    "Check the experimental context",
+    "Supporting checks",
+    "Document structure",
+)
+PRESENTATIONS = (
+    "source",
+    "independence",
+    "result",
+    "interpretation",
+    "display",
+    "unknown",
+)
+
+
+def tier(h):
+    t = h["test"]
+    a = h["locations"]
+    if len(a) == 2 and all(isinstance(x, str) for x in a):
+        small, big = sorted(a, key=len)
+        if re.search(r"\.pdf page [0-9]+$", small, re.I) and big.startswith(
+            small + " object "
+        ):
+            return 3
+    if t in (
+        "Prism row and endpoint proportional",
+        "paired series rule",
+        "repeated block in a series",
+        "RNG sequence candidate",
+        "ordered RNG match",
+        "rounded stream lead",
+        "ordered series repeated",
+        "ordered block repeated",
+        "series in reverse order",
+        "permuted measurements",
+        "exact multichannel event overlap",
+        "shared count profiles",
+        "repeated count profiles",
+        "within-image registration",
+    ):
+        return 0
+    if t == "date-like entries in gene column":
+        return 1
+    if t == "image registration":
+        return 0
+    if t.startswith("table /"):
+        kind = t.split("/")[-1].strip()
+        if any(
+            k in kind
+            for k in (
+                "digit",
+                "decimal",
+                "rounding",
+                "rounded_",
+                "arithmetic_progression",
+                "dispersed",
+                "fraction",
+                "small_diff",
+                "local_ratio_run",
+                "overlap",
+            )
+        ):
+            return 2
+    if t == "identical display plane" and min(h["details"]["shape"]) < 32:
+        return 3
+    return 1
+
+
+def label(h):
+    kind = h["test"]
+    d = h["details"]
+    if kind == "Prism row and endpoint proportional":
+        return f"{d['n']} values in the row at X={d['x']} match a column table times a constant. Endpoint = row × {d['scale']}. Check units, versions and identifiers."
+    if kind == "date-like entries in gene column":
+        return f"{d['hits']} of {d['nonblank']} nonempty labels look like dates. Verify the field and original export."
+    if kind == "paired series rule":
+        s = f"{d['matched']} of {d['n']} paired values agree with multiplication by {d['scale']:.9g}"
+        if d["intercept"]:
+            s += f" and an offset of {d['intercept']:.9g}"
+        return s
+    if kind == "repeated block in a series":
+        return f"{d['n']} values repeated in the same {d['axis']}"
+    if kind in ("ordered series repeated", "ordered block repeated"):
+        return f"{d['n']} values in the same order in {d['occurrences']} ranges"
+    if kind == "series in reverse order":
+        return f"{d['n']} values repeated in reverse"
+    if kind == "table / local_ratio_run":
+        return (
+            "A short segment has a fixed ratio. Check whether the columns are derived."
+        )
+    if kind == "rounded stream lead":
+        return "A 32-value shape resembles a generator. Replay needed"
+    if kind == "RNG sequence candidate":
+        return f"{d['n']} values in {d['blocks']} fitted block(s). Check order and precision"
+    if kind == "ordered RNG match":
+        return f"{d['n']} ordered values fit a generator, {d['additional_consecutive']} beyond the fit"
+    if tier(h) == 3:
+        return "Check for a page and its own image, or a small display element"
+    return kind.replace("_", " ")
+
+
+def context_tag(h):
+    d = h["details"]
+    if h["test"] in (
+        "RNG sequence candidate",
+        "ordered RNG match",
+        "paired series rule",
+        "exact multichannel event overlap",
+        "shared count profiles",
+        "repeated count profiles",
+        "within-image registration",
+        "image registration",
+    ):
+        return 0
+    if any(
+        "::" in str(loc)
+        and re.match(
+            r"^(statistics?|summary|analysis|anova|descriptives|p[- ]?values?)\b",
+            str(loc).rsplit("::", 1)[1],
+            re.I,
+        )
+        for loc in h["locations"][:2]
+    ):
+        return 4
+    if h["test"] == "rounded stream lead":
+        return 2
+    hints = d.get("nearby_text_unverified", [])
+    if len(hints) > 1:
+        # Shared words may refer to the same outcome. Compare headings across
+        # columns and labels across rows separately before prioritising.
+        def adjacent(row):
+            start = row["range"].split(":")[0]
+            col, num = re.match(r"([A-Z]+)(\d+)", start).groups()
+            texts = row["nearby"]
+            left = next(
+                (
+                    v
+                    for k, v in texts.items()
+                    if re.match("[A-Z]+([0-9]+)", k).group(1) == num
+                ),
+                None,
+            )
+            above = tuple(v for k, v in texts.items() if k.rstrip("0123456789") == col)[
+                :3
+            ]
+            return (left, above)
+
+        header = [adjacent(r) for r in hints]
+        different = len(set(header)) > 1
+        if different and (
+            h["test"] == "repeated block in a series" or d.get("occurrences", 0) >= 3
+        ):
+            return 1
+        if different:
+            return 2
+    return 3
+
+
+def short_context(h):
+    out = []
+    for v in h["details"].get("nearby_text_unverified", [])[:2]:
+        out.append(
+            v["range"]
+            + " · "
+            + " / ".join(list(dict.fromkeys(v["nearby"].values()))[:3])
+        )
+    return "   ↔   ".join(out)
+
+
+def make_queue(d):
+    buckets = defaultdict(list)
+    for h in d["signals"]:
+        # Group repeated diagnostics for navigation only, never close decisions here.
+        loc = h["locations"]
+        t = tier(h)
+        if h["test"] in (
+            "paired series rule",
+            "ordered series repeated",
+            "ordered block repeated",
+            "repeated block in a series",
+            "series in reverse order",
+            "permuted measurements",
+        ):
+            # Keep study, worksheet and evidence type. Show all addresses under IDs.
+            key = (
+                t,
+                h["test"],
+                tuple(dict.fromkeys(str(v).rsplit("!", 1)[0] for v in loc)),
+            )
+        elif t == 2:
+            key = (t, h["test"], tuple(map(str, loc[:2])))
+        else:
+            key = (t, h["test"], tuple(map(str, loc)))
+        buckets[key].append(h)
+    for members in buckets.values():
+        members.sort(
+            key=lambda v: (context_tag(v), -v["details"].get("occurrences", 0))
+        )
+
+    def size(h):
+        n = h["details"].get("n")
+        return n if isinstance(n, (int, float)) else 0
+
+    order = sorted(
+        buckets,
+        key=lambda k: (
+            k[0],
+            min(map(context_tag, buckets[k])),
+            -max(h["details"].get("occurrences", 0) for h in buckets[k]),
+            -max(map(size, buckets[k])),
+        ),
+    )
+    return [
+        dict(
+            queue=ORDER[k[0]],
+            test=k[1],
+            location=k[2],
+            ids=[h["id"] for h in buckets[k]],
+            first=label(buckets[k][0]),
+            nearby_text_unverified=short_context(buckets[k][0]),
+        )
+        for k in order
+    ]
+
+
+def route(item):
+    q = item["decision"]
+    if q["compatibility"] == "compatible" and q["evidence"] != "lead":
+        return "Explained"
+    if q["evidence"] == "lead" or not q["alternative_checked"]:
+        return "Internal follow-up"
+    if q["compatibility"] == "uncertain" or q["stake"] == "unknown":
+        return "Clarification"
+    if q["stake"] == "display":
+        return "Correction note"
+    return "Main finding"
+
+
+def write_brief(obj, filename, ledger):
+    # Internal only. Public drafts use a different, explicit review.
+    pending = sum(v["status"].lower().strip() == "unreviewed" for v in ledger)
+    seen = {s for i in obj["issues"] for s in i["signals"]}
+    sections = defaultdict(list)
+    for item in obj["issues"]:
+        sections[route(item)].append(item)
+    lines = [
+        "# Internal review of the evidence",
+        "",
+        f"{pending} machine observations await a decision. {len(ledger) - len(seen)} have no linked case.",
+        "These counts can overlap. Review source coverage before interpreting the results.",
+        "",
+    ]
+    for name in [
+        "Main finding",
+        "Clarification",
+        "Correction note",
+        "Explained",
+        "Internal follow-up",
+    ]:
+        group = sections[name]
+        if not group:
+            continue
+        lines += ["## " + name, ""]
+        for item in group:
+            q = item["decision"]
+            lines += [
+                "### " + q["headline"],
+                "",
+                item["location"],
+                "",
+                item["observation"],
+                "",
+                q["why"],
+                "",
+                q["countercheck"],
+                "",
+                item["limits"],
+                "",
+                item["resolution"],
+                "",
+                "Source records",
+                "",
+            ]
+            lines += [
+                f"- {v['record']} · {v['locator']}" for v in item["sources"].values()
+            ]
+            lines += [""]
+    if not sections.get("Main finding"):
+        lines += [
+            "No reviewed issue met the main-report criteria. This does not establish data validity."
+        ]
+    with filename.open("x") as f:
+        f.write("\n".join(lines) + "\n")
+
+
+def reader_items(obj, ledger):
+    byid = {s["id"]: s["status"].strip().lower() for s in ledger}
+
+    def ready(item):
+        # "all" of an empty list is True. Require a conscious decision on manual findings.
+        if not item["signals"]:
+            return item.get("disposition") in (
+                "unresolved",
+                "verified inconsistency",
+                "strong unexplained relationship",
+            )
+        return all(
+            byid[s] not in ("unreviewed", "informational", "explained")
+            for s in item["signals"]
+        )
+
+    core = [i for i in obj["issues"] if route(i) == "Main finding" and ready(i)]
+    clarify = [
+        i
+        for i in obj["issues"]
+        if route(i) == "Clarification"
+        and ready(i)
+        and i["decision"]["stake"]
+        in ("source", "independence", "result", "interpretation")
+    ]
+    return core, clarify
+
+
+def reader_report(obj, filename, ledger, gaps):
+    """Short private handout. Always preserve the technical ledger separately."""
+    byid = {s["id"]: s["status"].strip().lower() for s in ledger}
+    pending = sum(v == "unreviewed" for v in byid.values())
+    linked = {s for item in obj["issues"] for s in item["signals"]}
+
+    core, clarify = reader_items(obj, ledger)
+    manual = sum(
+        not i["signals"] and i.get("disposition", "unreviewed") == "unreviewed"
+        for i in obj["issues"]
+    )
+    lines = ["# What the figures show", ""]
+    if not core:
+        lines += [
+            "No reviewed conflict met the criteria for a main finding. The checks below have limited scope.",
+            "",
+        ]
+    for section, items in [
+        ("Findings", core),
+        ("Questions that could affect the result", clarify),
+    ]:
+        if not items:
+            continue
+        lines += ["## " + section, ""]
+        for item in items:
+            q = item["decision"]
+            lines += [
+                "### " + q["headline"],
+                "",
+                item["location"],
+                "",
+                item["claim"],
+                "",
+                item["observation"],
+                "",
+                q["why"],
+                "",
+                q["countercheck"],
+                "",
+                item["limits"],
+                "",
+                item["resolution"],
+                "",
+            ]
+            lines += [
+                f"- {v['record']} · {v['locator']}" for v in item["sources"].values()
+            ]
+            lines += [""]
+    lines += [
+        "## Scope",
+        "",
+        f"Of {len(ledger)} screening observations, {pending} await a decision and {len(ledger) - len(linked)} have no linked case. The counts can overlap.",
+        f"The full review records {len(gaps)} coverage limitations. This is a private draft. The evidence alone does not show intent.",
+        "",
+    ]
+    if manual:
+        lines += [f"The review also has {manual} pending manual observation(s).", ""]
+    if gaps:
+        lines += [
+            "- "
+            + str(g.get("check", "Check"))
+            + " · "
+            + str(g.get("reason", "See audit record"))
+            for g in gaps
+        ]
+    with filename.open("x") as f:
+        f.write("\n".join(lines) + "\n")

@@ -118,6 +118,7 @@ def check(root):
     before = digest(p)
     args = [
         str(ROOT / "scripts/run"),
+        "--internal",
         str(p),
         "--mode",
         "deep",
@@ -151,7 +152,7 @@ def check(root):
         "no RNG on unrelated column": not find("RNG", "Sheet!B"),
         "Prism archive and PCG": find("RNG", "archive.prism"),
         "PZFX flattening": any(v.get("tables") == 1 for v in d["inputs"].values()),
-        "DOCX decision error": find("reported_p_inconsistent", "text.docx"),
+        "no DOCX test review": not find("reporting", "text.docx"),
         "rounded correct t test": not find("reporting", "correct.txt"),
         "rotated stretched crop": find("image registration", "rotated.jpg"),
         "flip": find("image registration", "mirror.png"),

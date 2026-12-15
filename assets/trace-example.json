@@ -1,0 +1,12 @@
+{
+  "series": [
+    {"id":"reference","file":"w","sheet":"Measurements","cells":"B3:B42"},
+    {"id":"target","file":"w","sheet":"Measurements","cells":"C3:C42"},
+    {"id":"values","file":"w","sheet":"Measurements","cells":"D3:D42"}
+  ],
+  "checks": [
+    {"id":"scaled","kind":"pair","a":"reference","b":"target","model":"ratio","fit_n":1},
+    {"id":"generator","kind":"rng","ids":["values"],"model":"affine","fit_n":12,
+     "search":{"engines":["numpy.RandomState.normal","numpy.default_rng.normal"],"seeds":[0,1,42],"max_offset":20}}
+  ]
+}

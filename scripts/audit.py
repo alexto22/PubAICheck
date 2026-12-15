@@ -1,4 +1,4 @@
-"""Local scientific integrity triage, version 1.0. Never modify input files."""
+"""Local scientific integrity triage, version 2.0. Never modify input files."""
 
 import argparse
 import csv
@@ -18,17 +18,16 @@ from zipfile import ZipFile
 
 BASE = Path(__file__).resolve().parent
 V = BASE / "vendor"
-sys.path.extend(str(p) for p in (V, V / "geng", V / "integrity"))
+sys.path.extend(str(p) for p in (V, V / "integrity"))
 import blot_gel_lane_audit
 import claims
-import geng_check
-import interval_check
 import paperconan
 import profiles
 import raw
-import stats_check
+import scout
 import vision
 from fingerprints import Fingerprints
+from linkage import Linkage
 from PIL import Image
 from reports import publish
 from verify import seal
@@ -59,6 +58,7 @@ class Audit:
         self.ids = {}
         self.images = 0
         self.flow = []
+        self.prism_versions = {}
         self.readsets = []
         self.curves = {}
         self.matrices = []
@@ -67,11 +67,11 @@ class Audit:
             "FCS pairs": 0,
             "FASTQ pairs": 0,
             "sequence_overlap": [],
-            "text statistics": {},
             "blots": [],
         }
         self.gallery = vision.Gallery(self)
         self.fp = Fingerprints(self)
+        self.links = Linkage(self)
 
     def hit(self, test, locations, details, image=None):
         self.hits.append(
@@ -98,33 +98,6 @@ class Audit:
         (self.tmp / key).write_bytes(data)
         self.ids[key] = name
         self.fp.table(name, csv.reader(io.StringIO(data.decode("utf-8-sig"))))
-
-    def geng_hits(self, name, items):
-        for x in items:
-            self.hit(
-                "reporting / " + x["type"],
-                [name, x.get("location", "")],
-                x.get("stat", x),
-            )
-
-    def text_stats(self, name, text):
-        reported = stats_check.extract_reported_tests(text)
-        hits = stats_check.check_reported_tests(
-            text, name, geng_check.chi_square_pvalue
-        )
-        hits += stats_check.check_effect_sizes(text, name)
-        hits += interval_check.check_text_intervals(text, name)
-        self.cover["text statistics"][name] = dict(
-            reported_tests=len(reported), characters=len(text)
-        )
-        self.geng_hits(name, hits)
-
-    def word(self, name, p):
-        result = geng_check.analyze(str(p))
-        key = f"manuscript-{len(self.cover['text statistics'])}.json"
-        save(self.out / key, result)
-        self.cover["text statistics"][name] = dict(raw=key, counts=result["stats"])
-        self.geng_hits(name, result["findings"])
 
     def image(self, p, name):
         if p.suffix.lower() in (".tif", ".tiff"):
@@ -212,16 +185,14 @@ class Audit:
                 raw.media(
                     self, z, name, "word/media/" if ext == ".docx" else "ppt/media/"
                 )
-            if ext == ".docx":
-                self.word(name, p)
-            else:
+            if ext == ".pptx":
                 self.skip(
                     "PPTX",
                     name,
                     "embedded images only. Check slide crops, labels and transforms manually",
                 )
         elif ext in (".tex", ".txt", ".md"):
-            self.text_stats(name, p.read_text(encoding="utf8"))
+            m["role"] = "hash only; read manually for data provenance"
         elif ext in PICTURES:
             self.image(p, name)
         elif ext == ".fcs" or name.lower().endswith(
@@ -362,7 +333,26 @@ class Audit:
         self.selected = set(map(str, files))
         for p in files:
             self.attempt("ingest", str(p), lambda: self.ingest(p))
+        for k, locations in self.prism_versions.items():
+            if len(locations) > 1:
+                self.hit(
+                    "identical Prism version table",
+                    locations,
+                    dict(
+                        occurrences=len(locations),
+                        sha256=k[0],
+                        table=k[1],
+                        title=k[2],
+                        note="Common table ID, sheet title and byte content. Confirm the experimental identity and labels.",
+                    ),
+                )
+        from endpoints import integrate
+
+        self.attempt("Prism endpoint grouping", "projects", lambda: integrate(self))
         self.fp.finish()
+        self.attempt("series groups", "tables", self.links.finish)
+        self.attempt("shape discovery", "numeric series", lambda: scout.scout(self))
+        self.attempt("nearby headers", "tables", self.links.annotate)
         self.cover["selection"] = dict(
             requested_files=len(files),
             unsupported=[g["source"] for g in self.gaps if g["check"] == "contents"],
@@ -393,7 +383,7 @@ class Audit:
                     "Source changed or unavailable. Discard dependent results and rerun",
                 )
         data = dict(
-            version="1.0",
+            version="2.0",
             utc=datetime.now(timezone.utc).isoformat(),
             args=vars(self.args),
             inputs=self.meta,
@@ -407,9 +397,33 @@ class Audit:
                 str(p.relative_to(BASE)): sha(p)
                 for p in sorted(BASE.rglob("*"))
                 if p.is_file()
-                and (p.suffix in (".py", ".R", ".txt") or p.name in ("run", "check"))
+                and (
+                    p.suffix in (".py", ".R", ".txt")
+                    or p.name
+                    in (
+                        "run",
+                        "check",
+                        "compare",
+                        "trace",
+                        "panels",
+                        "reconcile",
+                        "present",
+                        "batch",
+                        "jats",
+                    )
+                )
             },
         )
+        from prism_map import index, show
+
+        prism = index(self.meta)
+        if prism:
+            save(self.out / "prism-map.json", prism)
+            self.attempt(
+                "Prism map display",
+                "links",
+                lambda: show(prism, self.out / "prism-map.html"),
+            )
         save(self.out / "audit.json", data)
         publish(self.out, data)
         seal(self.out)
@@ -430,6 +444,11 @@ def main():
         default="0,1,2,3,7,10,11,12,21,42,99,100,123,321,777,1000,1234,2020,2021,2022,2023,2024,2025,2026,12345,123456,123456789",
     )
     p.add_argument("--window", type=int, default=12)
+    p.add_argument(
+        "--explore-offset",
+        type=int,
+        help="shape discovery offset, full 256, deep 16384, -1 disables",
+    )
     p.add_argument("--offset", type=int, default=8)
     p.add_argument(
         "--atol",
@@ -437,7 +456,19 @@ def main():
         default=0.0,
         help="absolute tolerance in measurement units",
     )
+    p.add_argument(
+        "--prism-tables",
+        choices=("all", "inputs", "versions"),
+        default="all",
+        help="all for every CSV, inputs to omit known result-only sheets, versions to also group byte-identical project tables with the same ID and sheet title",
+    )
     p.add_argument("--pages", type=int, default=40)
+    p.add_argument(
+        "--max-evidence",
+        type=int,
+        default=80,
+        help="maximum number of alignment evidence sheets",
+    )
     p.add_argument("--max-images", type=int, default=48)
     p.add_argument("--max-mb", type=int, default=200)
     p.add_argument("--timeout", type=int, default=300)
@@ -451,11 +482,17 @@ def main():
         type=Path,
         action="append",
         default=[],
-        help="explicit five-column claims CSV, also supplied as an input",
+        help="integer_mean or percent claims CSV, also supplied as an input",
     )
     p.add_argument("--blot", type=Path, action="append", default=[])
     p.add_argument("--lanes", type=int)
+    p.add_argument("--internal",action="store_true",help="Explicit internal audit only. Allow native Prism files.")
+    from reader_access import NATIVE
     a = p.parse_args()
+    if a.explore_offset is None:
+        a.explore_offset = 16384 if a.mode == "deep" else 256
+    if not -1 <= a.explore_offset <= 100000:
+        p.error("explore-offset out of bounds")
     try:
         a.seeds = list(dict.fromkeys(map(int, a.seeds.split(","))))
     except ValueError:
@@ -469,7 +506,7 @@ def main():
         or not 0 <= a.atol < 1e30
     ):
         p.error("invalid RNG grid or excessive memory")
-    if min(a.pages, a.max_images, a.max_mb, a.timeout) < 1:
+    if min(a.pages, a.max_evidence, a.max_images, a.max_mb, a.timeout) < 1:
         p.error("use positive resource limits")
     a.out = a.out.resolve()
     paths = set()
@@ -483,6 +520,8 @@ def main():
             if item.is_symlink():
                 p.error(f"linked input {item}. Provide explicit source files")
             if item.is_file() and item.name != ".DS_Store":
+                if not a.internal and item.suffix.lower() in NATIVE:
+                    p.error("Reader access excludes Prism files. Select reader-visible files only.")
                 paths.add(item)
     a.claims = [x.resolve() for x in a.claims]
     if any(x not in paths for x in a.claims):

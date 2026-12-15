@@ -1,0 +1,53 @@
+{
+  "id": "I001",
+  "related": [],
+  "signals": [],
+  "claim": "",
+  "location": "",
+  "observation": "",
+  "verification": "",
+  "sources": {
+    "S1": {
+      "record": "",
+      "locator": ""
+    }
+  },
+  "causes": [
+    {
+      "mechanism": "",
+      "state": "unknown",
+      "support": "",
+      "against": "",
+      "test": "",
+      "refs": []
+    }
+  ],
+  "impact": {
+    "display": "unknown",
+    "estimate": "unknown",
+    "conclusion": "unknown"
+  },
+  "fabrication": {
+    "state": "unassessed",
+    "basis": "Not yet assessed",
+    "refs": []
+  },
+  "falsification": {
+    "state": "unassessed",
+    "basis": "Not yet assessed",
+    "refs": []
+  },
+  "limits": "",
+  "resolution": "",
+  "formal_decision": null,
+  "decision": {
+    "evidence": "lead",
+    "stake": "unknown",
+    "compatibility": "uncertain",
+    "alternative_checked": false,
+    "headline": "",
+    "countercheck": "",
+    "why": ""
+  },
+  "disposition": "unreviewed"
+}

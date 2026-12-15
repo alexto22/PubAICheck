@@ -38,16 +38,19 @@ def features(x):
     return np.float32([k.pt for k in kp]), desc
 
 
-def candidate(f, g, same):
+def candidate(f, g, same, mirrored_width=None):
     points, d = f
     other, e = g
     if min(len(points), len(other)) < 12:
         return
     matches = cv.BFMatcher().knnMatch(d, e, k=4 if same else 2)
     pairs = []
+    source = points.copy()
+    if mirrored_width is not None:
+        source[:, 0] = mirrored_width - 1 - source[:, 0]
     for i, m in enumerate(matches):
         if same:
-            m = [t for t in m if np.linalg.norm(points[i] - other[t.trainIdx]) > 24]
+            m = [t for t in m if np.linalg.norm(source[i] - other[t.trainIdx]) > 24]
         if len(m) >= 2 and m[0].distance < 0.73 * m[1].distance:
             pairs.append((i, m[0].trainIdx))
     if len(pairs) < 12:
@@ -169,20 +172,21 @@ class Gallery:
             feature_eligible=0,
             registrations=0,
         )
+        info["possible_pairs"] = len(self.frames) * (len(self.frames) + 1) // 2
         for (la, x, f), (lb, y, g) in combinations_with_replacement(self.frames, 2):
             info["pairs"] += 1
             if min(len(f[0]), len(g[0])) < 12:
                 continue
             info["feature_eligible"] += 1
-            if a.images >= 80:
-                a.skip("vision", "gallery", "80 evidence sheets reached")
+            if a.images >= getattr(a.args, "max_evidence", 80):
+                a.skip("vision", "gallery", f"{a.images} evidence sheets reached")
                 break
             # At most one accepted transform per pair. Cache variants only for the current source.
             if not hasattr(self, "variants") or self.variants[0] != la:
                 self.variants = (la, {(False, False): f})
             variants = self.variants[1]
             options = [(False, False)]
-            if la != lb:
+            if la != lb or a.args.mode != "quick":
                 options.append((True, False))
                 if a.args.mode != "quick":
                     options.extend([(False, True), (True, True)])
@@ -193,7 +197,7 @@ class Gallery:
                         255 - derived if inverted else derived
                     )
                 f0 = variants[mirrored, inverted]
-                r = candidate(f0, g, la == lb)
+                r = candidate(f0, g, la == lb, x.shape[1] if mirrored else None)
                 if r is None:
                     continue
                 M, p, q = r

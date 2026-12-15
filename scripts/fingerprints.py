@@ -122,8 +122,13 @@ class Fingerprints:
     def table(self, name, rows):
         from itertools import zip_longest
 
+        from identifiers import GeneColumns
+
+        identifiers = GeneColumns()
         clean = []
         cells = 0
+        words = {}
+        links = getattr(self.a, "links", None)
         for row in rows:
             cells += max(1, len(row))
             if cells > 500000:
@@ -131,7 +136,19 @@ class Fingerprints:
                     "ordered numbers", name, "500,000 cell limit. Only prefix examined"
                 )
                 break
+            identifiers.push(len(clean) + 1, row)
             clean.append([numeric(v) for v in row])
+            if links is not None:
+                for k, (v, x) in enumerate(zip(row, clean[-1]), 1):
+                    if x is None and isinstance(v, str) and v.strip():
+                        if links.text_count >= 100000:
+                            links.counts["context_text_omitted"] = True
+                            break
+                        words[len(clean), k] = " ".join(v.split())[:70]
+                        links.text_count += 1
+        identifiers.finish(self.a, name)
+        if links is not None:
+            links.text[name] = words
         self.tables.append(
             dict(
                 source=name,
@@ -139,6 +156,10 @@ class Fingerprints:
                 numeric=sum(x is not None for r in clean for x in r),
             )
         )
+        if hasattr(self.a, "links"):
+            self.a.attempt(
+                "series comparison", name, lambda: self.a.links.table(name, clean)
+            )
         for axis, rr in [("column", zip_longest(*clean)), ("row", clean)]:
             for loc, x in runs(rr, axis):
                 if len(np.unique(x)) < 6:

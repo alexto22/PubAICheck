@@ -75,7 +75,7 @@ def test(t):
     csvpath = p / "claims.csv"
     csvpath.write_text(
         (ROOT / "assets/claims.example.csv").read_text()
-        + "False star,stars,0.050,0.05|0.01,**\nFalse P,t2,2.20,28,0.900\nBad df,f,3.5,-1|3,0.002\n"
+        + "False star,stars,0.050,0.05|0.01,**\nFalse P,t2,2.20,28,0.900\nGuessed Pearson,r2s,0.52,371,0.900\nBad denominator,percent,20,0,\n"
     )
     doc = Document()
     doc.add_paragraph("A study shows OR = 2.4, 95% CI [1.5, 3.2], p = 0.770.")
@@ -147,10 +147,10 @@ def test(t):
         and find("shared count")[0]["details"]["distinct_profiles"] == 1,
         "within matrix": len(find("repeated count")) == 1,
         "shared vector": find("repeated vector"),
-        "transcribed stats": len(find("claim /")) == 3,
+        "arithmetic only": len(find("claim /")) == 1,
         "arithmetical incompatibility": find("claim / integer_mean"),
-        "strict star threshold": find("claim / stars"),
-        "invalid df logged": any(g["check"] == "claim" for g in d["gaps"]),
+        "methods excluded before calculation": len(d["coverage"]["transcribed claims"]) == 2 and d["inputs"][str(csvpath.resolve())]["excluded_method_rows"] == 3,
+        "invalid denominator logged": any(g["check"] == "claim" for g in d["gaps"]),
         "no default RNG on negative, rounded or far offset": not [
             h for h in find("ordered RNG") if "rvalues.csv" not in str(h["locations"])
         ],
@@ -170,8 +170,8 @@ def test(t):
             g["check"] not in ["claim", "table engine"] for g in d["gaps"]
         ),
     }
-    checks["DOCX reported stars"] = find("significance_star_mismatch")
-    checks["P followed by punctuation"] = find("ci_p_inconsistent")
+    checks["no manuscript statistics"] = not find("reporting /")
+    checks["no methods report"] = not list((t / "all").glob("manuscript-*.json"))
     if shutil.which("Rscript"):
         checks["native R"] = any(
             h["details"]["generator"].startswith("R.") and h["details"]["n"] == 22

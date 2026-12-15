@@ -5,6 +5,8 @@ import json
 import os
 from pathlib import Path
 
+from reader_access import require_source
+
 from defusedxml import ElementTree as ET
 from issues import require
 from openpyxl import Workbook, load_workbook
@@ -131,6 +133,7 @@ def read(src, doi):
         src.is_file() and not src.is_symlink() and src.stat().st_size <= 20_000_000,
         "Use one local XML article up to 20 MB",
     )
+    require_source(src)
     digest = sha(src)
     root = ET.parse(src).getroot()
     for e in root.iter():

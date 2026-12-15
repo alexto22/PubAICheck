@@ -10,6 +10,8 @@ import subprocess
 import sys
 from pathlib import Path
 
+from reader_access import require_source
+
 import numpy as np
 from fingerprints import generators
 from read_series import read, require, sha
@@ -410,6 +412,7 @@ def main():
                 and not Path(path).is_symlink(),
                 "Invalid, duplicate or linked input",
             )
+            require_source(path)
             files[alias] = Path(path).resolve()
         plan = json.loads(a.plan.read_text())
         digests = {k: sha(v) for k, v in files.items()}

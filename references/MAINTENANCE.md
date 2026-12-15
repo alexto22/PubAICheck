@@ -41,7 +41,7 @@ Each creates disposable synthetic inputs and outputs. For the first, second and 
 
 For historical reproducibility of the archived upstream checks only, obtain the pinned repositories above in a separate temporary environment. Copy PaperConan tests build_fixture.py and test_{grim,grim_e2e,block_value_duplication,row_relations,relations_tolerance,within_row_shared_fraction}.py and HoneyMeta tests test_{v16,v17,table_math,summary_tables,numbering}.py into a common tests directory. Place HoneyMeta's testdoc next to that directory and copy scripts/vendor/geng to the adjacent scripts directory. With pytest 9.2.0 and xlwt 1.3.0 available, put the skill's scripts/vendor on PYTHONPATH and run python -m pytest -q tests there. Review any new upstream code before execution. The 135 selected tests check the pinned table and reporting engines. They do not validate every upstream option.
 
-Run these additional version 2 suites in the same isolated environment. Use the launcher defaults on this Mac or export FORENSICS_PYTHON first.
+Run these additional suites in the same isolated environment. Use the launcher defaults on this Mac or export FORENSICS_PYTHON first.
 
 ```sh
 python -B tests/relations.py
@@ -51,10 +51,9 @@ python -B tests/reconciliation.py
 python -B tests/presentation.py
 python -B tests/batch.py
 python -B tests/jats.py
-python -B tests/prism.py
 python -B tests/identifiers.py
 python -B tests/collection.py
-python -B tests/endpoints.py
+python -B tests/reader.py
 ```
 
 They cover a changed cell, legitimate unit transformations, rounded and segmented streams, wrong offsets, uncomputed formulas, adjacent groups, panel geometry, blank planes, two transforms in one pair, and reader selection. The numeric runtime needs Python 3.11 or newer with the pinned dependencies. On this Mac the existing environment name v1 identifies the interpreter, not the skill version. The separate slide builder uses ReportLab, openpyxl, Pillow and pypdfium2 in the Codex primary Python runtime. Override FORENSICS_REPORT_PYTHON for another installation. It also needs three TrueType faces. Use fonts= for a different machine. Test by reopening a generated deck. Check hashes of focused outputs against their checksums.json. These manifests detect changes with a trusted copy. They are not signatures.

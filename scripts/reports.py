@@ -54,11 +54,6 @@ img{width:100%;height:auto}pre{white-space:pre-wrap;background:#f3f6f7;padding:1
 <a href="index.html">All machine observations</a> &nbsp; · &nbsp; <a href="queue.json">Grouped JSON</a> &nbsp; · &nbsp; <a href="audit.json">Inputs and coverage</a>
 <div class="toolbar"><select id="filter" aria-label="Inspection category"><option value="">All inspection categories</option>"""
     ]
-    if (out / "prism-map.html").is_file():
-        elements[0] = elements[0].replace(
-            '<div class="toolbar">',
-            ' &nbsp; · &nbsp; <a href="prism-map.html">Prism graph links</a><div class="toolbar">',
-        )
     for i, k in enumerate(ORDER):
         elements.append(f'<option value="{i}">{e(k)}</option>')
     elements.append(

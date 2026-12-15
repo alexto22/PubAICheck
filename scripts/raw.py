@@ -1,11 +1,8 @@
 """Targeted read-only inspection of file contents and metadata."""
 
-import csv
 import gzip
 import hashlib
 import io
-import itertools
-import json
 from collections import Counter
 from zipfile import ZipFile
 
@@ -95,133 +92,6 @@ def media(a, z, name, prefix):
                     a.gallery.add(name + "::" + item, im)
 
             a.attempt("embedded image", name + "::" + item, load)
-
-
-def prism(a, p, name):
-    from prism_map import mapping
-
-    m = a.meta[name]
-    m["members"] = []
-    with ZipFile(p) as z:
-        links = a.attempt("Prism links", name, lambda: mapping(z, name))
-        by_path = {}
-        omitted = 0
-        grouped = 0
-        if links:
-            from endpoints import screen
-
-            endpoint = a.attempt("Prism endpoints", name, lambda: screen(z, links))
-            if endpoint:
-                links["endpoint_check"] = endpoint
-                if endpoint["coverage"]["omitted"]:
-                    a.skip(
-                        "Prism endpoints",
-                        name,
-                        "Limited endpoint comparison. See prism-map.json",
-                    )
-            m["prism_links"] = links
-            by_path = {r["path"]: r for r in links["tables"]}
-            if links["limitations"]:
-                a.skip(
-                    "Prism links",
-                    name,
-                    f"{len(links['limitations'])} link limitations. Check prism-map.json",
-                )
-        for key in z.namelist():
-            if key.endswith("/"):
-                continue
-            data = z.read(key)
-            info = dict(path=key, sha256=hashlib.sha256(data).hexdigest())
-            m["members"].append(info)
-            if key.lower().endswith(".csv"):
-                entry = by_path.get(key, {})
-                skip = (
-                    getattr(a.args, "prism_tables", "all") in ("inputs", "versions")
-                    and entry.get("role") == "stored result"
-                )
-                loc = name + "::" + key
-                groupkey = None
-                if (
-                    not skip
-                    and getattr(a.args, "prism_tables", "all") == "versions"
-                    and entry.get("table")
-                    and len(entry.get("sheets", [])) == 1
-                ):
-                    sheet = entry["sheets"][0]
-                    groupkey = (
-                        entry["sha256"],
-                        entry["table"],
-                        sheet["title"],
-                        sheet["uid"],
-                        entry["role"],
-                    )
-                    if groupkey in a.prism_versions:
-                        aliases = a.prism_versions[groupkey]
-                        aliases.append(loc)
-                        entry.update(selected_for_scan=False, represented_by=aliases[0])
-                        grouped += 1
-                        continue
-                entry["selected_for_scan"] = not skip
-                if skip:
-                    omitted += 1
-                else:
-                    ok = a.attempt(
-                        "Prism CSV", loc, lambda: (a.add_csv(data, loc), True)[1]
-                    )
-                    if ok and groupkey:
-                        a.prism_versions[groupkey] = [loc]
-            elif key.endswith(".json") and data.strip():
-                obj = a.attempt(
-                    "Prism metadata", name + "::" + key, lambda: json.loads(data)
-                )
-                if isinstance(obj, dict):
-                    info["keys"] = sorted(obj.keys())
-                    info["title"] = str(obj.get("title", ""))[:100]
-        if grouped:
-            a.skip(
-                "Prism version grouping",
-                name,
-                f"{grouped} repeated tables represented once. See prism-map.json for each source.",
-            )
-        if omitted:
-            a.skip(
-                "Prism result filter",
-                name,
-                f"{omitted} linked result tables inventoried only. Use --prism-tables all to scan them.",
-            )
-        if not any(i["path"].lower().endswith(".csv") for i in m["members"]):
-            a.skip("Prism", name, "No CSV tables found")
-    a.skip(
-        "native analysis",
-        name,
-        "Prism table inventory only. Verify exclusions, Results and graph links in Prism",
-    )
-
-
-def pzfx(a, p, name):
-    root = ET.parse(p)
-    count = 0
-    for table in root.findall(".//{*}Table"):
-        cols = []
-        for sub in table.findall(".//{*}Subcolumn"):
-            cols.append(
-                [
-                    d.text if d.get("Excluded") != "1" else ""
-                    for d in sub.findall("{*}d")
-                ]
-            )
-        if cols:
-            label = table.get("ID", str(count))
-            buf = io.StringIO()
-            csv.writer(buf).writerows(itertools.zip_longest(*cols, fillvalue=""))
-            a.add_csv(buf.getvalue().encode(), name + "::" + label + " (flattened)")
-            count += 1
-    a.meta[name]["tables"] = count
-    a.skip(
-        "PZFX",
-        name,
-        "Flattened subcolumns only. Verify original ordering, excluded cells and linked analyses",
-    )
 
 
 def fcs(a, p, name):

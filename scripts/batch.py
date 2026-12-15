@@ -11,6 +11,8 @@ from concurrent.futures import ThreadPoolExecutor
 from html import escape
 from pathlib import Path
 
+from reader_access import require_source
+
 from issues import require
 from priorities import ORDER
 from verify import sha, verify
@@ -28,6 +30,7 @@ def allowed(item, base):
             not path.is_symlink() and path.is_file(),
             "Expected a regular file " + str(path),
         )
+        require_source(path, item.get("availability", ""))
         sources.append(path.resolve())
     require(len(set(sources)) == len(sources), "Duplicate path in " + item["id"])
     return sorted(sources)
@@ -80,8 +83,6 @@ def process(item, folder, base, resume, *, verify_only=False):
             ):
                 if name in item:
                     command.extend(["--" + name.replace("_", "-"), str(item[name])])
-            if "prism_tables" in item:
-                command.extend(["--prism-tables", item["prism_tables"]])
             if item.get("channels"):
                 command.append("--channels")
             r = subprocess.run(command, text=True, capture_output=True)
@@ -97,10 +98,6 @@ def process(item, folder, base, resume, *, verify_only=False):
             "Scanned files differ from manifest",
         )
         require(d["args"]["mode"] == row["mode"], "Mode differs from manifest")
-        require(
-            d["args"].get("prism_tables", "all") == item.get("prism_tables", "all"),
-            "Prism table filter mismatch",
-        )
         q = json.loads((dest / "queue.json").read_text())
         require(
             Counter(i for g in q for i in g["ids"])
@@ -277,7 +274,6 @@ def main():
                     "files",
                     "mode",
                     "channels",
-                    "prism_tables",
                     "pages",
                     "max_images",
                     "max_evidence",
@@ -285,10 +281,6 @@ def main():
                     "explore_offset",
                 },
                 "Unknown study key",
-            )
-            require(
-                c.get("prism_tables", "all") in ("inputs", "all", "versions"),
-                "Unknown Prism filter",
             )
             key = c["id"].lower()
             require(

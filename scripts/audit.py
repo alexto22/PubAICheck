@@ -3,7 +3,6 @@
 import argparse
 import csv
 import hashlib
-import io
 import json
 import os
 import shutil
@@ -58,7 +57,6 @@ class Audit:
         self.ids = {}
         self.images = 0
         self.flow = []
-        self.prism_versions = {}
         self.readsets = []
         self.curves = {}
         self.matrices = []
@@ -93,12 +91,6 @@ class Audit:
         except (Exception, SystemExit) as e:
             self.skip(test, source, f"{type(e).__name__} {e}")
 
-    def add_csv(self, data, name):
-        key = f"in{len(self.ids):04d}.csv"
-        (self.tmp / key).write_bytes(data)
-        self.ids[key] = name
-        self.fp.table(name, csv.reader(io.StringIO(data.decode("utf-8-sig"))))
-
     def image(self, p, name):
         if p.suffix.lower() in (".tif", ".tiff"):
             self.attempt("TIFF tags", name, lambda: raw.tiff(self, p, name))
@@ -127,7 +119,7 @@ class Audit:
             if k != name and v.get("sha256") == m["sha256"]:
                 self.hit("identical bytes", [k, name], dict(sha256=m["sha256"]))
                 break
-        if ext in (".xlsx", ".xlsm", ".xlsb", ".docx", ".prism", ".pptx"):
+        if ext in (".xlsx", ".xlsm", ".xlsb", ".docx", ".pptx"):
             raw.archive_ok(p)
         if p in self.args.claims:
             claims.run(self, p, name)
@@ -174,10 +166,6 @@ class Audit:
                 self.fp.table(
                     name, csv.reader(f, delimiter="\t" if ext == ".tsv" else ",")
                 )
-        elif ext == ".prism":
-            raw.prism(self, p, name)
-        elif ext == ".pzfx":
-            raw.pzfx(self, p, name)
         elif ext == ".pdf":
             raw.pdf(self, p, name)
         elif ext in (".docx", ".pptx"):
@@ -333,22 +321,6 @@ class Audit:
         self.selected = set(map(str, files))
         for p in files:
             self.attempt("ingest", str(p), lambda: self.ingest(p))
-        for k, locations in self.prism_versions.items():
-            if len(locations) > 1:
-                self.hit(
-                    "identical Prism version table",
-                    locations,
-                    dict(
-                        occurrences=len(locations),
-                        sha256=k[0],
-                        table=k[1],
-                        title=k[2],
-                        note="Common table ID, sheet title and byte content. Confirm the experimental identity and labels.",
-                    ),
-                )
-        from endpoints import integrate
-
-        self.attempt("Prism endpoint grouping", "projects", lambda: integrate(self))
         self.fp.finish()
         self.attempt("series groups", "tables", self.links.finish)
         self.attempt("shape discovery", "numeric series", lambda: scout.scout(self))
@@ -365,7 +337,6 @@ class Audit:
                 "authorship and intent",
                 "AI image generation",
                 "clinical or biological plausibility",
-                "raw Prism analysis links and exclusion decisions",
                 "population identity and clinical linkage",
             ],
         )
@@ -414,16 +385,6 @@ class Audit:
                 )
             },
         )
-        from prism_map import index, show
-
-        prism = index(self.meta)
-        if prism:
-            save(self.out / "prism-map.json", prism)
-            self.attempt(
-                "Prism map display",
-                "links",
-                lambda: show(prism, self.out / "prism-map.html"),
-            )
         save(self.out / "audit.json", data)
         publish(self.out, data)
         seal(self.out)
@@ -456,12 +417,6 @@ def main():
         default=0.0,
         help="absolute tolerance in measurement units",
     )
-    p.add_argument(
-        "--prism-tables",
-        choices=("all", "inputs", "versions"),
-        default="all",
-        help="all for every CSV, inputs to omit known result-only sheets, versions to also group byte-identical project tables with the same ID and sheet title",
-    )
     p.add_argument("--pages", type=int, default=40)
     p.add_argument(
         "--max-evidence",
@@ -486,8 +441,7 @@ def main():
     )
     p.add_argument("--blot", type=Path, action="append", default=[])
     p.add_argument("--lanes", type=int)
-    p.add_argument("--internal",action="store_true",help="Explicit internal audit only. Allow native Prism files.")
-    from reader_access import NATIVE
+    from reader_access import require_source
     a = p.parse_args()
     if a.explore_offset is None:
         a.explore_offset = 16384 if a.mode == "deep" else 256
@@ -520,8 +474,10 @@ def main():
             if item.is_symlink():
                 p.error(f"linked input {item}. Provide explicit source files")
             if item.is_file() and item.name != ".DS_Store":
-                if not a.internal and item.suffix.lower() in NATIVE:
-                    p.error("Reader access excludes Prism files. Select reader-visible files only.")
+                try:
+                    require_source(item)
+                except ValueError as exc:
+                    p.error(str(exc))
                 paths.add(item)
     a.claims = [x.resolve() for x in a.claims]
     if any(x not in paths for x in a.claims):

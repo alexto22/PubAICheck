@@ -1,34 +1,41 @@
-# PubpeerCheck v0.3.0-alpha
+# PubpeerCheck v0.3.1-alpha
 
-**Alpha release.** Independent benchmarks have yet to establish how often the skill misses real problems or flags harmless patterns. Verify each finding against the original evidence.
+PubpeerCheck is a Codex skill for checking a paper against the evidence its readers can inspect. It can flag repeated measurements, numerical transformations, matches to seeded random sequences and overlapping images. A reviewer checks each lead against the study design and the original figure or table.
 
-PubpeerCheck is an independent project with no affiliation to PubPeer.
+**Alpha release.** Independent benchmarks have yet to establish how often the skill misses real problems or flags harmless patterns. A match alone cannot establish fabrication or intent. This project is independent of PubPeer.
 
-A Codex skill for reviewing scientific data, figures and reporting. The local scanner records reproducible observations. Reviewers check the experimental claim, alternative explanations and impact before drawing conclusions.
+## Choose the evidence
 
-- [Skill instructions](SKILL.md)
-- [Twelve-layer review framework](references/FRAMEWORK.md)
-- [Methods, formats and limits](references/METHODS.md)
-- [Dependencies, upstream revisions and tests](references/MAINTENANCE.md)
+1. Collect the article, figures, corrections, supplements and publicly released source data. Record the version and URL in a copy of [the access log](assets/access.csv). Use a separate folder for each paper.
+2. Exclude private drafts, lab records and native Prism projects. No GraphPad software or project files are needed. Check availability yourself. The scanner cannot tell whether a spreadsheet came from a public repository or a private drive.
+3. For a simulated review, isolate only the packet a reader would receive and label it as simulated throughout. If a source is missing, report which comparison remains untested.
 
-## Reader access
+All modes follow these rules. Deep mode adds checks on publicly released data. The previous internal mode has been removed. Recheck any earlier internal findings from eligible sources in a new scan.
 
-Use the article, figures, released supplements and public source data. Keep private lab files outside the input folder. For an unpublished packet, explicitly label the review as simulated reader access and list the supplied files.
+## First review with Codex
 
-Show the figure and source values together. Explain which conclusion depends on them, test plausible alternatives and record what remains unknown. Give each independent issue its own page. See the [decision guide](references/DECISIONS.md) and [slide guide](references/SLIDES.md).
+Install the folder containing SKILL.md as `pubpeercheck` in your Codex skills directory and set up the Python environment below. Try this prompt with a paper and its source data.
 
-## Local use
+> Use $pubpeercheck to compare Figure 3 with the released workbook. Show the exact cells and arithmetic, check for legitimate reuse and explain which conclusion depends on the values. Put each material issue on its own PDF page.
 
-Use Python 3.12 and optionally Rscript for R reference streams. From the repository root, create a fresh environment if needed.
+## Local setup
+
+From the skill directory, use Python 3.12. Rscript is optional for R reference streams. Keep the environment variables in the shell running the tools.
 
 ```sh
 python3.12 -m venv .venv
 export FORENSICS_PYTHON="$PWD/.venv/bin/python"
 "$FORENSICS_PYTHON" -m pip install -r scripts/requirements.txt
-./scripts/doctor --tests
+"$FORENSICS_PYTHON" -m pip install reportlab
+export FORENSICS_REPORT_PYTHON="$FORENSICS_PYTHON"
+./scripts/doctor
 ```
 
-Keep research inputs and review outputs outside this repository. Choose a new output directory for every run.
+Run `./scripts/doctor --tests` for the synthetic suites. See [maintenance](references/MAINTENANCE.md) for report fonts and runtime options.
+
+## Run a scan
+
+Replace the example paths below with your own. Keep research inputs and review outputs outside this repository. Choose a new output directory for every run.
 
 ```sh
 ./scripts/run /case/reader/article.pdf /case/reader/source.xlsx --mode full --out /case/scan
@@ -37,7 +44,7 @@ Keep research inputs and review outputs outside this repository. Choose a new ou
 
 Use the [review workflow](references/REVIEW.md) to inspect each lead and record decisions. Keep unreviewed alerts separate from confirmed observations.
 
-Full mode covers numerical reuse, selected seeded random streams, reporting consistency and image registration. Use deep mode for supported FCS, FASTQ and sparse count inputs. Synthetic tests do not establish real-world sensitivity or specificity. No score establishes intent.
+Open `worklist.html` inside the scan folder. Compare each candidate with the original material. Check shared controls, rounding, normalization and units before drawing conclusions. The [skill instructions](SKILL.md), [methods](references/METHODS.md), [decision guide](references/DECISIONS.md) and [PDF guide](references/SLIDES.md) explain the remaining steps.
 
 ## Third-party code
 

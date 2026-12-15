@@ -23,6 +23,11 @@ registration-*.png
 *.fq.gz
 *.prism
 *.pzfx
+*.prismbackup
+*.pzf
+*.pzt
+*.pzm
+*.pzc
 *.xlsx
 *.xlsm
 *.tif

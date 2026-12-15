@@ -5,19 +5,19 @@ description: Examine scientific papers, figures, supplementary spreadsheets and 
 
 # PubpeerCheck
 
-**v0.3.0-alpha** · Independent benchmarks have yet to establish how often the skill misses real problems or flags harmless patterns. Verify each finding against the original evidence.
+**v0.3.1-alpha** · Independent benchmarks have yet to establish how often the skill misses real problems or flags harmless patterns. Verify each finding against the original evidence.
 
 This independent skill has no affiliation with PubPeer.
 
 Start with what a reader could no longer trust if the observation holds. **A detector finds a relationship. The experiment tells you whether that relationship is a problem.** Never score authors, infer intent or turn a count of alerts into a misconduct claim.
 
-## Default to reader access
+## Reader-only evidence
 
-For every scope, including deep checks, use only the article, visible figures and legends, released supplements, source data, corrections and repositories accessible to an ordinary reader. Record the public link and version for each source. A promise to supply data on request does not give access. When no public release is verified, use only a clearly identified reader-equivalent packet and label the exercise a simulation. Never scan an entire project directory by default.
+For every scope, including deep checks, use only the article, visible figures and legends, released supplements, source data, corrections and repositories accessible to an ordinary reader. Record the public link and version for each source. A promise to supply data on request does not give access. When no public release is verified, use only a clearly identified reader-equivalent packet and label the exercise a simulation. Never scan an entire lab project directory.
 
 Exclude Prism projects, private instrument exports, revision history, earlier workbooks, reviewer correspondence, hidden draft material and internal logs. Do not use an earlier private investigation to supply a cause, interpretation or comparison. Reproduce observations afresh from eligible files alone. Give a reader the panel, sheet, cell addresses, arithmetic and limits. If the necessary information is unavailable, say what cannot be tested. List records that could answer an open question separately from evidence used.
 
-Only an explicit request for an internal audit enables private evidence. Keep internal work and outputs separate. The run command rejects Prism inputs by default. Its --internal flag is reserved for expressly authorized internal work. Other files require a manual check of access and contents before selection. Never infer permission from a local path or from the word deep.
+All modes are reader-only. Reject native project files and prior internal scans. Check the release record and contents manually for every input, including focused tests, linked exhibits and batch runs. A file extension cannot establish public availability. Treat matches in hidden cells or embedded objects as unverified until reproduced from reader-visible material.
 
 Before a scan, list eligible files in the [access record](assets/access.csv). Verify access for every source, including evidence added later, then work in an isolated folder containing only those files. Keep derived tables and crops traceable to a permitted source. For each finding, distinguish what the figure shows alone from what the released source data add. Recheck it without earlier analyses. Do not import internal findings into a reader report, even after redaction.
 
@@ -43,7 +43,6 @@ Run from the skill directory. If installation is uncertain run `./scripts/doctor
 - Start at worklist.html. Open queue.json, index.html, audit.json, coverage, limitations and the original sources. Nearby heading suggestions are unverified. Inspect direct measurements and cross-condition image matches before administrative repeats or digit patterns. Check masked and missing regions and cap warnings. Zero eligible pairs means the comparison did not run.
 - **Identifiers.** Check the original file for damaged subject or gene IDs. Verify date-like labels before opening a CSV in a spreadsheet. Check collisions, effect directions and the fields needed to identify each row.
 - **Numbers.** Use `./scripts/trace PLAN --file w=FILE --out NEW` to check named cells. Reproduce source order, fit, every exception and denominators. For generated numbers give engine, seed, offset, transforms, rounding, search effort and a wrong-seed or shifted control. Ask whether the values were described as real measurements.
-- **Internal audits only. Prism projects.** Open prism-map.html for the saved input, analysis, result and graph links. Check the calculation flag and the exported graph. A saved result may predate the current input. Check [row-to-column matches](references/METHODS.md#prism-xy-rows-and-endpoint-columns) for repeated endpoints, including changes of scale. Treat saved graph text as a hint until verified. Use `--prism-tables inputs` for a second pass focused on source sheets. Use `--prism-tables versions` on collections of related projects to group unchanged copies and retain a list of their origins.
 - **Images.** First scan original panels visually. Use `./scripts/contact SCAN_OR_BATCH --out NEW` to browse saved matches across runs. Use `./scripts/panels PLAN --file fig=FILE --out NEW` for labelled batches or `./scripts/compare A B --out NEW` for a pair. Inspect original colour, multiple distinct local alignments, shifted controls and surrounding fields. Verify the figure labels against reader-accessible originals when available.
 - **Conditional claims.** Use `./scripts/reconcile PLAN --out NEW` for survival risk sets, visits, plotted rates and label permutations. Preserve the original mapping and plausible alternatives. Use `./scripts/check NEW --source FILE` for focused outputs. See the [plan examples](references/REPLAY.md).
 - **Beyond the script.** Confirm each material observation using an independent route. Check the strongest ordinary explanation and at least one observation that could refute the initial interpretation. Distinguish exploratory tuning from a prediction. Keep contrary results and missed cases. Never treat a tool match as proof of fabrication.

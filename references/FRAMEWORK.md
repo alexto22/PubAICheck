@@ -1,12 +1,12 @@
-# PubpeerCheck framework · version 2.0
+# PubpeerCheck review framework
 
-## Default to reader access
+## Reader-only evidence
 
-For every scope, including deep checks, use only the article, visible figures and legends, released supplements, source data, corrections and repositories accessible to an ordinary reader. Record the public link and version for each source. A promise to supply data on request does not give access. When no public release is verified, use only a clearly identified reader-equivalent packet and label the exercise a simulation. Never scan an entire project directory by default.
+For every scope, including deep checks, use only the article, visible figures and legends, released supplements, source data, corrections and repositories accessible to an ordinary reader. Record the public link and version for each source. A promise to supply data on request does not give access. When no public release is verified, use only a clearly identified reader-equivalent packet and label the exercise a simulation. Never scan an entire lab project directory.
 
 Exclude Prism projects, private instrument exports, revision history, earlier workbooks, reviewer correspondence, hidden draft material and internal logs. Do not use an earlier private investigation to supply a cause, interpretation or comparison. Reproduce observations afresh from eligible files alone. Give a reader the panel, sheet, cell addresses, arithmetic and limits. If the necessary information is unavailable, say what cannot be tested. List records that could answer an open question separately from evidence used.
 
-Only an explicit request for an internal audit enables private evidence. Keep internal work and outputs separate. The run command rejects Prism inputs by default. Its --internal flag is reserved for expressly authorized internal work. Other files require a manual check of access and contents before selection. Never infer permission from a local path or from the word deep.
+All modes are reader-only. Reject native project files and prior internal scans. Check the release record and contents manually for every input, including focused tests, linked exhibits and batch runs. A file extension cannot establish public availability. Treat matches in hidden cells or embedded objects as unverified until reproduced from reader-visible material.
 
 ## Scope boundary for every audit
 

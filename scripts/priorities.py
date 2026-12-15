@@ -29,7 +29,6 @@ def tier(h):
         ):
             return 3
     if t in (
-        "Prism row and endpoint proportional",
         "paired series rule",
         "repeated block in a series",
         "RNG sequence candidate",
@@ -75,8 +74,6 @@ def tier(h):
 def label(h):
     kind = h["test"]
     d = h["details"]
-    if kind == "Prism row and endpoint proportional":
-        return f"{d['n']} values in the row at X={d['x']} match a column table times a constant. Endpoint = row × {d['scale']}. Check units, versions and identifiers."
     if kind == "date-like entries in gene column":
         return f"{d['hits']} of {d['nonblank']} nonempty labels look like dates. Verify the field and original export."
     if kind == "paired series rule":

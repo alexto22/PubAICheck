@@ -5,6 +5,8 @@ import json
 import os
 from pathlib import Path
 
+from reader_access import require_source
+
 import cv2 as cv
 import numpy as np
 from PIL import Image, ImageDraw
@@ -14,6 +16,7 @@ from vision import candidate, features, gray
 
 def load(path, box, page):
     require(path.is_file() and not path.is_symlink(), "Expected a regular image or PDF")
+    require_source(path)
     h = sha(path)
     if path.suffix.lower() == ".pdf":
         import pypdfium2 as pdfium

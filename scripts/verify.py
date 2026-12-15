@@ -116,6 +116,11 @@ def verify(out, complete=False, issues=None):
     if errors:
         return errors, warnings, {}
     d = json.loads((out / "audit.json").read_text())
+    from reader_access import require_reader
+    try:
+        require_reader(d, json.loads(issues.read_text()) if issues else None)
+    except (OSError, ValueError, TypeError, AttributeError) as exc:
+        return [str(exc)], warnings, {}
     for item, meta in d["inputs"].items():
         p = Path(item)
         if not meta.get("sha256"):
@@ -178,6 +183,9 @@ def verify(out, complete=False, issues=None):
 
 def focused(out, inputs):
     """Verify the files listed by a focused run, and supplied originals by digest."""
+    from reader_access import require_source
+    for path in inputs or []:
+        require_source(path)
     paths = [
         "comparison.json",
         "panels.json",

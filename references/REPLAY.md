@@ -1,6 +1,6 @@
 # Reproduce a specific comparison
 
-**Reader access applies by default.** Follow [the evidence boundary](../SKILL.md#default-to-reader-access) before using any example. Prism and private-file examples are internal only.
+**Reader access is required.** Follow [the evidence boundary](../SKILL.md#reader-only-evidence) before using any example.
 
 Use real source files and blank output paths. The commands are offline. Keep the plans, checksums, commands and unmatched rows. The [number plan](../assets/trace-example.json) and [image plan](../assets/panels-example.json) use fictitious addresses for syntax only. Substitute verified fields. Validate the question before using a model.
 

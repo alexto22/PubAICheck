@@ -8,6 +8,8 @@ import tempfile
 from contextlib import ExitStack
 from datetime import date
 from pathlib import Path
+
+from reader_access import require_source
 from zipfile import ZipFile
 
 import openpyxl
@@ -68,6 +70,7 @@ def title(deck, label, headline):
 
 
 def resolve_file(spec, folder, scanned, registry):
+    require_source(spec["file"], spec.get("access", ""))
     path = Path(spec["file"])
     p = (folder / path).resolve()
     require(

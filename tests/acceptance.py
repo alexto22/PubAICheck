@@ -9,7 +9,6 @@ import subprocess
 import sys
 from pathlib import Path
 from tempfile import TemporaryDirectory
-from zipfile import ZipFile
 
 import cv2 as cv
 import numpy as np
@@ -75,18 +74,8 @@ def fixture(p):
             if i == 9:
                 writer.writerow(["NA"])
             writer.writerow([x])
-    with ZipFile(p / "archive.prism", "w") as file:
-        file.writestr("document.json", "{}")
-        file.writestr(
-            "data/a/data.csv",
-            "Column\n"
-            + "\n".join(str(t) for t in np.random.default_rng(7).uniform(size=20)),
-        )
-    (p / "legacy.pzfx").write_text(
-        '<GraphPadPrismFile><Table ID="Table0"><YColumn><Subcolumn>'
-        + "".join(f"<d>{v}</d>" for v in c)
-        + "</Subcolumn></YColumn></Table></GraphPadPrismFile>"
-    )
+    with (p / "pcg.csv").open("w") as f:
+        csv.writer(f).writerows([["Column"]] + [[x] for x in np.random.default_rng(7).uniform(size=20)])
     d = Document()
     d.add_paragraph("We report t(28) = 2.20, p = 0.900.")
     d.save(p / "text.docx")
@@ -118,7 +107,6 @@ def check(root):
     before = digest(p)
     args = [
         str(ROOT / "scripts/run"),
-        "--internal",
         str(p),
         "--mode",
         "deep",
@@ -147,11 +135,10 @@ def check(root):
             and abs(h["details"]["scale"] - 1.7) < 1e-8
             for h in find("RNG", "data.xlsx")
         ),
+        "PCG source CSV": find("RNG", "pcg.csv"),
         "Python row RNG": find("RNG", "numbers.csv"),
         "no joining missing values": not find("RNG", "blank.csv"),
         "no RNG on unrelated column": not find("RNG", "Sheet!B"),
-        "Prism archive and PCG": find("RNG", "archive.prism"),
-        "PZFX flattening": any(v.get("tables") == 1 for v in d["inputs"].values()),
         "no DOCX test review": not find("reporting", "text.docx"),
         "rounded correct t test": not find("reporting", "correct.txt"),
         "rotated stretched crop": find("image registration", "rotated.jpg"),

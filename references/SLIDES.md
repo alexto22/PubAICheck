@@ -1,13 +1,13 @@
 # Evidence slides
 
-**Reader access applies by default.** Follow [the evidence boundary](../SKILL.md#default-to-reader-access) before using any example. Prism and private-file examples are internal only.
+**Reader access is required.** Follow [the evidence boundary](../SKILL.md#reader-only-evidence) before using any example.
 
 Make a local PDF, individual 1920 × 1080 PNGs and a ZIP of the PNGs. Use the audience's language. Link the PDF and ZIP and preview key checked slides inline where possible. Keep the technical audit, decision ledger and reproducible calculations alongside the deck, outside sealed scan outputs.
 
 ## Evidence and audience
 
 - Use only reviewed findings. Group dependent hits. Lead with the clearest discrepancy that affects interpretation. State what agrees, what conflicts, and what could explain it. A difference alone cannot establish fabrication or intent. Keep unresolved coverage visible even if no candidate survives review.
-- Respect the requested audience. In reader-only mode, restrict claims and exhibits to materials a reader can access. Separate checks using the article alone from those requiring supplements or source data. Label any assumed availability. Exclude private history, correspondence, internal analyses and findings that depend on them. Recompute from eligible inputs. For internal audits, identify the provenance of any additional authorized evidence.
+- Respect the requested audience. Restrict claims and exhibits to materials a reader can access. Separate checks using the article alone from those requiring supplements or source data. Label any assumed availability. Exclude private history, correspondence, internal analyses and findings that depend on them. Recompute from eligible inputs.
 - If a cover is needed, give a short question, scope and key limitation. For each material issue use a single slide or split dense evidence across slides. Use a teal panel and evidence label, then a one-line navy finding or question. Show the actual panel or source excerpt at left and a compact comparison or calculation at right. Identify the population, denominator, units, time, method and assumptions as applicable. Distinguish exact values from visual estimates and sensitivity checks. End with one specific, neutral question or resolving check in bold teal. Cite the figure and precise source location, including cells when useful. Avoid accusations and risk badges.
 - Preserve original colours, aspect ratio, axes, labels, scale bars and relevant annotations. Never synthesize evidence. If there is no suitable graphic, use a wider evidence table or a short quotation. Avoid invented examples in the delivered deck.
 

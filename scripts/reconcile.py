@@ -8,6 +8,8 @@ from fractions import Fraction
 from itertools import permutations
 from pathlib import Path
 
+from reader_access import require_source
+
 from read_series import require, sha
 
 
@@ -268,6 +270,7 @@ def main():
         )
         require(a.plan.stat().st_size < 10000000, "Split large plans")
         plan = json.loads(a.plan.read_text())
+        require_source(plan.get("source", ""), plan.get("access", ""))
         text(plan, "source")
         text(plan, "assumptions")
         kind = plan["kind"]

@@ -48,7 +48,7 @@ details{border-top:1px solid #c9d7dd;overflow-wrap:anywhere}details[open]{paddin
 .hint{color:#78521a}.secondary{color:#476074;font-size:14px}.value{background:#fff1aa;padding:2px 6px;margin-right:5px;display:inline-block}
 img{width:100%;height:auto}pre{white-space:pre-wrap;background:#f3f6f7;padding:14px;font-size:14px}
 #count{padding:5px 0 14px}.ids{font:13px/1.6 monospace;word-break:break-all}.none{padding:30px 0;font-weight:600}
-</style><body><small>SCIENTIFIC FORENSICS &nbsp; / &nbsp; PRIVATE WORKLIST</small>
+</style><body><small>PubpeerCheck &nbsp; / &nbsp; PRIVATE WORKLIST</small>
 <h1>Which measurements need checking?</h1>
 <p>Each row previews the first check in a group. Open it to see the other locations. Confirm group labels and expected reuse in the original files.</p>
 <a href="index.html">All machine observations</a> &nbsp; · &nbsp; <a href="queue.json">Grouped JSON</a> &nbsp; · &nbsp; <a href="audit.json">Inputs and coverage</a>
@@ -210,7 +210,7 @@ aside{background:#fff3df;padding:14px;border-left:4px solid #a50} details{border
 summary{cursor:pointer}pre{font-size:13px;white-space:pre-wrap;background:#f2f6f9;padding:10px}img{width:100%}
 button{background:#e2efee;border:1px solid #adcac7;color:#164343;padding:6px 10px;margin:2px 4px 3px 0;border-radius:5px;cursor:pointer}
 button:hover,button:focus{background:#cde4e0}input{margin-top:12px;padding:12px;width:95%;font:inherit}b{color:#00776c}p{max-width:88ch}</style>
-<header><small>SCIENTIFIC FORENSICS &nbsp; / &nbsp; LOCAL REVIEW</small><h1>Evidence queue</h1>"""
+<header><small>PubpeerCheck &nbsp; / &nbsp; LOCAL REVIEW</small><h1>Evidence queue</h1>"""
     sections = [
         head,
         f"{len(d['inputs'])} files &nbsp; · &nbsp; {len(hits)} screening observations &nbsp; · &nbsp; {len(d['gaps'])} limitations</header>",

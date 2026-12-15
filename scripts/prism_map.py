@@ -221,7 +221,7 @@ body{font:16px/1.5 system-ui;margin:32px auto;max-width:1160px;padding:0 18px;co
 input,select{font:inherit;padding:8px 14px;max-width:90%;margin-bottom:8px}
 main{overflow:auto}table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:10px;text-align:left;border-bottom:1px solid #d4dfe3;vertical-align:top}
 td:first-child{min-width:185px}td:nth-child(3){min-width:200px}th{background:#f2f5f5}.off{color:#a44320;font-weight:bold}summary{cursor:pointer}
-</style><small>SCIENTIFIC FORENSICS &nbsp; / &nbsp; PRIVATE WORKLIST</small>
+</style><small>PubpeerCheck &nbsp; / &nbsp; PRIVATE WORKLIST</small>
 <h1>Which table does this graph use?</h1>
 <p>These are saved project links. A saved calculation can be out of date. A false calculation flag is a reason to reopen a copy and check it in Prism. A true flag cannot authenticate a result. Compare the actual export.</p>
 <p>Text below graph names comes from saved byte fragments. It may include hidden or unused labels. Verify the exported graph. See endpoint_check in the JSON for exact row-to-column comparisons, cell addresses and limits.</p>

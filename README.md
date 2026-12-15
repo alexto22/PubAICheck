@@ -1,4 +1,6 @@
-# Scientific Forensics 2.0.2
+# PubpeerCheck 2.0.3
+
+PubpeerCheck is an independent project with no affiliation to PubPeer.
 
 A Codex skill for reviewing scientific data, figures and reporting. The local scanner records reproducible observations. Reviewers check the experimental claim, alternative explanations and impact before drawing conclusions.
 

@@ -1,4 +1,4 @@
 interface:
-  display_name: "Scientific Forensics"
+  display_name: "PubpeerCheck"
   short_description: "Check what readers can verify from papers and released data"
-  default_prompt: "Use $scientific-forensics to check these claims using reader-accessible data only. Reproduce each comparison, rule out legitimate reuse and show material findings in a clear illustrated PDF."
+  default_prompt: "Use $pubpeercheck to check these claims using reader-accessible data only. Reproduce each comparison, rule out legitimate reuse and show material findings in a clear illustrated PDF."

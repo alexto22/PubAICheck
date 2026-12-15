@@ -1,4 +1,4 @@
-# Scientific forensics framework · version 2.0
+# PubpeerCheck framework · version 2.0
 
 ## Default to reader access
 

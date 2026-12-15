@@ -1,9 +1,11 @@
 ---
-name: scientific-forensics
+name: pubpeercheck
 description: Examine scientific papers, figures, supplementary spreadsheets and reader-accessible source data for evidence of data fabrication, falsification, reuse, transformed measurements, generated numbers or contradictions with results. Use for scientific fraud or frad detection, PubPeer-style comments, Blacklight-style seeded RNG checks, image duplication, gels, flow cytometry, microscopy and research integrity audits. Exclude financial fraud and routine manuscript or statistical reporting review.
 ---
 
-# Scientific forensics
+# PubpeerCheck
+
+This independent skill has no affiliation with PubPeer.
 
 Start with what a reader could no longer trust if the observation holds. **A detector finds a relationship. The experiment tells you whether that relationship is a problem.** Never score authors, infer intent or turn a count of alerts into a misconduct claim.
 

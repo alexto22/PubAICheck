@@ -3,7 +3,7 @@
 import random
 import shutil
 import subprocess
-from collections import defaultdict
+from collections import Counter, defaultdict
 from itertools import groupby
 from pathlib import Path
 
@@ -136,6 +136,14 @@ class Fingerprints:
                     "ordered numbers", name, "500,000 cell limit. Only prefix examined"
                 )
                 break
+            if name.lower().endswith((".csv", ".tsv")) and hasattr(self.a, "formulas"):
+                for col_index, v in enumerate(row, 1):
+                    if isinstance(v, str) and v.startswith("="):
+                        sheet = self.a.formulas.sheets.setdefault(name, Counter())
+                        sheet["delimited_text"] += 1
+                        self.a.formulas.observe(
+                            name, col(col_index) + str(len(clean) + 1), v, None
+                        )
             identifiers.push(len(clean) + 1, row)
             clean.append([numeric(v) for v in row])
             if links is not None:
@@ -159,6 +167,12 @@ class Fingerprints:
         if hasattr(self.a, "links"):
             self.a.attempt(
                 "series comparison", name, lambda: self.a.links.table(name, clean)
+            )
+        if hasattr(self.a, "curve_screen"):
+            self.a.attempt(
+                "curves and background rates",
+                name,
+                lambda: self.a.curve_screen.table(name, clean, words),
             )
         for axis, rr in [("column", zip_longest(*clean)), ("row", clean)]:
             for loc, x in runs(rr, axis):

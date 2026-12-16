@@ -19,6 +19,10 @@ BASE = Path(__file__).resolve().parent
 V = BASE / "vendor"
 sys.path.extend(str(p) for p in (V, V / "integrity"))
 import blot_gel_lane_audit
+from reporting import TextScreen
+from model_review import ModelReview
+from formulas import Formulas
+from curve_screen import CurveScreen
 import claims
 import paperconan
 import profiles
@@ -29,7 +33,7 @@ from fingerprints import Fingerprints
 from linkage import Linkage
 from PIL import Image
 from reports import publish
-from verify import seal
+from verify import counted, seal
 
 PICTURES = {".png", ".jpeg", ".jpg", ".tiff", ".tif", ".bmp", ".webp"}
 TABLES = {".csv", ".tsv", ".xlsx", ".xlsm", ".xls", ".xlsb", ".pdf", ".docx"}
@@ -70,6 +74,10 @@ class Audit:
         self.gallery = vision.Gallery(self)
         self.fp = Fingerprints(self)
         self.links = Linkage(self)
+        self.text_screen = TextScreen(self)
+        self.model_review = ModelReview(self)
+        self.formulas = Formulas(self)
+        self.curve_screen = CurveScreen(self)
 
     def hit(self, test, locations, details, image=None):
         self.hits.append(
@@ -142,6 +150,11 @@ class Audit:
         ):
             m["role"] = "sparse matrix companion"
             return
+        if ext in (".py", ".ipynb"):
+            self.attempt("model code", name, lambda: self.model_review.ingest(p))
+            return
+        if ext in (".txt", ".md", ".tex", ".docx", ".nxml", ".xml"):
+            self.attempt("statistical text", name, lambda: self.text_screen.document(p))
         if ext in TABLES:
             key = f"in{len(self.ids):04d}" + ext
             stage = self.tmp / key
@@ -162,6 +175,16 @@ class Audit:
                         wb.get_sheet_by_name(s).to_python(skip_empty_area=False),
                     )
         elif ext in (".csv", ".tsv"):
+
+            def table_statistics():
+                with p.open(encoding="utf-8-sig", newline="") as stream:
+                    self.text_screen.grid(
+                        name,
+                        "delimited table",
+                        csv.reader(stream, delimiter="\t" if ext == ".tsv" else ","),
+                    )
+
+            self.attempt("statistical table", name, table_statistics)
             with p.open(encoding="utf-8-sig", newline="") as f:
                 self.fp.table(
                     name, csv.reader(f, delimiter="\t" if ext == ".tsv" else ",")
@@ -179,8 +202,14 @@ class Audit:
                     name,
                     "embedded images only. Check slide crops, labels and transforms manually",
                 )
-        elif ext in (".tex", ".txt", ".md"):
-            m["role"] = "hash only; read manually for data provenance"
+        elif ext in (".tex", ".txt", ".md", ".xml", ".nxml"):
+            m["role"] = (
+                "JATS text and structured tables"
+                if m.get("article_tables")
+                else "statistical text only. Check context manually"
+                if m.get("screened_characters")
+                else "hash only. Check extraction and source manually"
+            )
         elif ext in PICTURES:
             self.image(p, name)
         elif ext == ".fcs" or name.lower().endswith(
@@ -226,12 +255,46 @@ class Audit:
             "omitted": z.get("findings_omitted"),
             "exit": r.returncode,
         }
+
+        # The worksheet parser and table engine can report the same absent
+        # cache. Keep both records, but count that coverage limitation once.
+        def already_reported(item):
+            if (
+                not isinstance(item, dict)
+                or item.get("reason") != "formula_cache_missing"
+            ):
+                return False
+            file = self.ids.get(item.get("file"))
+            sheet = item.get("sheet")
+            if not file or not sheet:
+                return False
+            meta = self.meta[file]
+            for info in meta.get("sheets", []):
+                if info["sheet"] != sheet:
+                    continue
+                detail = meta.get(info.get("member"), {})
+                if detail.get("counts", {}).get("uncached", 0) != item.get("count"):
+                    return False
+                if not any(
+                    g["check"] == "Excel" and g["source"] == file + "::" + sheet
+                    for g in self.gaps
+                ):
+                    return False
+                left = set(detail.get("uncached_sample", []))
+                right = set(item.get("cells") or [])
+                return bool(left and right and (left <= right or right <= left))
+            return False
+
+        limits = z["coverage"].get("limitations") or []
+        duplicate = sum(already_reported(v) for v in limits)
+        if duplicate:
+            self.cover["PaperConan"]["cache_warnings_already_reported"] = duplicate
         if (
             z["scan_errors"]
             or r.returncode
             or z.get("findings_omitted")
             or z["coverage"].get("truncated")
-            or z["coverage"].get("limitations")
+            or len(limits) > duplicate
             or z["coverage"].get("sheets_skipped")
             or z["coverage"].get("blocks_skipped")
         ):
@@ -307,6 +370,10 @@ class Audit:
                 "row_b",
                 "col_a",
                 "col_b",
+                "col_a_idx",
+                "col_b_idx",
+                "row_a_idx",
+                "row_b_idx",
                 "col",
                 "label",
                 "prefilter_reason",
@@ -343,6 +410,27 @@ class Audit:
 
         self.attempt("PaperConan", "staged tables", self.pc)
         self.attempt("registration", "gallery", self.gallery.scan)
+        # Append after the original checks to preserve their IDs and decisions.
+        screening = {}
+        for key, screen in (
+            ("text", self.text_screen),
+            ("formulas", self.formulas),
+            ("profiles", self.curve_screen),
+            ("model", self.model_review),
+        ):
+            screening[key] = self.attempt(key + " screening", "scan", screen.finish)
+        if self.args.publication:
+            from library import Lookup, publication, summary
+
+            service = (
+                Lookup(references=self.args.references) if self.args.lookup else None
+            )
+            rec = publication(self.args.publication, self.meta, service=service)
+            screening["publication"] = rec
+            self.cover["publication"] = dict(ids=rec["ids"], status=summary(rec))
+            for message in rec.get("errors", []):
+                self.skip("publication metadata", self.args.publication, message)
+        save(self.out / "screening.json", screening)
         for path, m in self.meta.items():
             if (
                 "sha256" in m
@@ -355,6 +443,7 @@ class Audit:
                 )
         data = dict(
             version="2.0",
+            skill_version="0.4.0-alpha",
             utc=datetime.now(timezone.utc).isoformat(),
             args=vars(self.args),
             inputs=self.meta,
@@ -370,6 +459,7 @@ class Audit:
                 if p.is_file()
                 and (
                     p.suffix in (".py", ".R", ".txt")
+                    or p.name == "terms.json"
                     or p.name
                     in (
                         "run",
@@ -386,16 +476,35 @@ class Audit:
             },
         )
         save(self.out / "audit.json", data)
-        publish(self.out, data)
+        publish(self.out, data, screening)
         seal(self.out)
         print(
-            f"{len(self.meta)} files | {len(self.hits)} screening observations | {len(self.gaps)} limitations | {self.out}/index.html"
+            " | ".join(
+                (
+                    counted(len(self.meta), "file"),
+                    counted(len(self.hits), "screening observation"),
+                    counted(len(self.gaps), "limitation"),
+                    str(self.out / "worklist.html"),
+                )
+            )
         )
 
 
 def main():
-    p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("inputs", type=Path, nargs="+")
+    if sys.argv[1:2] == ["--library"]:
+        from library import main as intake
+
+        return intake(sys.argv[2:])
+    p = argparse.ArgumentParser(
+        description=__doc__,
+        epilog="For bibliography intake use ./scripts/run --library --help",
+    )
+    p.add_argument("inputs", type=Path, nargs="*")
+    p.add_argument(
+        "--demo",
+        action="store_true",
+        help="Generate and review a small synthetic packet inside a new output folder",
+    )
     p.add_argument(
         "--out", type=Path, required=True, help="new directory outside inputs"
     )
@@ -439,10 +548,39 @@ def main():
         default=[],
         help="integer_mean or percent claims CSV, also supplied as an input",
     )
+    p.add_argument(
+        "--publication",
+        metavar="ID",
+        help="Record a DOI, PMID, PMCID or arXiv ID. Offline by default.",
+    )
+    p.add_argument(
+        "--lookup",
+        action="store_true",
+        help="Look up the public identifier for metadata and notices",
+    )
+    p.add_argument(
+        "--references",
+        type=int,
+        default=0,
+        metavar="N",
+        help="With --lookup, check linked notices for up to N cited DOIs (0–100)",
+    )
     p.add_argument("--blot", type=Path, action="append", default=[])
     p.add_argument("--lanes", type=int)
     from reader_access import require_source
+
     a = p.parse_args()
+    if a.references and not a.lookup or not 0 <= a.references <= 100:
+        p.error("--references requires --lookup and a budget between 0 and 100")
+    if a.lookup and not a.publication:
+        p.error("--lookup requires an explicit public --publication ID")
+    if a.publication:
+        from library import identifier
+
+        try:
+            identifier(a.publication)
+        except ValueError as exc:
+            p.error(str(exc))
     if a.explore_offset is None:
         a.explore_offset = 16384 if a.mode == "deep" else 256
     if not -1 <= a.explore_offset <= 100000:
@@ -462,7 +600,19 @@ def main():
         p.error("invalid RNG grid or excessive memory")
     if min(a.pages, a.max_evidence, a.max_images, a.max_mb, a.timeout) < 1:
         p.error("use positive resource limits")
+    if a.out.is_symlink():
+        p.error("choose a new, unlinked output directory")
     a.out = a.out.resolve()
+    if a.demo:
+        if a.inputs or a.publication or a.claims or a.blot or a.out.exists():
+            p.error(
+                "--demo needs a fresh output folder and no external inputs or publication"
+            )
+        import demo
+
+        os.umask(0o077)
+        a.inputs = [demo.generate(a.out)]
+        a.out = a.out / "scan"
     paths = set()
     for f in a.inputs:
         if f.is_symlink() or not f.exists():

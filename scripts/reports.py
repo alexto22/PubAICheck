@@ -5,6 +5,8 @@ from collections import Counter
 from html import escape
 
 from priorities import ORDER, label, make_queue, short_context, tier
+from workbench import worklist
+from verify import counted
 
 
 def advice(test):
@@ -12,6 +14,8 @@ def advice(test):
         return "Check declared simulation, imputation, jitter, bootstrap and example data. Replay the original sequence in an independent process."
     if "registration" in test or "plane" in test:
         return "Check shared controls, inset, serial sections, overlays, text, scale bars and channel reuse. Confirm against original pixels."
+    if test.startswith("model /"):
+        return "Verify row membership, external validation and the exact result cited. Treat a training diagnostic separately."
     if "reporting" in test:
         return "Read the original typography. Verify units, rounding, model, tails, degrees of freedom and multiplicity."
     if "overlap" in test:
@@ -21,141 +25,7 @@ def advice(test):
     return "Trace to raw values. Check labels, derived columns, units, paired data, shared controls and repeated exports."
 
 
-def worklist(out, groups, lookup):
-    """Make a navigation view. No external scripts, requests or saved decisions."""
-
-    def e(v):
-        return escape(str(v))
-
-    import re
-
-    def shorten(text):
-        return re.sub(r"^(?:.*[/\\\\])", "", str(text).split("::", 1)[0]) + (
-            ("  ·  " + str(text).split("::", 1)[1]) if "::" in str(text) else ""
-        )
-
-    elements = [
-        """<!doctype html><html lang="en"><meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'">
-<title>Review groups</title><style>
-*{box-sizing:border-box} body{max-width:1080px;margin:0 auto;padding:28px;color:#172c41;font:16px/1.46 system-ui}
-h1{letter-spacing:-.9px;line-height:1.1;margin:13px 0 6px}h3{margin:8px 0}p{margin:6px 0 14px}
-a,small,strong{color:#036764} small{font-weight:600} .toolbar{position:sticky;top:0;background:white;z-index:2;padding:14px 0 12px;display:flex;gap:10px;flex-wrap:wrap}
-input,select{padding:10px 13px;font:inherit;border:1px solid #aabcc3;border-radius:6px;max-width:100%}
-input{flex:1;min-width:185px}summary{cursor:pointer;padding:17px 0;line-height:1.5}summary b{font-size:18px}
-details{border-top:1px solid #c9d7dd;overflow-wrap:anywhere}details[open]{padding-bottom:20px}
-.hint{color:#78521a}.secondary{color:#476074;font-size:14px}.value{background:#fff1aa;padding:2px 6px;margin-right:5px;display:inline-block}
-img{width:100%;height:auto}pre{white-space:pre-wrap;background:#f3f6f7;padding:14px;font-size:14px}
-#count{padding:5px 0 14px}.ids{font:13px/1.6 monospace;word-break:break-all}.none{padding:30px 0;font-weight:600}
-</style><body><small>PubpeerCheck &nbsp; / &nbsp; PRIVATE WORKLIST</small>
-<h1>Which measurements need checking?</h1>
-<p>Each row previews the first check in a group. Open it to see the other locations. Confirm group labels and expected reuse in the original files.</p>
-<a href="index.html">All machine observations</a> &nbsp; · &nbsp; <a href="queue.json">Grouped JSON</a> &nbsp; · &nbsp; <a href="audit.json">Inputs and coverage</a>
-<div class="toolbar"><select id="filter" aria-label="Inspection category"><option value="">All inspection categories</option>"""
-    ]
-    for i, k in enumerate(ORDER):
-        elements.append(f'<option value="{i}">{e(k)}</option>')
-    elements.append(
-        '</select><input id="find" type="search" aria-label="Find a signal" placeholder="Search file, group, marker, cell or ID"></div><div id="count" role="status"></div>'
-    )
-    for g in groups:
-        h = lookup[g["ids"][0]]
-        locations = h["locations"]
-        f = "   ↔   ".join(shorten(k) for k in locations[:2])
-        if len(locations) > 2:
-            f += "  + " + str(len(locations) - 2) + " more"
-        hint = g.get("nearby_text_unverified")
-        values = h["details"].get("first_values", []) or h["details"].get("first_a", [])
-        elements.append(
-            f'<details class="item" data-tier="{ORDER.index(g["queue"])}"><summary><b>{e(g["first"])}</b><br><span class="secondary">{e(f)}</span>'
-        )
-        if hint:
-            elements.append(
-                '<br><span class="hint">Check nearby labels · ' + e(hint) + "</span>"
-            )
-        elements.append(
-            "<br><small>"
-            + e(g["queue"])
-            + " &nbsp; / &nbsp; "
-            + str(len(g["ids"]))
-            + " observation"
-            + ("s" if len(g["ids"]) != 1 else "")
-            + "</small></summary>"
-        )
-        if values:
-            elements.append(
-                "<p>First values in this comparison</p>"
-                + "".join('<span class="value">' + e(v) + "</span>" for v in values[:8])
-            )
-        elements.append(
-            "<p>"
-            + e(advice(h["test"]))
-            + '</p><div class="ids">'
-            + e(", ".join(g["ids"]))
-            + "</div>"
-        )
-        if h.get("image"):
-            elements.append(
-                '<img loading="lazy" alt="Registration evidence" src="'
-                + e(h["image"])
-                + '">'
-            )
-        elements.append(
-            '<p class="secondary">First observation in this group. Check each ID before grouping decisions.</p>'
-        )
-        if len(g["ids"]) > 1:
-            elements.append(
-                "<details><summary>Show each location in this group</summary>"
-            )
-            for identity in g["ids"]:
-                member = lookup[identity]
-                evidence = member["details"]
-                excerpt = " · ".join(shorten(v) for v in member["locations"])
-                detail = short_context(member) or str(evidence.get("rule", ""))
-                elements.append(
-                    "<p><b>"
-                    + e(identity)
-                    + "</b> "
-                    + e(label(member))
-                    + "<br>"
-                    + e(excerpt)
-                    + '<br><span class="hint">'
-                    + e(detail)
-                    + "</span></p>"
-                )
-            elements.append("</details>")
-        elements.append(
-            "<pre>"
-            + e(
-                json.dumps(
-                    dict(
-                        id=h["id"],
-                        test=h["test"],
-                        locations=locations,
-                        details=h["details"],
-                    ),
-                    ensure_ascii=False,
-                    indent=2,
-                )
-            )
-            + "</pre>"
-        )
-        elements.append("</details>")
-    elements.append("""<p id="nothing" class="none">No matching groups. Check source coverage and filters.</p>
-<script>
-const list=Array.from(document.querySelectorAll('details.item'),el=>[el,el.textContent.toLowerCase()]);
-const q=document.getElementById('find'), f=document.getElementById('filter');
-function change(){let n=0; const words=q.value.toLowerCase().trim().split(/\\s+/);
-for(const [el,s] of list){el.hidden=(f.value!==''&&el.dataset.tier!==f.value)||words.some(w=>!s.includes(w));n+=!el.hidden;}
-document.getElementById('count').textContent=n+' of '+list.length+' groups shown';
-document.getElementById('nothing').hidden=Boolean(n);}
-f.onchange=q.oninput=change;change();
-</script></body></html>""")
-    (out / "worklist.html").write_text("".join(elements))
-
-
-def publish(out, d):
+def publish(out, d, screening=None):
     def esc(x):
         return escape(str(x))
 
@@ -166,11 +36,20 @@ def publish(out, d):
             + "</pre>"
         )
 
+    total = " · ".join(
+        (
+            counted(len(d["inputs"]), "file"),
+            counted(len(d["signals"]), "screening observation"),
+            counted(len(d["gaps"]), "recorded limitation"),
+        )
+    )
+    if d.get("args", {}).get("demo") is True:
+        total = "Synthetic demonstration · " + total
     cnt = Counter(h["test"] for h in d["signals"])
     queue = make_queue(d)
     (out / "queue.json").write_text(json.dumps(queue, indent=2))
     lookup = {h["id"]: h for h in d["signals"]}
-    worklist(out, queue, lookup)
+    worklist(out, queue, lookup, d, screening or {}, advice)
     hits = [lookup[i] for g in queue for i in g["ids"]]
     totals = Counter(g["queue"] for g in queue)
     ledger = [
@@ -188,10 +67,11 @@ def publish(out, d):
     (out / "review.json").write_text(json.dumps(ledger, indent=2))
     (out / "summary.md").write_text(
         "# Scientific integrity screen\n\n"
-        + f"{len(d['inputs'])} files · {len(hits)} screening observations · {len(d['gaps'])} recorded limitations\n\n"
+        + total
+        + "\n\n"
         + "Group related signals. Record reporting errors, unresolved causes, possible fabrication and possible falsification separately in the linked review. No automatic attribution of intent. Start with worklist.html. Review index.html and audit.json before interpretation.\n\n"
         + "## Where to start\n\n"
-        + "\n".join(f"- {k} · {totals[k]} review groups" for k in ORDER)
+        + "\n".join(f"- {k} · {counted(totals[k], 'review group')}" for k in ORDER)
         + "\n\nReview groups help navigate overlapping hits. They are not independent findings. See queue.json.\n\n"
         + "\n".join(f"- {k} — {v}" for k, v in cnt.items())
         + "\n\n## Limitations\n\n"
@@ -208,7 +88,7 @@ button:hover,button:focus{background:#cde4e0}input{margin-top:12px;padding:12px;
 <header><small>PubpeerCheck &nbsp; / &nbsp; LOCAL REVIEW</small><h1>Evidence queue</h1>"""
     sections = [
         head,
-        f"{len(d['inputs'])} files &nbsp; · &nbsp; {len(hits)} screening observations &nbsp; · &nbsp; {len(d['gaps'])} limitations</header>",
+        total + "</header>",
         "<aside>Observations include routine summaries and can overlap. Neither their count nor an empty screen establishes research integrity. Verify the source and claim. Record the mechanism, evidence of creation, evidence of alteration and impact separately. Use scripts/check with --init-issues outside this run.</aside>",
         '<p><a href="worklist.html"><b>Open grouped worklist</b></a> &nbsp; · &nbsp; <a href="audit.json">Machine record</a> &nbsp; <a href="review.json">Decision ledger</a></p>',
     ]

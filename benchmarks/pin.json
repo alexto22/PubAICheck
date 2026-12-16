@@ -1,0 +1,13 @@
+{
+  "revision": "bcc1caa090725979751f8b8b1f119720918ccbdb",
+  "files": {
+    "proof.ts": "95b5c660673e510c70061db0ceeb8773c5a4387feaf9addc09b7f3f3cb4c4c77",
+    "forensics/statcheck.ts": "11904c05487c600193002c3f8edc665dc6b25cde5131ed007b94356d937a8e84",
+    "forensics/advanced.ts": "3f56497d9a00731d785e14f43cca67f392152a7e96ec5e46c12dfc8be91aa35c",
+    "forensics/grim.ts": "0e6086708fbefd5639dcd1be1fecf0d945b06d9c9c22b1b5eacc30b2a471dff0",
+    "forensics/spectra.ts": "2c9b8e75712f9c04ca3a0b92daa84ed9b6300cf647c760bf2a62c273a8674e1e",
+    "forensics/xray-sheet.ts": "2eb94ccbed70dac5746a0b96f93510d853655772febb60b4d8f5f7457651e4b8",
+    "forensics/numbers.ts": "15a944afee803ac10ff557d58471a8710479c410538eece3d1995208225ce8d2",
+    "forensics/code-audit.ts": "b2a27812d7dcbccbeff9a4c75419827f3daf7cff98379ec84d883679c4061b62"
+  }
+}

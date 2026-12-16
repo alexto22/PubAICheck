@@ -20,6 +20,9 @@ Source snapshots retained with their own MIT licences under scripts/vendor. The 
 | [PaperConan](https://github.com/zixixr/paperconan) | 8d116455b23e858651250d8ed23ba41c1a87ab0d | Table scan, evidence and review filters |
 | [HoneyMeta Geng](https://github.com/HoneyMeta/geng-skills) | d0455b8a53fc87a101e66eb06ac14c3effcbbecf | Archived upstream code, inactive in forensic scans |
 | [1anj](https://github.com/1anj/academic-integrity-skill) | 135073a3afa614c95f6b329d3dc75b26c6046e74 | Blot lane screen and shared functions |
+| [PubBug](https://github.com/dnncha/pubbug/tree/bcc1caa090725979751f8b8b1f119720918ccbdb) | bcc1caa090725979751f8b8b1f119720918ccbdb | Comparison design, statistical and worksheet checks, model review, public-ID intake and a literal phrase inventory |
+
+The new checks run in the existing Python environment. The release contains no PubBug runtime, account integration, background process or submission feature. The [phrase strings](../scripts/vendor/pubbug/terms.json) come from [phrases.ts](https://github.com/dnncha/pubbug/blob/bcc1caa090725979751f8b8b1f119720918ccbdb/src/lib/forensics/phrases.ts) under the [PubBug MIT licence](../scripts/vendor/pubbug/LICENSE). They are context only. The [upstream review checklist](https://github.com/dnncha/pubbug/blob/bcc1caa090725979751f8b8b1f119720918ccbdb/docs/audit-checks.md) credits [The Catalogue of Errors](https://github.com/isitcredible/research_skills/tree/87942f74d22d914a6bedc32e804b007180e83c4f). Its [licence notice](../scripts/vendor/pubbug/CHECKLIST-LICENSE) is retained.
 
 The archived Geng parser is outside the active scan and regression scope. Native Rscript, if available, supplies additional reproducible streams with --vanilla.
 
@@ -28,6 +31,8 @@ Use the local launcher for analysis. Upstream download commands are separate net
 Keep new releases staged, review diffs and licences, rerun tests with new synthetic controls and compare coverage before promotion. Smoke and regression checks verify code paths under known conditions. No clinical or field performance, sensitivity, specificity, or public adjudication is established.
 
 ## Regression suites
+
+`./scripts/doctor --tests` checks the package and runs the offline suites, including `reporting`, `screening`, `extraction`, `model` and `intake`. These use synthetic packets and simulated services. They exercise control cases, source positions, consistent IDs and the absence of code execution. Keep developer comparisons outside the runtime. Recheck fresh copies of both launchers and regenerated manifests before distribution.
 
 Run these commands from the PubpeerCheck root directory. Substitute your interpreter path if you chose a different environment.
 

@@ -3,7 +3,6 @@
 import gzip
 import hashlib
 import io
-from collections import Counter
 from zipfile import ZipFile
 
 import numpy as np
@@ -28,59 +27,54 @@ def workbook(a, p, name):
     meta = a.meta[name]
     meta["sheets"] = []
     try:
-        for s in f:
-            a.attempt(
-                "ordered numbers",
-                name + "::" + s.title,
-                lambda: a.fp.table(
-                    name + "::" + s.title, s.iter_rows(values_only=True)
-                ),
+        with ZipFile(p) as z:
+            meta["external_links"] = sum(
+                x.startswith("xl/externalLinks/externalLink") and x.endswith(".xml")
+                for x in z.namelist()
             )
-            meta["sheets"].append(
-                dict(
-                    sheet=s.title,
-                    state=s.sheet_state,
-                    rows=s.max_row,
-                    columns=s.max_column,
+            meta["macros"] = "xl/vbaProject.bin" in z.namelist()
+            for s in f:
+                label = name + "::" + s.title
+                item = s._worksheet_path
+
+                def inspect():
+                    with z.open(item) as stream:
+                        meta[item] = a.formulas.inspect_xml(name, s, stream, ET)
+                    if meta[item]["counts"]["uncached"]:
+                        from verify import counted
+
+                        missing = counted(
+                            meta[item]["counts"]["uncached"], "formula result"
+                        )
+                        a.skip(
+                            "Excel",
+                            label,
+                            f"{missing} missing from cache. No formula execution. Sample cells · "
+                            + ", ".join(meta[item]["uncached_sample"]),
+                        )
+
+                a.formulas.visibility[label] = (False, set(), set())
+                a.attempt("formula inspection", label, inspect)
+                a.attempt(
+                    "statistical table", label, lambda: a.text_screen.worksheet(name, s)
                 )
-            )
+                a.attempt(
+                    "ordered numbers",
+                    label,
+                    lambda: a.fp.table(label, s.iter_rows(values_only=True)),
+                )
+                meta["sheets"].append(
+                    dict(
+                        sheet=s.title,
+                        state=s.sheet_state,
+                        rows=s.max_row,
+                        columns=s.max_column,
+                        member=item,
+                    )
+                )
+            media(a, z, name, "xl/media/")
     finally:
         f.close()
-    with ZipFile(p) as z:
-        meta["external_links"] = sum(
-            x.startswith("xl/externalLinks/externalLink") and x.endswith(".xml")
-            for x in z.namelist()
-        )
-        meta["macros"] = "xl/vbaProject.bin" in z.namelist()
-        for item in z.namelist():
-            if not item.startswith("xl/worksheets/sheet") or not item.endswith(".xml"):
-                continue
-            counts = Counter()
-            examples = []
-            with z.open(item) as file:
-                for _, e in ET.iterparse(file):
-                    kind = e.tag.split("}")[-1]
-                    if kind in ("row", "col") and e.get("hidden") in ("true", "1"):
-                        counts["hidden_" + kind] += 1
-                    if kind == "c":
-                        formula = e.find("{*}f")
-                        if formula is not None:
-                            counts["formula"] += 1
-                            if not e.findtext("{*}v"):
-                                counts["uncached"] += 1
-                            if len(examples) < 10:
-                                examples.append(e.get("r"))
-                        e.clear()
-                    if kind == "row":
-                        e.clear()
-            meta[item] = dict(counts=counts, formula_cells_sample=examples)
-            if counts["uncached"]:
-                a.skip(
-                    "Excel",
-                    name + "::" + item,
-                    "Formula results missing in cache. No formula execution",
-                )
-        media(a, z, name, "xl/media/")
 
 
 def media(a, z, name, prefix):
@@ -233,6 +227,12 @@ def pdf(a, p, name):
             label = name + " page " + str(i + 1)
             try:
                 import vectors
+
+                a.attempt(
+                    "statistical text",
+                    label,
+                    lambda: a.text_screen.pdf(page, name, i + 1),
+                )
 
                 a.attempt("vector path", label, lambda: vectors.paths(a, page, label))
                 if a.args.mode != "quick" or i < 4:

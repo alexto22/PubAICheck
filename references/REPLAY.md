@@ -17,6 +17,52 @@ Use real source files and blank output paths. The commands are offline. Keep the
 - For affine fits specify fit_n per group, or "all" to declare no values left for a check. The unrounded fit uses least squares. With decimals the fit minimizes maximum deviation in quantization steps, allowing an explicit ceiling. The output rounds using NumPy then clips at the chosen ceiling. Check rounding conventions, precision and saturation against the actual source. Record each attempted adjustment. Never quietly remove a miss. Default tolerance is the larger of 1e−12 times range and eight floating-point spacings. A specified atol must be at most 0.001 of the range. An identical comparison uses zero tolerance.
 - Read trace.json for search size, source hashes, selected cells, formulas, versions, coefficients and exclusions. Inspect rows.csv for **every** prediction and exception. “Check” means outside the coefficient fit. It may still be discovery data. Run a wrong offset, seed or matched negative control. Do not infer likelihood or a universally unlikely coincidence. Claims of chance require a defensible null, all search paths, dependence, measurement precision and multiplicity accounted for.
 
+## Compare fluctuations across curves on a shared axis
+
+Use this optional trace plan for ordered measurements such as spectra. Verify that all columns use the same physical axis and select comparable sibling curves before examining results. Here A is the axis and B–D are illustrative measurements in a CSV.
+
+```json
+{"series":[{"id":"x","file":"w","cells":"A2:A101"},
+           {"id":"a","file":"w","cells":"B2:B101"},
+           {"id":"b","file":"w","cells":"C2:C101"},
+           {"id":"c","file":"w","cells":"D2:D101"}],
+ "checks":[{"id":"profiles","kind":"curves","axis":"x","ids":["a","b","c"]}]}
+```
+
+Use 2–32 distinct aligned curves on a single sheet, with at least 12 points and equal nonzero axis increments (relative tolerance 1e−7). This single-axis form uses no interpolation or exclusions. A decreasing axis is reversed with its measurements. In trace.json inspect every pair's Pearson correlations of levels, first differences and second differences (n, n−1 and n−2 values). Second differences remove linear trends but retain peaks and curvature. Null means variation is unresolved at working precision. These comparisons make no predictions and add no rows to rows.csv.
+
+Compare the candidate with all selected pairs. Check shared peaks, preprocessing, smoothing, common references and intentional reuse before interpreting a match. Adjacent differences share observations. Do not assign significance or infer copying from correlation. Independently reproduce the differences at the original cells.
+
+Inspired by PubBug’s [curve comparisons](https://github.com/dnncha/pubbug/blob/bcc1caa090725979751f8b8b1f119720918ccbdb/src/lib/forensics/spectra.ts) and [sibling checks](https://github.com/dnncha/pubbug/blob/bcc1caa090725979751f8b8b1f119720918ccbdb/docs/audit-checks.md). The focused comparison returns every selected pair. The [automatic worklist](SCREENING.md) separately ranks candidates and records its limits.
+
+### Compare two explicitly different grids
+
+Use `axes` in the same order as `ids` and supply a common physical unit after confirming the source units. Each response must align with its own axis on the same sheet. Ranges cannot overlap. Use `--file u=/case/a.csv --file v=/case/b.csv` for the synthetic example below.
+
+```json
+{"series":[{"id":"xa","file":"u","cells":"A1:A60"},
+           {"id":"a","file":"u","cells":"B1:B60"},
+           {"id":"xb","file":"v","cells":"A1:A119"},
+           {"id":"b","file":"v","cells":"B1:B119"}],
+ "checks":[{"id":"overlap","kind":"curves","axes":["xa","xb"],"ids":["a","b"],"unit":"nm"}]}
+```
+
+Check `overlap`, `original_points`, `reversed_axes`, `grid` and `step`. Only the overlap of monotone axes is used. The program never converts units, extrapolates or sorts unordered points. It retains an identical uniform grid and otherwise resamples both series linearly to the smaller point count in the overlap. Reject sparse overlap or gaps spanning more than four median increments. Compare one-point shifts and sibling pairs before interpreting any agreement. Interpolation can create correlated differences. Verify the original observations independently.
+
+
+## Check reported statistics separately from fabrication findings
+
+Use `./scripts/reconcile PLAN --out NEW` with a verified transcription. Example using synthetic values:
+
+```json
+{"kind":"reporting","source":"Synthetic example","assumptions":"Ordinary two-sided t test, unadjusted, exact df","alpha":0.05,
+ "rows":[{"ref":"Results paragraph 2","test":"t","stat":"2.10","df":[10],"tail":"two","adjustment":"none","op":"<","p":"0.05"}]}
+```
+
+For each result record the exact location, original number strings and operator (=, <, <=, >, >=). Use t, z or pearson with two, lower or upper tails. Use upper for F and chi2. Supply exact integer degrees of freedom in a list, numerator then denominator for F, n−2 for ordinary Pearson correlation under zero correlation, and [] for z. Verify the null distribution and alpha from the source. Use adjustment none only for verified unadjusted results. Leave uncertain rows unchecked. Exclude permutation, adjusted and nonstandard tests. If the source explicitly gives rounded decimal df for a t or F distribution, use quoted decimal strings such as `["10.26"]` or `[2,"30.67"]`. JSON floats discard printed precision and remain unchecked. Integer df are exact. The calculation lets each quoted df vary by half its final place. For the [t](https://stat.ethz.ch/R-manual/R-devel/library/stats/html/TDist.html) and [F](https://stat.ethz.ch/R-manual/R-devel/library/stats/html/Fdist.html) distributions, it bounds each chi-square variate and its divisor separately. This conservative envelope can withhold a borderline discrepancy. Inspect `df_intervals`. A named Welch t or F test with printed fractional df can produce a review item. If the method is unspecified, the automatic screen retains a fractional-df mismatch as context for the reviewer.
+
+Read result.rows in reconciliation.json. The check allows half a last printed unit on the statistic and equality P values, treating boundary ties as compatible. Inequality cutoffs are fixed. A decision reversal requires the reported and calculated ranges to imply opposite decisions under P < alpha. An equality printed as 0.05 can straddle the threshold. Check unchecked rows, original typesetting, transcription, tail and corrections independently. Keep reporting discrepancies separate from evidence about data integrity. Inspired by [PubBug statcheck](https://github.com/dnncha/pubbug/blob/bcc1caa090725979751f8b8b1f119720918ccbdb/src/lib/forensics/statcheck.ts).
+
 ## Discovery in scripts/run
 
 The base contiguous pass is documented in [methods](METHODS.md). The new linkage pass examines rows and columns with five or more contiguous values and at least four distinct values among the first 60. It omits regular arithmetic and geometric series over that prefix. It tests exact full vectors, reversals, nonoverlapping internal blocks and shared ordered fragments using first five-value anchors. It compares aligned unequal prefixes using five discovery values, at least eight matches and at least 90% agreement. The 5-value signature is quantized for indexing. Tolerance is the larger of 1e−11 times the target prefix range and 16 spacings. A short or tied sequence can be a coincidence. Preview text left of and above a starting cell may describe a neighboring group. Check the original merged headers.

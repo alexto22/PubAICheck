@@ -8,6 +8,8 @@ ORDER = (
     "Check the experimental context",
     "Supporting checks",
     "Document structure",
+    "Check statistical reporting",
+    "Check model evaluation",
 )
 PRESENTATIONS = (
     "source",
@@ -21,6 +23,12 @@ PRESENTATIONS = (
 
 def tier(h):
     t = h["test"]
+    if t.startswith("model /"):
+        return 5
+    if t.startswith("reporting /"):
+        return 4
+    if t.startswith(("curve /", "formula /")):
+        return 1
     a = h["locations"]
     if len(a) == 2 and all(isinstance(x, str) for x in a):
         small, big = sorted(a, key=len)
@@ -74,6 +82,8 @@ def tier(h):
 def label(h):
     kind = h["test"]
     d = h["details"]
+    if kind.startswith(("reporting /", "formula /", "curve /", "model /")):
+        return d.get("label", kind)
     if kind == "date-like entries in gene column":
         return f"{d['hits']} of {d['nonblank']} nonempty labels look like dates. Verify the field and original export."
     if kind == "paired series rule":
@@ -170,13 +180,69 @@ def short_context(h):
     return "   ↔   ".join(out)
 
 
+def range_pair(h):
+    """Only link whole, unambiguous, two-range comparisons. Never infer a sheet by its position."""
+    if h["test"] in (
+        "ordered series repeated",
+        "ordered block repeated",
+        "paired series rule",
+        "curve / shared fluctuations",
+        "series in reverse order",
+    ):
+        return tuple(sorted(h["locations"])) if len(h["locations"]) == 2 else None
+    details = h["details"]
+    if not h["test"].startswith("table /") or len(h["locations"]) != 2:
+        return None
+    file, sheet = h["locations"]
+    if not all(isinstance(x, str) for x in (file, sheet)):
+        return None
+    if file.lower().endswith((".xlsx", ".xlsm", ".xlsb", ".xls")):
+        source = file + "::" + sheet
+    elif file.lower().endswith((".csv", ".tsv")):
+        source = file
+    else:
+        return None
+    from linkage import coord
+
+    for axis, other in (("col", "rows"), ("row", "cols")):
+        indices = [details.get(axis + suffix) for suffix in ("_a_idx", "_b_idx")]
+        if not all(type(v) == int and 0 <= v < 1048576 for v in indices):
+            continue
+        region = details.get("block", {}).get(other, "")
+        bounds = re.fullmatch(r"(\d+)-(\d+)", str(region))
+        if not bounds:
+            continue
+        start, last = map(int, bounds.groups())
+        n = last - start + 1
+        if n != details.get("n") or n < 1:
+            continue
+        if axis == "col" and max(indices) >= 16384 or axis == "row" and last > 16384:
+            continue
+        return tuple(
+            sorted(
+                source
+                + "!"
+                + coord("column" if axis == "col" else "row", j + 1, start, n)
+                for j in indices
+            )
+        )
+    return None
+
+
 def make_queue(d):
     buckets = defaultdict(list)
+    primary = {}
+    for h in d["signals"]:
+        if not h["test"].startswith("table /"):
+            address = range_pair(h)
+            if address:
+                primary.setdefault(address, h)
     for h in d["signals"]:
         # Group repeated diagnostics for navigation only, never close decisions here.
-        loc = h["locations"]
-        t = tier(h)
-        if h["test"] in (
+        match = primary.get(range_pair(h), h)
+        loc = match["locations"]
+        t = tier(match)
+        if match["test"] in (
             "paired series rule",
             "ordered series repeated",
             "ordered block repeated",
@@ -187,17 +253,21 @@ def make_queue(d):
             # Keep study, worksheet and evidence type. Show all addresses under IDs.
             key = (
                 t,
-                h["test"],
+                match["test"],
                 tuple(dict.fromkeys(str(v).rsplit("!", 1)[0] for v in loc)),
             )
         elif t == 2:
-            key = (t, h["test"], tuple(map(str, loc[:2])))
+            key = (t, match["test"], tuple(map(str, loc[:2])))
         else:
-            key = (t, h["test"], tuple(map(str, loc)))
+            key = (t, match["test"], tuple(map(str, loc)))
         buckets[key].append(h)
     for members in buckets.values():
         members.sort(
-            key=lambda v: (context_tag(v), -v["details"].get("occurrences", 0))
+            key=lambda v: (
+                v["test"].startswith("table /"),
+                context_tag(v),
+                -v["details"].get("occurrences", 0),
+            )
         )
 
     def size(h):
@@ -239,7 +309,24 @@ def route(item):
     return "Main finding"
 
 
-def write_brief(obj, filename, ledger):
+def decision_summary(total, pending, unlinked):
+    from verify import counted
+
+    if not total:
+        return "The scan recorded no observations. Check coverage before drawing conclusions."
+    if not pending and not unlinked:
+        if total == 1:
+            return "The only screening observation has a linked decision."
+        return f"All {total} screening observations have linked decisions."
+    return (
+        f"The scan recorded {counted(total, 'screening observation')}. "
+        f"{pending} {'needs' if pending == 1 else 'need'} a decision. "
+        f"{unlinked} {'has' if unlinked == 1 else 'have'} no linked case."
+        + (" These counts can overlap." if pending and unlinked else "")
+    )
+
+
+def write_brief(obj, filename, ledger, demo=False):
     # Internal only. Public drafts use a different, explicit review.
     pending = sum(v["status"].lower().strip() == "unreviewed" for v in ledger)
     seen = {s for i in obj["issues"] for s in i["signals"]}
@@ -249,8 +336,16 @@ def write_brief(obj, filename, ledger):
     lines = [
         "# Internal review of the evidence",
         "",
-        f"{pending} machine observations await a decision. {len(ledger) - len(seen)} have no linked case.",
-        "These counts can overlap. Review source coverage before interpreting the results.",
+        *(
+            [
+                "**Synthetic demonstration.** All inputs were generated for this exercise.",
+                "",
+            ]
+            if demo
+            else []
+        ),
+        decision_summary(len(ledger), pending, len(ledger) - len(seen)),
+        "Review source coverage before interpreting the results.",
         "",
     ]
     for name in [
@@ -324,7 +419,7 @@ def reader_items(obj, ledger):
     return core, clarify
 
 
-def reader_report(obj, filename, ledger, gaps):
+def reader_report(obj, filename, ledger, gaps, demo=False):
     """Short private handout. Always preserve the technical ledger separately."""
     byid = {s["id"]: s["status"].strip().lower() for s in ledger}
     pending = sum(v == "unreviewed" for v in byid.values())
@@ -335,7 +430,16 @@ def reader_report(obj, filename, ledger, gaps):
         not i["signals"] and i.get("disposition", "unreviewed") == "unreviewed"
         for i in obj["issues"]
     )
-    lines = ["# What the figures show", ""]
+    from verify import counted
+
+    lines = ["# What the evidence shows", ""]
+    if demo:
+        lines.extend(
+            [
+                "**Synthetic demonstration.** All inputs were generated for this exercise.",
+                "",
+            ]
+        )
     if not core:
         lines += [
             "No reviewed conflict met the criteria for a main finding. The checks below have limited scope.",
@@ -375,12 +479,15 @@ def reader_report(obj, filename, ledger, gaps):
     lines += [
         "## Scope",
         "",
-        f"Of {len(ledger)} screening observations, {pending} await a decision and {len(ledger) - len(linked)} have no linked case. The counts can overlap.",
-        f"The full review records {len(gaps)} coverage limitations. This is a private draft. The evidence alone does not show intent.",
+        decision_summary(len(ledger), pending, len(ledger) - len(linked)),
+        f"The full review records {counted(len(gaps), 'coverage limitation')}. This is a private draft. The evidence alone does not show intent.",
         "",
     ]
     if manual:
-        lines += [f"The review also has {manual} pending manual observation(s).", ""]
+        lines += [
+            f"The review also has {counted(manual, 'pending manual observation')}.",
+            "",
+        ]
     if gaps:
         lines += [
             "- "

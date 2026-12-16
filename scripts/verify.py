@@ -8,6 +8,10 @@ from collections import Counter
 from pathlib import Path
 
 
+def counted(n, noun, plural=None):
+    return f"{n} {noun if n == 1 else (plural or noun + 's')}"
+
+
 def sha(p):
     with p.open("rb") as f:
         return hashlib.file_digest(f, "sha256").hexdigest()
@@ -103,6 +107,96 @@ def review_rows(out, issues=None):
     return ledger
 
 
+def evidence_links(out, data, manifest, signals):
+    """Validate joins as well as bytes. A local checksum is not a signature."""
+    required = {"screening.json", "queue.json", "worklist.html"}
+    if not required.issubset(manifest):
+        raise ValueError("Screening results, queue or worklist missing from checksums")
+    q = json.loads((out / "queue.json").read_text())
+    if Counter(x for g in q for x in g["ids"]) != Counter(signals.keys()):
+        raise ValueError("Queue does not cover each signal exactly once")
+    screening = json.loads((out / "screening.json").read_text())
+    for section in ("text", "formulas", "profiles", "model"):
+        if section not in screening or (
+            screening[section] is None
+            and not any(g["check"] == section + " screening" for g in data["gaps"])
+        ):
+            raise ValueError("Missing screening section " + section)
+    observed = Counter()
+
+    def bind(row, kind, location):
+        key = row["signal"]
+        evidence = signals[key]
+        if evidence["test"] != kind or location not in evidence["locations"]:
+            raise ValueError("Incorrect signal link " + str(key))
+        observed[key] += 1
+        return evidence["details"]
+
+    for r in (screening.get("text") or {}).get("records", []):
+        if (r["status"] == "review") != ("signal" in r):
+            raise ValueError("Unexpected statistics review status")
+        if r.get("signal"):
+            d = bind(r, "reporting / " + r["kind"], r["source"] + " · " + r["location"])
+            if not d.get("review_only") or d["excerpt"].split() != r["excerpt"].split():
+                raise ValueError("Inconsistent reporting excerpt")
+    for r in screening.get("formulas") or []:
+        if r["kind"] == "decimal conversion":
+            if "signal" in r:
+                raise ValueError("Decimal conversion became a review item")
+        else:
+            bind(r, "formula / " + r["kind"], r["source"] + "!" + r["cell"])
+    for r in screening.get("model") or []:
+        d = bind(
+            r, "model / " + r["kind"], r["source"] + " · " + r["steps"][0]["location"]
+        )
+        if (
+            d["steps"] != r["steps"]
+            or d.get("holdout_context") != r.get("holdout_context")
+            or not d["review_only"]
+        ):
+            raise ValueError("Inconsistent code evidence")
+    profile = screening.get("profiles") or {}
+    curves = profile.get("curves", [])
+    pairs = profile.get("pairs", [])
+    for number, r in enumerate(pairs):
+        a, b = r["a"], r["b"]
+        if not 0 <= a < b < len(curves):
+            raise ValueError("Unknown curve")
+        ranges = [curves[k]["range"] for k in (a, b)]
+        if r.get("signal"):
+            d = bind(r, "curve / shared fluctuations", ranges[0])
+            if (
+                r.get("linked_to")
+                or not r["candidate"]
+                or d["pair_index"] != number
+                or signals[r["signal"]]["locations"] != ranges
+                or d["second_r"] != r["second_r"]
+                or d.get("with_axis") != r.get("with_axis")
+            ):
+                raise ValueError("Inconsistent curve comparison")
+        for key in r.get("linked_to", []):
+            hit = signals[key]
+            from priorities import range_pair
+
+            observed_ranges = range_pair(hit) or hit["locations"]
+            if number not in hit["details"]["curve_pair_indices"] or not set(
+                ranges
+            ).issubset(observed_ranges):
+                raise ValueError("Inconsistent linked curve")
+    for key, item in signals.items():
+        if item["test"].startswith(("curve /", "reporting /", "model /", "formula /")):
+            if observed[key] != item["details"].get("occurrences", 1):
+                raise ValueError("Unaccounted evidence for " + key)
+        for window in item["details"].get("aligned_windows", []):
+            original = profile["aligned_windows"][window["index"]]
+            if any(original[k] != v for k, v in window.items() if k != "index"):
+                raise ValueError("Inconsistent aligned-window denominator")
+    if data["coverage"].get("publication", {}).get("ids") != screening.get(
+        "publication", {}
+    ).get("ids"):
+        raise ValueError("Inconsistent publication identifier")
+
+
 def verify(out, complete=False, issues=None):
     errors = []
     warnings = []
@@ -117,6 +211,7 @@ def verify(out, complete=False, issues=None):
         return errors, warnings, {}
     d = json.loads((out / "audit.json").read_text())
     from reader_access import require_reader
+
     try:
         require_reader(d, json.loads(issues.read_text()) if issues else None)
     except (OSError, ValueError, TypeError, AttributeError) as exc:
@@ -131,10 +226,24 @@ def verify(out, complete=False, issues=None):
         if g["check"] == "INVALIDATED":
             errors.append("Previously invalidated evidence " + str(g["source"]))
     if d["gaps"]:
-        warnings.append(f"{len(d['gaps'])} coverage limitations. See audit.json.")
+        warnings.append(
+            counted(len(d["gaps"]), "coverage limitation") + ". See audit.json."
+        )
     signals = {x["id"]: x for x in d["signals"]}
     if len(signals) != len(d["signals"]):
         errors.append("Duplicate signal IDs")
+    if d.get("skill_version") == "0.4.0-alpha" or "screening.json" in manifest:
+        try:
+            evidence_links(out, d, manifest, signals)
+        except (
+            ValueError,
+            KeyError,
+            IndexError,
+            AttributeError,
+            TypeError,
+            OSError,
+        ) as exc:
+            errors.append("Evidence links inconsistent. " + str(exc))
     tables = None
     for key, h in signals.items():
         if h.get("image") and h["image"] not in manifest:
@@ -184,6 +293,7 @@ def verify(out, complete=False, issues=None):
 def focused(out, inputs):
     """Verify the files listed by a focused run, and supplied originals by digest."""
     from reader_access import require_source
+
     for path in inputs or []:
         require_source(path)
     paths = [
@@ -194,6 +304,7 @@ def focused(out, inputs):
         "jats.json",
         "contact.json",
         "collection.json",
+        "library.json",
     ]
     available = [p for p in paths if (out / p).is_file()]
     if len(available) != 1:
@@ -222,7 +333,23 @@ def focused(out, inputs):
             records=len(doc["studies"]),
             pending=doc["totals"]["pending"],
         )
-    if key == "comparison.json":
+    if key == "library.json":
+        need = set(doc["inputs"].values())
+        for item in doc["studies"]:
+            data = item.get("lookup", {}).get("article")
+            if data and checks.get(data["file"]) != data["sha256"]:
+                raise ValueError("Saved article absent or inconsistent")
+        if "plan.json" not in checks:
+            raise ValueError("Missing library plan")
+        studies = json.loads((out / "plan.json").read_text())["studies"]
+        if len(studies) != len(doc["studies"]):
+            raise ValueError("Incomplete library plan")
+        for entry, study in zip(studies, doc["studies"]):
+            article = study.get("lookup", {}).get("article")
+            files = [article["file"]] if article else []
+            if entry["id"] != study["id"] or entry["files"] != files:
+                raise ValueError("Source mapping changed in the batch plan")
+    elif key == "comparison.json":
         need = {doc[c]["sha256"] for c in ("A", "B")}
     elif key == "contact.json":
         need = {r["sha256"] for r in doc["runs"]}
@@ -244,7 +371,7 @@ def focused(out, inputs):
         raise ValueError("Original input hashes differ or incomplete selection")
     warnings = (
         []
-        if inputs
+        if inputs or not need
         else [
             "Focused outputs checked without original inputs. Use --source for each original."
         ]
@@ -350,6 +477,7 @@ if __name__ == "__main__":
                     raise ValueError("Version 2 scans require version 2 issues")
                 if a.reader:
                     from reader_access import require_reader
+
                     require_reader(run, obj)
                 for dest in (a.reader, a.brief, a.export_ledger):
                     if dest and (
@@ -382,14 +510,15 @@ if __name__ == "__main__":
                     result["report_sections"] = dict(
                         Counter(route(i) for i in obj["issues"])
                     )
+                    demo = run.get("args", {}).get("demo") is True
                     if a.brief:
                         if a.out.resolve() in a.brief.resolve().parents:
                             raise ValueError("Keep the brief outside the sealed run")
-                        write_brief(obj, a.brief, ledger)
+                        write_brief(obj, a.brief, ledger, demo=demo)
                     if a.reader:
                         from priorities import reader_report
 
-                        reader_report(obj, a.reader, ledger, run["gaps"])
+                        reader_report(obj, a.reader, ledger, run["gaps"], demo=demo)
                 elif a.brief or a.reader or a.export_ledger:
                     raise ValueError(
                         "Reader briefs need a version 2 review. Preserve the legacy file separately."

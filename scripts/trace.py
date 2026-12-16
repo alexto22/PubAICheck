@@ -14,7 +14,8 @@ from reader_access import require_source
 
 import numpy as np
 from fingerprints import generators
-from read_series import read, require, sha
+from itertools import combinations
+from read_series import address, read, require, sha
 from scipy.optimize import linprog
 
 
@@ -243,6 +244,70 @@ def search(groups, job):
     )
 
 
+def curves(raw, job):
+    """Keep the single-grid contract. Explicit axes opt into overlap alignment."""
+    from curve_screen import align, sibling_summary, uniform
+
+    ids = job["ids"]
+    require(len(set(ids)) == len(ids), "Use distinct curve IDs")
+    interpolate = "axes" in job
+    if interpolate:
+        require(
+            set(job) == {"kind", "id", "axes", "ids", "unit"},
+            "Supply axes, ids and the common physical unit",
+        )
+        require(
+            isinstance(job["unit"], str) and job["unit"].strip(),
+            "Verify the common axis unit",
+        )
+        axes = job["axes"]
+        require(isinstance(axes, list) and len(axes) == len(ids), "One axis per curve")
+    else:
+        require(set(job) == {"kind", "id", "axis", "ids"}, "Unexpected curve options")
+        axes = [job["axis"]] * len(ids)
+    require(not set(axes).intersection(ids), "An axis cannot be a response")
+    used = set()
+    vectors = {}
+    cells = {}
+    for name in dict.fromkeys(axes + ids):
+        spec = raw[name]["spec"]
+        sheet = (spec["file"], spec.get("sheet", ""))
+        coords = address(spec)
+        dim = int(coords[0][0] == coords[-1][0])
+        keyset = {(sheet, p) for p in coords}
+        require(not used.intersection(keyset), "Overlapping curve or axis cells")
+        used.update(keyset)
+        cells[name] = (sheet, dim, [p[dim] for p in coords])
+        vectors[name] = numeric(raw[name])
+    for x, y in zip(axes, ids):
+        require(
+            cells[x] == cells[y] and len(vectors[x]) >= 12,
+            "Each axis and response must be aligned on one sheet with at least 12 points",
+        )
+        if not interpolate:
+            require(uniform(vectors[x]), "An equally spaced monotonic axis is required")
+    pairs = []
+    for i, j in combinations(range(len(ids)), 2):
+        a, b = ids[i], ids[j]
+        vals = align(vectors[axes[i]], vectors[a], vectors[axes[j]], vectors[b])
+        pairs.append(dict(a=a, b=b, axis_a=axes[i], axis_b=axes[j], **vals))
+    sibling_summary(pairs)
+    out = dict(
+        id=job["id"],
+        kind="curves",
+        pairs=pairs,
+        interpretation="Descriptive only. Shared peaks, references, resampling or processing can correlate differences. Null means insufficient variation.",
+    )
+    if interpolate:
+        out.update(
+            unit=job["unit"],
+            alignment="Common support only. Inspect the grid for each pair.",
+        )
+    else:
+        out["n"] = len(vectors[job["axis"]])
+    return out
+
+
 def trace(plan, files):
     require(set(plan) <= {"series", "checks", "notes"}, "Unexpected plan keys")
     require(
@@ -259,6 +324,16 @@ def trace(plan, files):
         require(key and key not in ids, "Unique check ID required")
         ids.add(key)
         mode = job["kind"]
+        if mode == "curves":
+            require(isinstance(job["ids"], list), "Supply a list of curves")
+            count = len(job["ids"])
+            require(2 <= count <= 32, "Select 2–32 curves")
+            work += (
+                max(len(raw[v]["cells"]) for v in job["ids"]) * count * (count - 1) // 2
+            )
+            require(work <= 750000, "Comparison output budget exceeded")
+            results.append(curves(raw, job))
+            continue
         allowed = {"id", "kind", "model", "exclusions", "atol", "decimals", "ceiling"}
         if job["model"] in ("affine", "ratio"):
             allowed.add("fit_n")
@@ -436,7 +511,13 @@ def main():
             numpy=np.__version__,
             code={
                 s: sha(Path(__file__).with_name(s))
-                for s in ("read_series.py", "trace.py", "fingerprints.py", "r_focus.R")
+                for s in (
+                    "read_series.py",
+                    "trace.py",
+                    "curve_screen.py",
+                    "fingerprints.py",
+                    "r_focus.R",
+                )
             },
             interpretation="Arithmetic only. Verify role, precision, formulas, disclosures, records and impact separately.",
         )
@@ -464,6 +545,11 @@ def main():
             json.dumps({q.name: sha(q) for q in a.out.iterdir()}, indent=2)
         )
         for r in results:
+            if r["kind"] == "curves":
+                print(
+                    f"{r['id']}  {len(r['pairs'])} descriptive curve pairs. See trace.json."
+                )
+                continue
             extra = (
                 f"Outside coefficient fit {r['check_matches']}/{r['check_n']}."
                 if r["check_n"]

@@ -257,6 +257,162 @@ def riskcheck(plan):
     )
 
 
+def reporting(plan):
+    """Compare transcribed unadjusted P values with explicitly specified tests."""
+    import re
+    from decimal import Decimal
+    import scipy
+    from scipy import stats
+
+    def printed(s):
+        require(
+            isinstance(s, str)
+            and re.fullmatch(
+                r"[+-]?(?:[0-9]{1,10}(?:\.[0-9]{1,14})?|\.[0-9]{1,14})(?:[eE][+-]?[0-9]{1,2})?",
+                s,
+            ),
+            "Use quoted numbers preserving printed precision",
+        )
+        n = Decimal(s)
+        half = Decimal("0.5").scaleb(n.as_tuple().exponent)
+        return float(n), float(n - half), float(n + half)
+
+    def one(row):
+        ref = text(row, "ref")
+        if row.get("adjustment") != "none":
+            return dict(ref=ref, status="unchecked", reason="Adjusted or unknown P")
+        test = text(row, "test")
+        tail = text(row, "tail")
+        supplied = row["df"]
+        require(test in ("t", "z", "pearson", "F", "chi2"), "Unsupported test")
+        require(
+            isinstance(supplied, list)
+            and len(supplied) == {"F": 2, "z": 0}.get(test, 1),
+            "Check the number of degrees of freedom",
+        )
+        dfs, bounds = [], []
+        for token in supplied:
+            if type(token) is int and 1 <= token <= 100000000:
+                dfs.append(token)
+                bounds.append((token, token))
+            elif (
+                test in ("t", "F")
+                and isinstance(token, str)
+                and re.fullmatch(r"\d{1,8}\.\d{1,8}", token)
+            ):
+                mid, left_df, right_df = printed(token)
+                require(
+                    left_df > 0 and right_df <= 100000000,
+                    "Invalid printed degrees of freedom",
+                )
+                dfs.append(mid)
+                bounds.append((left_df, right_df))
+            else:
+                raise ValueError(
+                    "Use exact positive integer df or quote rounded decimal df for t and F"
+                )
+        value, lo, hi = printed(row["stat"])
+        require(abs(value) <= 1e8, "Statistic outside supported range")
+        if test in ("F", "chi2"):
+            require(tail == "upper" and value >= 0, "Need nonnegative upper-tail test")
+            lo = max(0, lo)
+            sf = (stats.f if test == "F" else stats.chi2)(*dfs).sf
+        else:
+            require(tail in ("two", "upper", "lower"), "Unknown tail")
+            if test == "pearson":
+                require(abs(value) <= 1, "Invalid Pearson correlation")
+                lo, hi = max(-1, lo), min(1, hi)
+                # Under zero correlation, (r+1)/2 follows Beta(df/2, df/2).
+                beta = stats.beta(dfs[0] / 2, dfs[0] / 2)
+
+                def sf(x):
+                    return beta.cdf((1 - x) / 2)
+            else:
+                sf = stats.norm.sf if test == "z" else stats.t(*dfs).sf
+
+        def probability(x):
+            if tail == "two":
+                return min(1.0, 2 * float(sf(abs(x))))
+            return float(sf(-x if tail == "lower" else x))
+
+        ps = [probability(x) for x in (lo, value, hi)]
+        if lo <= 0 <= hi:
+            ps.append(probability(0))
+        if any(a != b for a, b in bounds):
+            # A chi-square variate grows stochastically with its df. Bound the
+            # variate and its divisor separately. For F this avoids assuming
+            # that the tail is monotonic in either normalized degree of freedom.
+            if test == "F":
+                (al, ah), (bl, bh) = bounds
+                ps.extend(
+                    (
+                        float(stats.f.sf(hi * (ah / al) * (bh / bl), al, bh)),
+                        float(stats.f.sf(lo * (al / ah) * (bl / bh), ah, bl)),
+                    )
+                )
+            else:
+                # T = Z / sqrt(V/df). Evaluate both extreme scale ratios.
+                a, b = bounds[0]
+                for v, divisor in ((a, b), (b, a)):
+                    for x in (lo, hi):
+                        u = x * math.sqrt(v / divisor)
+                        if tail == "two":
+                            ps.append(min(1.0, 2 * float(stats.t.sf(abs(u), v))))
+                        else:
+                            ps.append(
+                                float(stats.t.sf(-u if tail == "lower" else u, v))
+                            )
+        require(
+            all(math.isfinite(p) and p > 0 for p in ps),
+            "Boundary or numerical underflow, check independently",
+        )
+        low, high = min(ps), max(ps)
+        p, left, right = printed(row["p"])
+        op = row["op"]
+        require(0 <= p <= 1 and op in ("=", "<", "<=", ">", ">="), "Invalid P claim")
+        require(not (p == 0 and op == "<" or p == 1 and op == ">"), "Impossible bound")
+        if op != "=":
+            left, right = (0, p) if op.startswith("<") else (p, 1)
+        left, right = max(0.0, left), min(1.0, right)
+
+        # Treat ties at rounding boundaries conservatively.
+        def below(a, b):
+            return a < b and not math.isclose(a, b, rel_tol=1e-12)
+
+        mismatch = below(high, left) or below(right, low)
+        alpha = number(plan["alpha"])
+        require(0 < alpha < 1, "Invalid alpha")
+        reported_below = below(right, alpha) or (op == "<" and p == alpha)
+        flip = mismatch and (
+            (reported_below and low >= alpha) or (left >= alpha and below(high, alpha))
+        )
+        return dict(
+            ref=ref,
+            status="mismatch" if mismatch else "compatible",
+            p_at_printed_stat=ps[1],
+            possible_p=[low, high],
+            reported_interval=[left, right],
+            decision_reversal=flip,
+            df_intervals=bounds,
+        )
+
+    rows = plan["rows"]
+    require(isinstance(rows, list) and 1 <= len(rows) <= 1000, "Supply 1–1000 results")
+    require(0 < number(plan["alpha"]) < 1, "Invalid alpha")
+    results = []
+    for row in rows:
+        ref = text(row, "ref")
+        try:
+            results.append(one(row))
+        except (KeyError, ValueError, TypeError, OverflowError) as e:
+            results.append(dict(ref=ref, status="unchecked", reason=str(e)))
+    return dict(
+        rows=results,
+        scipy=scipy.__version__,
+        interpretation="Reporting only. Verify transcription, null distribution, tails and adjustment. A discrepancy does not establish fabrication.",
+    )
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("plan", type=Path)
@@ -274,8 +430,9 @@ def main():
         text(plan, "source")
         text(plan, "assumptions")
         kind = plan["kind"]
-        require(kind in ("followup", "rates"), "Select rates or followup")
-        result = (riskcheck if kind == "followup" else ratecheck)(plan)
+        checks = {"followup": riskcheck, "rates": ratecheck, "reporting": reporting}
+        require(kind in checks, "Select rates, followup or reporting")
+        result = checks[kind](plan)
         doc = json.dumps(
             dict(
                 plan=plan,
@@ -294,7 +451,7 @@ def main():
             )
         )
         print(
-            "Recomputed conditional comparisons. Verify the source, visit timing and group assignments before interpreting."
+            "Recomputed conditional comparisons. Verify the source and assumptions before interpreting."
         )
     except (TypeError, IndexError, KeyError, ValueError, OverflowError, OSError) as e:
         p.error(str(e))

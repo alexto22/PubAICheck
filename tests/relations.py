@@ -221,6 +221,39 @@ def test(root):
     )
 
 
+def curve_test(root):
+    x = np.arange(100, dtype=float)
+    rng = np.random.default_rng(42)
+    a = x + rng.normal(size=len(x))
+    data = np.column_stack((x, a, a - 3*x + 7, x + rng.normal(size=len(x)), 2*x))
+    path = root / "curves.csv"
+    np.savetxt(path, data, delimiter=",")
+    plan = dict(series=[dict(id=k, file="w", cells=f"{k}1:{k}100") for k in "ABCDE"],
+                checks=[dict(id="grid", kind="curves", axis="A", ids=list("BCDE"))])
+    spec = root / "curve.json"
+    spec.write_text(json.dumps(plan))
+    out = root / "grid"
+    call("trace", spec, "--file", f"w={path}", "--out", out)
+    call("check", out, "--source", path)
+    pairs = json.loads((out / "trace.json").read_text())["results"][0]["pairs"]
+    assert len(pairs) == 6
+    shared, independent, linear = pairs[:3]
+    assert shared["raw_r"] < -0.99 and shared["second_r"] > 0.999999
+    assert independent["raw_r"] > 0.99 and abs(independent["second_r"]) < 0.4
+    assert linear["second_r"] is None
+    print("Synthetic shared and independent fluctuations:", shared, independent)
+    for span in ("B1:B100", "C2:C100"):
+        plan["series"][2]["cells"] = span
+        spec.write_text(json.dumps(plan))
+        call("trace", spec, "--file", f"w={path}", "--out", root / "badgrid", ok=False)
+    plan["series"][2]["cells"] = "C1:C100"
+    spec.write_text(json.dumps(plan))
+    data[30, 0] += 0.2
+    np.savetxt(path, data, delimiter=",")
+    call("trace", spec, "--file", f"w={path}", "--out", root / "irregular", ok=False)
+
+
 if __name__ == "__main__":
     with TemporaryDirectory() as p:
         test(Path(p))
+        curve_test(Path(p))

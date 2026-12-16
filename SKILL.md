@@ -1,11 +1,11 @@
 ---
 name: pubpeercheck
-description: Examine scientific papers, figures, supplementary spreadsheets and reader-accessible source data for evidence of data fabrication, falsification, reuse, transformed measurements, generated numbers or contradictions with results. Use for scientific fraud detection, PubPeer-style comments, Blacklight-style seeded RNG checks, image duplication, gels, flow cytometry, microscopy and research integrity audits. Exclude financial fraud and routine manuscript or statistical reporting review.
+description: Examine scientific papers, figures, supplementary spreadsheets and reader-accessible source data for evidence of data fabrication, falsification, reuse, transformed measurements, generated numbers or contradictions with results. Use for scientific fraud detection, PubPeer-style comments, Blacklight-style seeded RNG checks, image duplication, gels, flow cytometry, microscopy and research integrity audits. Use for checking reported statistics, workbook formulas, shared fluctuations across curves, model evaluation in released Python code, and publication notices across a DOI or reference library. Exclude financial fraud and routine manuscript editing.
 ---
 
 # PubpeerCheck
 
-**v0.3.1-alpha** · Independent benchmarks have yet to establish how often the skill misses real problems or flags harmless patterns. Verify each finding against the original evidence.
+**v0.4.0-alpha** · Independent benchmarks have yet to establish how often the skill misses real problems or flags harmless patterns. Verify each finding against the original evidence.
 
 This independent skill has no affiliation with PubPeer.
 
@@ -30,7 +30,7 @@ Before a scan, list eligible files in the [access record](assets/access.csv). Ve
 
 ## Inspect and reproduce
 
-Run from the skill directory. If installation is uncertain run `./scripts/doctor`. Use the installed launchers with absolute case paths. Read [commands and coverage](references/METHODS.md) and [focused tests](references/REPLAY.md) for plans, supported file types, bounds and failure modes.
+Run from the skill directory. If installation is uncertain run `./scripts/doctor`. Use the installed launchers with absolute case paths. Read [commands and coverage](references/METHODS.md), [integrated checks](references/SCREENING.md) and [focused tests](references/REPLAY.md) as needed. For a local walkthrough run `./scripts/run --demo --out NEW` and open `NEW/scan/worklist.html`.
 
 ```sh
 ./scripts/run /case/reader/article.pdf /case/reader/source.xlsx --mode full --out /case/scan
@@ -38,12 +38,15 @@ Run from the skill directory. If installation is uncertain run `./scripts/doctor
 ```
 
 - Use **full** by default. Use **quick** for a limited screen and **deep** for publicly released events, reads, count matrices, extended generator search or a requested deep investigation. Targeted checks can run without a broad scan. Keep each study separate before deliberate cross-study comparisons.
-- For a full-text JATS XML article, use `./scripts/jats ARTICLE --doi DOI --out NEW` before scanning its tables. Check labels, footnotes and position in the original.
-- For a collection, freeze the complete list including inaccessible studies. Use `./scripts/batch PLAN --out NEW --jobs 2` and open inventory.html. See the [example plan](assets/batch-example.json). Report how many had full articles, figures, source measurements, or metadata alone.
-- Start at worklist.html. Open queue.json, index.html, audit.json, coverage, limitations and the original sources. Nearby heading suggestions are unverified. Inspect direct measurements and cross-condition image matches before administrative repeats or digit patterns. Check masked and missing regions and cap warnings. Zero eligible pairs means the comparison did not run.
+- A normal scan reads journal XML text and tables. Use `./scripts/jats ARTICLE --doi DOI --out NEW` for a separate index or explicit DOI verification. Check labels, footnotes and position against the displayed article. Never scan an extracted copy and its original together as independent evidence.
+- For an article, `--publication ID` records the declared identity. For a collection, freeze the complete roster with `./scripts/run --library EXPORT_OR_PUBLIC_IDS --out NEW`. The default is offline. Only use `--lookup` for public IDs, `--fetch-open` for eligible public XML in library mode, and `--references N` for a bounded cited-work check. Check notices in both directions and verify access, versions and eligibility before `./scripts/batch PLAN --out NEW --jobs 2`. Inspect inventory.html and preserve all unavailable entries. See the [example plan](assets/batch-example.json).
+- Start at worklist.html. Search by cell or evidence ID. Inspect matched groups, coverage, context, screening.json, audit.json and the originals. Check every signal in a group before making one decision. Nearby heading suggestions are unverified. Inspect direct measurements and cross-condition image matches before administrative repeats or digit patterns. Check masked and missing regions and cap warnings. Zero eligible pairs means the comparison did not run.
 - **Identifiers.** Check the original file for damaged subject or gene IDs. Verify date-like labels before opening a CSV in a spreadsheet. Check collisions, effect directions and the fields needed to identify each row.
-- **Numbers.** Use `./scripts/trace PLAN --file w=FILE --out NEW` to check named cells. Reproduce source order, fit, every exception and denominators. For generated numbers give engine, seed, offset, transforms, rounding, search effort and a wrong-seed or shifted control. Ask whether the values were described as real measurements.
+- **Numbers.** Use `./scripts/trace PLAN --file w=FILE --out NEW` to check named cells. For comparable curves, [compare fluctuations across all selected pairs](references/REPLAY.md#compare-fluctuations-across-curves-on-a-shared-axis) before interpreting a match. Reproduce source order, fit, every exception and denominators. For generated numbers give engine, seed, offset, transforms, rounding, search effort and a wrong-seed or shifted control. Ask whether the values were described as real measurements.
 - **Images.** First scan original panels visually. Use `./scripts/contact SCAN_OR_BATCH --out NEW` to browse saved matches across runs. Use `./scripts/panels PLAN --file fig=FILE --out NEW` for labelled batches or `./scripts/compare A B --out NEW` for a pair. Inspect original colour, multiple distinct local alignments, shifted controls and surrounding fields. Verify the figure labels against reader-accessible originals when available.
+- **Formulas and duplicate rates.** Trace each visible formula or unexpected literal to the plotted data. Check cached results, shared references, normalization, conversion and simulation. Compare matches with eligible windows and sibling runs. A denominator describes the search. It does not give a chance probability.
+- **Statistical reporting.** Check test statistics against P, effect sizes, intervals, percentages, integer means and classification metrics. Confirm the original typography, model, units, tail, adjustment and rounding. Use the [reporting plan](references/REPLAY.md#check-reported-statistics-separately-from-fabrication-findings) to replay important cases. Report verified discrepancies and decision reversals separately from data-integrity findings. Never guess missing assumptions.
+- **Released code.** Read Python and notebook traces as possible links between training, validation and testing. Verify sample membership, execution order and the metric the paper used. Do not run study code. Wording cues, baseline patterns and publication notices require context. None alone establishes misconduct.
 - **Conditional claims.** Use `./scripts/reconcile PLAN --out NEW` for survival risk sets, visits, plotted rates and label permutations. Preserve the original mapping and plausible alternatives. Use `./scripts/check NEW --source FILE` for focused outputs. See the [plan examples](references/REPLAY.md).
 - **Beyond the script.** Confirm each material observation using an independent route. Check the strongest ordinary explanation and at least one observation that could refute the initial interpretation. Distinguish exploratory tuning from a prediction. Keep contrary results and missed cases. Never treat a tool match as proof of fabrication.
 

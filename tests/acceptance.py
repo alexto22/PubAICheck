@@ -139,7 +139,10 @@ def check(root):
         "Python row RNG": find("RNG", "numbers.csv"),
         "no joining missing values": not find("RNG", "blank.csv"),
         "no RNG on unrelated column": not find("RNG", "Sheet!B"),
-        "no DOCX test review": not find("reporting", "text.docx"),
+        "DOCX P mismatch across all tails": any(
+            h["details"].get("review_only") and len(h["details"].get("alternatives",{})) == 3
+            for h in find("reporting / P value", "text.docx")
+        ),
         "rounded correct t test": not find("reporting", "correct.txt"),
         "rotated stretched crop": find("image registration", "rotated.jpg"),
         "flip": find("image registration", "mirror.png"),

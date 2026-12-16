@@ -8,7 +8,7 @@ with tempfile.TemporaryDirectory() as tmp:
     d = Path(tmp)
     out = d / "results"
     plan = d / "plan.json"
-    (d / "a.txt").write_text("No numeric evidence")
+    (d / "a.xyz").write_text("No numeric evidence")
     (d / "b.csv").write_text("a,b\n1,2\n")
     obj = [
         dict(
@@ -19,7 +19,7 @@ with tempfile.TemporaryDirectory() as tmp:
             files=f,
             mode="quick",
         )
-        for k, f in [("A", ["a.txt"]), ("B", ["b.csv"]), ("C", [])]
+        for k, f in [("A", ["a.xyz"]), ("B", ["b.csv"]), ("C", [])]
     ]
 
     def call(*arg, ok=True):

@@ -70,7 +70,15 @@ def test(root):
     signals = [dict(id=e, test="fixture") for e in ids]
     audit = out / "audit.json"
     audit.write_text(
-        json.dumps(dict(version="2.0", inputs={}, gaps=[], signals=signals))
+        json.dumps(
+            dict(
+                version="2.0",
+                inputs={},
+                args={"demo": True},
+                gaps=[dict(check="Example", reason="test limitation")],
+                signals=signals,
+            )
+        )
     )
     (out / "checksums.json").write_text(
         json.dumps({"audit.json": hashlib.sha256(audit.read_bytes()).hexdigest()})
@@ -140,6 +148,11 @@ def test(root):
     brief = root / "brief.md"
     reader = root / "reader.md"
     out1 = run("--issues", issues, "--brief", brief, "--reader", reader)
+    assert (
+        "Synthetic demonstration" in reader.read_text()
+        and "Synthetic demonstration" in brief.read_text()
+    )
+    assert "1 coverage limitation." in reader.read_text()
     assert out1["report_sections"] == {
         "Main finding": 3,
         "Correction note": 1,

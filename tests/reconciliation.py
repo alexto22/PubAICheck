@@ -25,6 +25,28 @@ with tempfile.TemporaryDirectory() as d:
                 "result"
             ]
 
+
+    base = dict(ref="synthetic A", test="t", stat="2.10", df=[10], tail="two",
+                adjustment="none", op="<", p="0.05")
+    changes = [{}, dict(tail="upper"), dict(op="=", p=".062"),
+               dict(op="=", p=".12"), dict(adjustment="Holm"), dict(tail="unknown"),
+               dict(df=[10.5]), dict(test="F", stat="4.00", df=[2,30], tail="upper"),
+               dict(test="chi2", stat="5.991", df=[2], tail="upper", op="=", p=".050"),
+               dict(test="pearson", stat=".500", df=[10], op="=", p=".098"),
+               dict(test="z", stat="-1.96", df=[], tail="lower", op="=", p=".025"),
+               dict(test="z", stat="1.96", df=[], op=">="), dict(stat="0.00", op="=", p="1.00"),
+               dict(stat="2.10", op="=", p="0.05"), dict(test="spearman")]
+    cases = [dict(base, **v) for v in changes]
+    rows = run(dict(kind="reporting", alpha=.05, rows=cases), "report")["rows"]
+    assert [r["status"] for r in rows] == [
+        "mismatch", "compatible", "compatible", "mismatch", "unchecked", "unchecked",
+        "unchecked", "compatible", "compatible", "compatible", "compatible",
+        "compatible", "compatible", "mismatch", "unchecked"]
+    assert [i for i, r in enumerate(rows) if r.get("decision_reversal")] == [0]
+    assert abs(rows[0]["p_at_printed_stat"] - .06207724) < 1e-8
+    assert abs(rows[7]["p_at_printed_stat"] - .02884462) < 1e-8
+    print("PASS 15 synthetic reporting cases including rounding, tails and skipped tests")
+
     ev = [
         dict(time=t, event=e, ref="r" + str(i), subject=str(i))
         for i, (t, e) in enumerate([(1, 1), (4, 0), (4, 1), (5, 0)])

@@ -15,12 +15,12 @@ from scipy.io import mmwrite
 from scipy.sparse import coo_matrix
 
 
-def vector(path):
+def vector(path, statement="Test statistic"):
     # Small two-page PDF with a copied vector path and correctly reported text.
     pts = " ".join(f"{i * 5 + 10} {i * i % 79 + 110} l" for i in range(1, 46))
 
     def stream(x):
-        ops = f"BT /F1 12 Tf 20 250 Td (Test statistic) Tj ET q 1 0 0 1 {x} 0 cm 10 110 m {pts} S Q"
+        ops = f"BT /F1 12 Tf 20 250 Td ({statement}) Tj ET q 1 0 0 1 {x} 0 cm 10 110 m {pts} S Q"
         return f"<< /Length {len(ops)} >>\nstream\n{ops}\nendstream"
 
     pages = [
@@ -170,7 +170,7 @@ def test(t):
             g["check"] not in ["claim", "table engine"] for g in d["gaps"]
         ),
     }
-    checks["no manuscript statistics"] = not find("reporting /")
+    checks["no guessed confidence interval method or stars"] = not find("reporting /")
     checks["no methods report"] = not list((t / "all").glob("manuscript-*.json"))
     if shutil.which("Rscript"):
         checks["native R"] = any(

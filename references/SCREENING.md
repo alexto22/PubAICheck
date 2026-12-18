@@ -2,6 +2,8 @@
 
 Start with the result cited by the paper. Locate the source and decide which measurements should be independent. Run from the skill root and choose a new output folder. All scans, including the synthetic demonstration, work without internet access. No PubBug installation or service is needed.
 
+For a blind check, follow the [two-stage review](DISCOVERY.md) first. Store the neutral claim list and the public access record outside the input packet. Use the same input set for the review lock and scan.
+
 ## Start with an example or a reader packet
 
 ```sh

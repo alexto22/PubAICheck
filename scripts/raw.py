@@ -235,6 +235,9 @@ def pdf(a, p, name):
                 )
 
                 a.attempt("vector path", label, lambda: vectors.paths(a, page, label))
+                if a.args.mode != "quick":
+                    import markers
+                    a.attempt("marker geometry",label,lambda:markers.pdf_paths(a,page,label))
                 if a.args.mode != "quick" or i < 4:
                     pic = page.render(scale=min(2, 1500 / max(page.get_size())))
                     a.gallery.add(label, pic.to_pil().copy())

@@ -57,6 +57,11 @@ def main():
             )
             panels[k] = obj
         manifest = {k: v[2] for k, v in panels.items()}
+        names = {r["id"]: r for r in rows}
+        for k, v in manifest.items():
+            v["panel_label"] = names[k]["label"]
+            v["shared_control"] = names[k].get("shared_control", "")
+            v["channel"] = names[k].get("channel", "")
         expected = len(rows) * (len(rows) - 1) // 2
         a.out.mkdir(parents=True)
         results = []
@@ -90,6 +95,8 @@ def main():
                         a=ka,
                         b=kb,
                         result=d["result"],
+                        shared_layout_risk=bool(matches)
+                        and all(o[1].get("shared_layout_risk", False) for o in matches),
                         parts=d["alignment_count"],
                         folder=dest.name,
                     )
@@ -102,12 +109,32 @@ def main():
                         b=kb,
                         result="candidate without exhibit, rerun individually",
                         parts=len(matches),
+                        shared_layout_risk=all(
+                            o[1].get("shared_layout_risk", False) for o in matches
+                        ),
                     )
                 )
         require(
             all(sha(sources[r["file"]]) == manifest[r["id"]]["sha256"] for r in rows),
             "Input changed during analysis, discard run",
         )
+        for pair in results:
+            left, right = (manifest[pair[key]] for key in ("a", "b"))
+            pair["labels"] = [left["panel_label"], right["panel_label"]]
+            pair["channels"] = [left["channel"], right["channel"]]
+            pair["declared_shared"] = bool(
+                left["shared_control"]
+                and left["shared_control"] == right["shared_control"]
+            )
+            pair["review"] = (
+                "Check declared shared controls, channels and field identity."
+                if pair["declared_shared"]
+                else "Confirm labels, channels, planned overlaps and whether the acquisitions should differ."
+            )
+            if pair.get("shared_layout_risk"):
+                pair["review"] += (
+                    " Check common labels and scale bars. Flat regions give little support."
+                )
         record = dict(
             plan=plan,
             script_sha256=sha(Path(__file__)),

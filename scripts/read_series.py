@@ -37,6 +37,24 @@ def address(spec):
     return [(r, j) for r in range(b, d + 1) for j in range(a, c + 1)]
 
 
+def visible(path,sh,coords):
+    """Verify worksheet and row or column visibility before using focused evidence."""
+    from zipfile import ZipFile
+    from defusedxml import ElementTree as ET
+    require(sh.sheet_state=="visible","Use a reader-visible worksheet")
+    rows={r for r,c in coords}
+    cols={c for r,c in coords}
+    with ZipFile(path) as z,z.open(sh._worksheet_path) as fp:
+        for event,e in ET.iterparse(fp,events=('end',)):
+            kind=e.tag.rsplit("}",1)[-1]
+            if e.get("hidden","").lower() in ("true","1"):
+                if kind=="row":require("r" in e.attrib and int(e.attrib["r"]) not in rows,"Selected row hidden or unresolved")
+                elif kind=="col":
+                    start,end=int(e.get("min","1")),int(e.get("max","16384"))
+                    require(not any(start<=c<=end for c in cols),"Selected column hidden")
+            e.clear()
+
+
 def read(files, specs):
     wanted = {}
     seen = set()
@@ -94,6 +112,7 @@ def read(files, specs):
                     stack.callback(b.close)
                 for title, coords in sheets.items():
                     sh, raw = (b[title] for b in books)
+                    visible(path,sh,coords)
                     rs, cs = zip(*coords)
                     bounds = dict(
                         min_row=min(rs),

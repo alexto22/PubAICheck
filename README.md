@@ -1,10 +1,36 @@
-# PubpeerCheck v0.4.0-alpha
+# PubpeerCheck v0.5.0-alpha
 
 PubpeerCheck is a Codex skill for checking a paper against the evidence its readers can inspect. It can flag repeated measurements, numerical transformations, matches to seeded random sequences and overlapping images. It also checks printed statistics, visible formulas, curve fluctuations and model evaluation in released Python code. One local worklist connects each observation to its evidence. A reviewer checks the original figure, table or source line and the study design.
 
 ![Four synthetic PubpeerCheck examples. A recalculated P value exceeds 0.05, two panels match after a horizontal flip, two curves share all 58 changes in slope, and Python seed 123 reproduces 17 values.](docs/PubpeerCheck-features.png)
 
 **Alpha release.** Independent benchmarks have yet to establish how often the skill misses real problems or flags harmless patterns. A match alone cannot establish fabrication or intent. This project is independent of PubPeer.
+
+## Benchmark results
+
+**PubpeerCheck v0.5 located 11 of 16 reported numerical relationships, including one partial match added by the extended search.** Version 0.4 located one on the same files. We kept the reference descriptions separate until we saved and hashed the search results.
+
+| Final blind comparison | Workbooks matched | Recovery | Median time per workbook |
+|---|---:|---:|---:|
+| v0.4 main scan | 1/16 | 6.3% | 12 s |
+| v0.5 main scan | 10/16 | 62.5% | 17 s |
+| **v0.5 with both additional checks** | **11/16** | **68.8%** | **31 s** |
+
+The final 16 workbooks came from [Blacklight’s public list](https://blacklight.science/posts/papers-report-rng-data/). Each counted once when the search located the reported series and generator family. A match can cover part of a series and can have a legitimate explanation. This selected sample cannot establish how often the skill detects fabrication in general.
+
+**11 benchmark sets covered 2,782 cases** across 58 published workbooks, 1,924 synthetic numerical cases and 800 synthetic image pairs. Some cases share seeds or images. The 27 software test suites are counted separately.
+
+| Selected controlled tests | v0.4 | v0.5 |
+|---|---:|---:|
+| Short and rounded sequences recovered | 167/405 | 405/405 |
+| Sequences embedded in separate groups recovered | 0/540 | 540/540 |
+| Transformed numerical sequences recovered | 72/224 | 208/224 |
+| Transformed sparse crops aligned on fresh fields | 15/100 | 93/100 |
+| Unrelated image pairs with shared graphics that triggered alerts | 78/80 | 78/80 |
+
+**Shared graphics remain a frequent source of false alerts.** The revised skill warned on all 78 of these alignments. Inspect image content away from labels, axes and scale bars before drawing a conclusion.
+
+[All 11 sets, controls, misses and scoring rules](BENCHMARKS.md) · [Download the score table](benchmarks/scores-v0.5.csv)
 
 ## Choose the evidence
 
@@ -50,6 +76,17 @@ Replace the example paths below with your own. Keep research inputs and review o
 ./scripts/run /case/reader/article.pdf /case/reader/source.xlsx --mode full --out /case/scan
 ./scripts/check /case/scan --init-issues /case/issues.json
 ```
+
+For a broad numerical review, run both additional checks before opening external commentary. The first checks matrix order and longer sequences. The second checks grouped values, rounding and transformed patterns. Both use the original scan.
+
+~~~sh
+./scripts/sweep /case/scan --out /case/extended
+./scripts/check /case/extended
+./scripts/patterns /case/scan --out /case/patterns
+./scripts/check /case/patterns
+~~~
+
+The [discovery guide](references/DISCOVERY.md) explains how to record claims before scanning, verify a candidate against source cells, check alternative explanations and map groups to figures.
 
 Use the [review workflow](references/REVIEW.md) to inspect each lead and record decisions. Keep unreviewed alerts separate from confirmed observations.
 

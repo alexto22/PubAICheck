@@ -271,6 +271,217 @@ def equation(a, offset, trend=None):
 def lead(h, screen):
     d = h["details"]
     parts = []
+    if "subset_index" in d:
+        r = screen["interspersed"][d["subset_index"]]
+        parts.append(
+            "<p>Selected positions only. "
+            + e(r["common_offset_matches"])
+            + " share a common offset. "
+            + e(r["source_n"] - r["n"])
+            + " other cells are outside this subset. Confirm plotting use and legitimate randomization.</p>"
+        )
+        parts.append(
+            "<p>MT19937 uniform, seed 5489. Compatible with MATLAB default rand. The software is not identifiable from these values. Scale "
+            + e(r["scale"])
+            + ".</p>"
+        )
+        parts.append(
+            table(
+                ["Position in range", "Draw", "Offset", "Observed", "Replayed"],
+                [
+                    (i + 1, z, b, format(v, ".12g"), format(u, ".12g"))
+                    for i, z, b, v, u in zip(
+                        r["positions"][:24],
+                        r["draws"],
+                        r["offsets"],
+                        r["observed"],
+                        r["predicted"],
+                    )
+                ],
+            )
+        )
+        parts.append(
+            "<p>" + e(r["range_limit"]) + " The full subset is in screening.json.</p>"
+        )
+    if "agreement_index" in d:
+        rec = screen["agreement"]["checks"][d["agreement_index"]]
+        if "shared_tail" in rec:
+            parts.append(
+                table(
+                    [
+                        "Count values",
+                        "Measurement prefix",
+                        "Matching tail",
+                        "Other range",
+                    ],
+                    [
+                        [
+                            short(rec["count"]["cells"]),
+                            short(rec["prefix_range"]),
+                            short(rec["tail_range"]),
+                            short(rec["reference_range"]),
+                        ]
+                    ],
+                )
+            )
+            parts.append(
+                "<p>Count sum "
+                + e(rec["expected_if_linked"])
+                + " · "
+                + e(rec["entries"])
+                + " values · "
+                + e(rec["shared_tail"])
+                + " repeat · "
+                + e(rec["intervening_blank_or_nonnumeric_rows"])
+                + " intervening blank or nonnumeric rows.</p>"
+            )
+        else:
+            parts.append(
+                table(
+                    ["Group", "Reported", "Computed", "Compatible source groups"],
+                    [
+                        (
+                            k,
+                            str(rec["reported"][k]),
+                            str(rec["observed"][k]),
+                            ", ".join(rec["feasible"][k]),
+                        )
+                        for k in rec["reported"]
+                    ],
+                )
+            )
+        parts.append("<p>" + e(rec["interpretation"]) + "</p>")
+    if "replay_index" in d:
+        r = screen["replays"][d["replay_index"]]
+        parts.append(
+            '<p class="context"><strong>'
+            + e(r["role"])
+            + "</strong> · "
+            + e(r["generator"])
+            + " · seed "
+            + e(r["seed"])
+            + " · first draw "
+            + e(r["draw_offset"])
+            + " (zero-based)</p>"
+        )
+        if r.get("heading"):
+            parts.append(
+                "<p>Nearby heading to confirm · "
+                + e(r.get("header_cell") or "")
+                + " "
+                + e(r["heading"])
+                + "</p>"
+            )
+        desc = "Fitted on these observations. "
+        if r["mode"] == "unordered":
+            desc += "Values matched by rank. Publication order was not reproduced. "
+        if r["trend"]:
+            desc += "A polynomial trend was fitted along with the draws. "
+        if r.get("extension"):
+            more = r["extension"]
+            desc += (
+                "The fixed fit reproduces "
+                + str(more["matched"])
+                + " of "
+                + str(more["n"])
+                + " entries across the source range. Check all exceptions. "
+            )
+        if r["generator"] == "MT19937.ziggurat256":
+            desc += "The local normal reference agrees with the published MATLAB example at printed precision. Confirm the software independently. "
+        if r.get("scientific_below"):
+            desc += (
+                "The fitted export rule uses "
+                + str(r["significant"])
+                + " significant digits below 0.001 in magnitude. "
+            )
+        if 19900101 <= r["seed"] <= 20261231:
+            desc += "A date-shaped seed does not date the experiment or the file. "
+        if r["seed"] == 5489 and r["generator"] == "numpy.RandomState.uniform":
+            desc += "The values are compatible with MATLAB default rand. They do not identify the software. "
+        if r["mode"] == "clipped":
+            desc += (
+                str(r["fit_n"])
+                + " interior values support the fit. The remaining positions agree only after clipping at "
+                + str(r["clipping"])
+                + ". Check saturation and limits of detection. "
+            )
+        if r["mode"] == "interleaved":
+            desc += "The model uses every second draw. Verify interleaved output and paired columns. "
+        if r["mode"] in ("covariate", "logcovariate") and r.get("covariate_column"):
+            from openpyxl.utils import get_column_letter
+
+            desc += (
+                "Check the assumed explanatory values in column "
+                + get_column_letter(r["covariate_column"])
+                + ". "
+            )
+        if r.get("alternatives"):
+            desc += "Multiple stream alignments fit these same observations. The generator history is not uniquely identified. "
+        if "@word" in r["generator"]:
+            desc += (
+                "The search first consumed "
+                + r["generator"].split("@word")[-1]
+                + " 32-bit words. The prior operation is unknown. "
+            )
+        if r["plot"]:
+            desc += "These are vector coordinates. Verify the axis, scale, clipping, marker identity and plotting jitter. "
+        if r["n"] < 8:
+            desc += "Short sequence. Require independent support before interpreting. "
+        parts.append(
+            "<p>"
+            + e(desc)
+            + "Check the original measurements and any disclosed simulation or normalization.</p>"
+        )
+        pred = str(r["intercept"]) + " + " + str(r["scale"]) + " × draw"
+        if r["trend"]:
+            pred += " + trend " + str(r["trend"])
+        if r["mode"] in ("lognormal", "logcovariate"):
+            pred = "exp(" + pred + ")"
+        if r["mode"] == "logit":
+            pred = "logistic(" + pred + ")"
+        if r["mode"] == "clipped":
+            pred = "clip(" + pred + ", " + str(r["clipping"]) + ")"
+        if r["decimals"] is not None:
+            pred += " · rounded to " + str(r["decimals"]) + " decimal places"
+        parts.append('<p class="mono">' + e(pred) + "</p>")
+        parts.append(
+            table(
+                ["Draw", "Observed", "Replayed", "Difference"],
+                [
+                    (a, format(b, ".12g"), format(c, ".12g"), fmt(b - c))
+                    for a, b, c in zip(r["draws"][:24], r["observed"], r["predicted"])
+                ],
+            )
+        )
+        if r["n"] > 24:
+            parts.append(
+                "<p>First 24 shown. All observations are in screening.json.</p>"
+            )
+        if r["preceding"] or r["remaining"]:
+            parts.append(
+                "<p>In the source range "
+                + e(short(r["context"]))
+                + ", "
+                + e(r["preceding"])
+                + " entries precede the match and "
+                + e(r["remaining"])
+                + " follow it.</p>"
+            )
+        for rep in r["repeated_prefix"]:
+            parts.append(
+                "<p><strong>"
+                + e(short(rep["again"]))
+                + "</strong> repeats "
+                + e(short(rep["first"]))
+                + ". These repeats add no independent draws.</p>"
+            )
+        parts.append(
+            "<p>Moving the stream forward one draw with the fitted coefficients held fixed matches "
+            + e(r["shifted_matches"])
+            + " of "
+            + e(r["n"])
+            + ".</p>"
+        )
     if h["test"].startswith("model /"):
         parts.append(
             table(
@@ -528,6 +739,61 @@ def scope(data, screen):
             f"{curves.get('interpolated', 0)} interpolated · {curves.get('not_aligned', 0)} could not be aligned",
         ],
     ]
+    exact = cov.get("ordered numbers", {})
+    discovery = cov.get("generator discovery", {})
+    if exact:
+        rows.append(
+            [
+                "Exact generator windows",
+                str(exact.get("windows", 0)),
+                str(exact.get("streams", 0)) + " stream and offset combinations",
+            ]
+        )
+    if discovery:
+        scope = list(discovery.get("sources", {}).values())
+        rows.append(
+            [
+                "Additional sequence search",
+                str(sum(s["sampled"] for s in scope))
+                + " / "
+                + str(sum(s["positions"] for s in scope)),
+                (
+                    "Disabled"
+                    if discovery.get("disabled")
+                    else str(sum(s["groups"] for s in scope))
+                    + " header groups · "
+                    + str(sum(s["plot_axes"] for s in scope))
+                    + " plot axes · "
+                    + str(discovery.get("replays", 0))
+                    + " replays. Check eligibility per source in audit.json."
+                ),
+            ]
+        )
+    extra = discovery.get("seed anchors", {})
+    if extra:
+        rows.append(
+            [
+                "Additional seed grid",
+                str(extra["seed_count"]) + " seeds",
+                str(extra["positions"])
+                + " twelve-value windows at offset zero. "
+                + str(len(extra["engines"]))
+                + " streams per seed.",
+            ]
+        )
+    controls = discovery.get("decoys", {})
+    if controls:
+        rows.append(
+            [
+                "Control grids",
+                str(controls["completed"]) + " / " + str(controls["requested"]),
+                str(controls["replay_count"])
+                + " replays, "
+                + str(controls["subset_count"])
+                + " subsets. "
+                + controls["method"],
+            ]
+        )
     model = cov.get("model code", {})
     if model.get("files"):
         rows.append(

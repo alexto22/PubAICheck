@@ -28,6 +28,7 @@ import paperconan
 import profiles
 import raw
 import scout
+from discovery import Discovery
 import vision
 from fingerprints import Fingerprints
 from linkage import Linkage
@@ -72,8 +73,14 @@ class Audit:
             "blots": [],
         }
         self.gallery = vision.Gallery(self)
+        self.blot_previews = {}
         self.fp = Fingerprints(self)
         self.links = Linkage(self)
+        self.discovery = Discovery(self)
+        self.marker_inventory = []
+        from agreement import Agreement
+
+        self.agreement = Agreement(self)
         self.text_screen = TextScreen(self)
         self.model_review = ModelReview(self)
         self.formulas = Formulas(self)
@@ -105,6 +112,10 @@ class Audit:
         with Image.open(p) as im:
             self.meta[name].update(mode=im.mode, size=list(im.size))
             self.gallery.add(name, im)
+            if p in self.args.blot and len(self.blot_previews) < 32:
+                self.blot_previews[name] = vision.gray(im)
+            elif p in self.args.blot:
+                self.skip("blot", name, "32 strips already retained for comparison.")
             if self.args.channels and im.mode in ("RGB", "RGBA"):
                 for channel, plane in zip("RGB", im.split()[:3]):
                     if plane.getextrema()[0] != plane.getextrema()[1]:
@@ -188,6 +199,15 @@ class Audit:
             with p.open(encoding="utf-8-sig", newline="") as f:
                 self.fp.table(
                     name, csv.reader(f, delimiter="\t" if ext == ".tsv" else ",")
+                )
+        elif ext == ".svg":
+            import markers
+
+            if self.args.mode == "quick":
+                self.skip("marker geometry", name, "use full or deep mode")
+            else:
+                self.attempt(
+                    "marker geometry", name, lambda: markers.svg(self, p, name)
                 )
         elif ext == ".pdf":
             raw.pdf(self, p, name)
@@ -391,6 +411,9 @@ class Audit:
         self.fp.finish()
         self.attempt("series groups", "tables", self.links.finish)
         self.attempt("shape discovery", "numeric series", lambda: scout.scout(self))
+        replays = self.attempt(
+            "generator discovery", "all series", self.discovery.finish
+        )
         self.attempt("nearby headers", "tables", self.links.annotate)
         self.cover["selection"] = dict(
             requested_files=len(files),
@@ -410,9 +433,20 @@ class Audit:
 
         self.attempt("PaperConan", "staged tables", self.pc)
         self.attempt("registration", "gallery", self.gallery.scan)
+        if self.args.blot:
+            from patches import lane_links
+
+            self.attempt("blot lane linkage", "strips", lambda: lane_links(self))
         # Append after the original checks to preserve their IDs and decisions.
-        screening = {}
+        screening = {
+            "replays": replays,
+            "decoys": self.discovery.controls,
+            "interspersed": getattr(self.discovery, "subsets", []),
+            "markers": self.marker_inventory,
+            "short_prefixes": getattr(self, "short_prefixes", []),
+        }
         for key, screen in (
+            ("agreement", self.agreement),
             ("text", self.text_screen),
             ("formulas", self.formulas),
             ("profiles", self.curve_screen),
@@ -443,7 +477,7 @@ class Audit:
                 )
         data = dict(
             version="2.0",
-            skill_version="0.4.0-alpha",
+            skill_version="0.5.0-alpha",
             utc=datetime.now(timezone.utc).isoformat(),
             args=vars(self.args),
             inputs=self.meta,
@@ -471,6 +505,8 @@ class Audit:
                         "present",
                         "batch",
                         "jats",
+                        "challenge",
+                        "map-groups",
                     )
                 )
             },
@@ -511,13 +547,21 @@ def main():
     p.add_argument("--mode", choices=["quick", "full", "deep"], default="full")
     p.add_argument(
         "--seeds",
-        default="0,1,2,3,7,10,11,12,21,42,99,100,123,321,777,1000,1234,2020,2021,2022,2023,2024,2025,2026,12345,123456,123456789",
+        default=None,
+        help="Explicit comma-separated seeds replace all defaults, including supplemental software streams",
+    )
+    p.add_argument(
+        "--decoys",
+        type=int,
+        default=0,
+        choices=range(0, 11),
+        help="Repeat expanded discovery with N disjoint control grids. Adds runtime. No automatic decisions.",
     )
     p.add_argument("--window", type=int, default=12)
     p.add_argument(
         "--explore-offset",
         type=int,
-        help="shape discovery offset, full 256, deep 16384, -1 disables",
+        help="shape discovery offset, full 512, deep 16384, -1 disables",
     )
     p.add_argument("--offset", type=int, default=8)
     p.add_argument(
@@ -570,6 +614,17 @@ def main():
     from reader_access import require_source
 
     a = p.parse_args()
+    # User-specified seeds and offsets are always honoured. Supplemental
+    # software-default streams are a separate, named search universe.
+    a.standard_grid = a.seeds is None
+    if a.standard_grid:
+        a.seeds = "0,1,2,3,7,10,11,12,21,42,99,100,123,321,777,1000,1234,2020,2021,2022,2023,2024,2025,2026,12345,123456,123456789"
+    a.explicit_offset = a.explore_offset is not None
+    a.long_offsets = (
+        (65536 if a.mode == "deep" else 16384)
+        if a.explore_offset is None
+        else max(0, a.explore_offset)
+    )
     if a.references and not a.lookup or not 0 <= a.references <= 100:
         p.error("--references requires --lookup and a budget between 0 and 100")
     if a.lookup and not a.publication:
@@ -582,7 +637,9 @@ def main():
         except ValueError as exc:
             p.error(str(exc))
     if a.explore_offset is None:
-        a.explore_offset = 16384 if a.mode == "deep" else 256
+        a.explore_offset = 16384 if a.mode == "deep" else 512
+    if a.decoys and (a.mode == "quick" or a.explore_offset < 0):
+        p.error("Decoys require expanded generator discovery")
     if not -1 <= a.explore_offset <= 100000:
         p.error("explore-offset out of bounds")
     try:
@@ -592,7 +649,7 @@ def main():
     if (
         min(a.seeds) < 0
         or max(a.seeds) > 4294967295
-        or not 10 <= a.window <= 200
+        or not 8 <= a.window <= 200
         or not 0 <= a.offset <= 512
         or len(a.seeds) * (a.offset + 1) * 9 * a.window > 2500000
         or not 0 <= a.atol < 1e30
@@ -635,10 +692,10 @@ def main():
     a.blot = [x.resolve() for x in a.blot]
     if a.blot and (
         not a.lanes
-        or a.lanes < 2
+        or not 2 <= a.lanes <= 128
         or any(x not in paths or x.suffix.lower() not in PICTURES for x in a.blot)
     ):
-        p.error("specify input blot images and actual --lanes >=2")
+        p.error("specify input blot images and actual --lanes (2–128)")
     if not paths:
         p.error("no files")
     os.umask(0o077)

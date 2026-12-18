@@ -133,6 +133,18 @@ def scout(a):
         for seg in segments:
             n = sum(m[2] for m in seg)
             if n < 12:
+                # Preserve the old near-fit for inspection even if the independent
+                # rounding-aware screen cannot verify it. This is not a replay.
+                short=getattr(a,'short_prefixes',[])
+                if len(short)<500:
+                    short.append(dict(generator=engine,seed=seed,n=n,
+                        pieces=[dict(location=location(samples[i],m),n=m,draw_offset=o,scale=b,intercept=c,max_abs_error=e)
+                                for i,o,m,b,c,e in seg],status="unverified prefix"))
+                    a.short_prefixes=short
+                elif not info.get("short_prefix_cap"):
+                    a.skip("shape discovery","all","500 short prefixes retained.")
+                    info["short_prefix_cap"]=True
+                info["short_prefixes"]=info.get("short_prefixes",0)+1
                 continue
             if len(seg) == 1 and any(
                 h["test"] == "ordered RNG match"

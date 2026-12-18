@@ -23,6 +23,10 @@ PRESENTATIONS = (
 
 def tier(h):
     t = h["test"]
+    if "replay_index" in h["details"]:
+        return 2 if h["details"].get("grade") == "context" else 0
+    if t.startswith("agreement /") or t == "RNG interspersed subset":
+        return 0
     if t.startswith("model /"):
         return 5
     if t.startswith("reporting /"):
@@ -55,7 +59,7 @@ def tier(h):
     if t == "date-like entries in gene column":
         return 1
     if t == "image registration":
-        return 0
+        return 2 if h["details"].get("shared_layout_risk") else 0
     if t.startswith("table /"):
         kind = t.split("/")[-1].strip()
         if any(
@@ -82,8 +86,30 @@ def tier(h):
 def label(h):
     kind = h["test"]
     d = h["details"]
-    if kind.startswith(("reporting /", "formula /", "curve /", "model /")):
+    if "replay_index" in d:
+        role = "Check the stated use · " if d["grade"] == "context" else ""
+        name = {
+            "ordered": "in sequence",
+            "trend": "after a fitted trend",
+            "covariate": "after a fitted covariate",
+            "unordered": "after reordering",
+            "lognormal": "after exponentiation",
+            "logcovariate": "after fitting a log-linear response",
+            "logit": "on a logistic scale",
+            "clipped": "with fitted boundary clipping",
+            "interleaved": "at alternating draws",
+        }[d["mode"]]
+        rep = d.get("repeated_prefix", [])
+        trail = f". The first {rep[0]['n']} repeat" if rep else ""
+        return f"{role}{d['n']} values match {d['generator']} {name}, seed {d['seed']}{trail}"
+    if kind == "RNG interspersed subset":
+        return f"{d['n']} of {d['source_n']} values match a subset of a standard uniform stream"
+    if kind.startswith(
+        ("reporting /", "formula /", "curve /", "model /", "agreement /")
+    ):
         return d.get("label", kind)
+    if kind == "image registration" and d.get("shared_layout_risk"):
+        return "Check shared annotations and acquisition texture before interpreting this alignment"
     if kind == "date-like entries in gene column":
         return f"{d['hits']} of {d['nonblank']} nonempty labels look like dates. Verify the field and original export."
     if kind == "paired series rule":
@@ -237,12 +263,29 @@ def make_queue(d):
             address = range_pair(h)
             if address:
                 primary.setdefault(address, h)
+    attached = {}
     for h in d["signals"]:
-        # Group repeated diagnostics for navigation only, never close decisions here.
+        for r in h["details"].get("repeated_prefix", []):
+            attached[(r["first"], r["again"])] = h
+    for h in d["signals"]:
+        # A repeat never contributes new draws. Keep the individual evidence IDs.
         match = primary.get(range_pair(h), h)
+        if h["test"] == "repeated block in a series":
+            match = attached.get(tuple(h["locations"]), match)
         loc = match["locations"]
         t = tier(match)
-        if match["test"] in (
+        row = match["details"]
+        if "replay_index" in row and row.get("context_range"):
+            # Multiple overlapping anchors or transformations for the same
+            # labelled group and stream are one lead with all underlying IDs.
+            key = (
+                t,
+                "RNG replay candidate",
+                (row["context_range"],),
+                row["generator"].replace("R.MersenneTwister.", "R."),
+                row["seed"],
+            )
+        elif match["test"] in (
             "paired series rule",
             "ordered series repeated",
             "ordered block repeated",
@@ -264,6 +307,9 @@ def make_queue(d):
     for members in buckets.values():
         members.sort(
             key=lambda v: (
+                "replay_index" not in v["details"],
+                v["details"].get("grade") != "replay",
+                -v["details"].get("n", 0) if "replay_index" in v["details"] else 0,
                 v["test"].startswith("table /"),
                 context_tag(v),
                 -v["details"].get("occurrences", 0),
@@ -274,10 +320,40 @@ def make_queue(d):
         n = h["details"].get("n")
         return n if isinstance(n, (int, float)) else 0
 
+    def relevance(h):
+        row = h["details"]
+        if "replay_index" in row:
+            if row.get("grade") == "context":
+                return 6
+            if row.get("repeated_prefix") and row["grade"] == "replay":
+                return -5
+            if row["grade"] == "replay":
+                return -4
+            return -2
+        if h["test"].startswith("agreement /"):
+            return -3
+        if h["test"] == "RNG interspersed subset":
+            return -2
+        if h["test"] in (
+            "ordered RNG match",
+            "RNG sequence candidate",
+            "exact multichannel event overlap",
+        ):
+            return -2
+        if (
+            h["test"] in ("ordered block repeated", "ordered series repeated")
+            and size(h) >= 20
+        ):
+            return -1
+        if h["test"] == "repeated block in a series" and row.get("distinct", 0) >= 5:
+            return -1
+        return 0
+
     order = sorted(
         buckets,
         key=lambda k: (
             k[0],
+            min(map(relevance, buckets[k])),
             min(map(context_tag, buckets[k])),
             -max(h["details"].get("occurrences", 0) for h in buckets[k]),
             -max(map(size, buckets[k])),

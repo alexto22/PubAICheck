@@ -116,6 +116,9 @@ def evidence_links(out, data, manifest, signals):
     if Counter(x for g in q for x in g["ids"]) != Counter(signals.keys()):
         raise ValueError("Queue does not cover each signal exactly once")
     screening = json.loads((out / "screening.json").read_text())
+    if "replays" in screening or data.get("skill_version")=="0.5.0-alpha":
+        from attest import validate
+        validate(data,screening,signals)
     for section in ("text", "formulas", "profiles", "model"):
         if section not in screening or (
             screening[section] is None
@@ -232,7 +235,7 @@ def verify(out, complete=False, issues=None):
     signals = {x["id"]: x for x in d["signals"]}
     if len(signals) != len(d["signals"]):
         errors.append("Duplicate signal IDs")
-    if d.get("skill_version") == "0.4.0-alpha" or "screening.json" in manifest:
+    if d.get("skill_version") in ("0.4.0-alpha","0.5.0-alpha") or "screening.json" in manifest:
         try:
             evidence_links(out, d, manifest, signals)
         except (
@@ -304,6 +307,10 @@ def focused(out, inputs):
         "jats.json",
         "contact.json",
         "collection.json",
+        "challenge.json",
+        "mapping.json",
+        "sweep.json",
+        "patterns.json",
         "library.json",
     ]
     available = [p for p in paths if (out / p).is_file()]
@@ -318,6 +325,20 @@ def focused(out, inputs):
         if out not in t.parents or not t.is_file() or sha(t) != h:
             raise ValueError("Missing or changed exhibit " + k)
     doc = json.loads((out / key).read_text())
+    if key=="patterns.json":
+        from patterns import check
+        if inputs: raise ValueError("The pattern review checks original records automatically")
+        return dict(**check(doc,out), files_checked=len(checks))
+    if key=="sweep.json":
+        from sweep import check
+        if inputs: raise ValueError("The extended review checks original records automatically")
+        return dict(**check(doc), files_checked=len(checks))
+    if key in ("challenge.json","mapping.json"):
+        from challenge import check_files
+        check_files(doc,out)
+        if inputs and {sha(f) for f in inputs}!=set(doc['inputs'].values()):
+            raise ValueError("Additional source list is incomplete")
+        return dict(errors=[],warnings=[],files_checked=len(checks),originals_checked=len(doc['inputs']))
     if key == "collection.json":
         if inputs:
             raise ValueError(

@@ -6,6 +6,7 @@ from itertools import combinations_with_replacement
 import cv2 as cv
 import numpy as np
 from PIL import Image, ImageDraw
+from patches import contained, translation_clone, check_surroundings
 
 cv.setNumThreads(1)
 cv.setRNGSeed(27)
@@ -81,7 +82,7 @@ def candidate(f, g, same, mirrored_width=None):
     return M, p, q
 
 
-def evidence(a, x, y, M, p, q, labels):
+def evidence(a, x, y, M, p, q, labels, diagnostic=None):
     size = y.shape[::-1]
     hull = cv.convexHull(q.astype("int32"))
     valid = cv.warpAffine(np.ones_like(x), M, size)
@@ -118,7 +119,13 @@ def evidence(a, x, y, M, p, q, labels):
         "within-image registration" if labels[0] == labels[1] else "image registration",
         labels,
         dict(
-            inliers=len(q),
+            inliers=len(q) if diagnostic is None else None,
+            **(
+                check_surroundings(warped if corr >= 0 else 255 - warped, y, valid, ix)
+                if labels[0] != labels[1]
+                else {}
+            ),
+            **(diagnostic or {"method": "feature registration"}),
             correlation=corr,
             inverted_for_overlay=bool(corr < 0),
             area_px=int(ix.sum()),
@@ -145,6 +152,12 @@ class Gallery:
         if len(self.frames) >= a.args.max_images or self.pixels >= 65000000:
             a.skip("vision", label, "gallery cap. Split into targeted pairs")
             return
+        if im.mode in ("RGBA", "LA", "P") and (
+            "A" in im.getbands() or "transparency" in im.info
+        ):
+            white = Image.new("RGBA", im.size, "white")
+            white.alpha_composite(im.convert("RGBA"))
+            im = white.convert("RGB")
         x = gray(im)
         if x.min() == x.max():
             a.skip("vision", label, "constant preview. No texture to compare")
@@ -171,10 +184,18 @@ class Gallery:
             pairs=0,
             feature_eligible=0,
             registrations=0,
+            fallback_pairs=0,
+            fallback_registrations=0,
+            skipped_fallback=0,
+            clone_checks=0,
         )
         info["possible_pairs"] = len(self.frames) * (len(self.frames) + 1) // 2
+        remaining = 45000000 if a.args.mode == "deep" else 12000000
+        candidates = []
         for (la, x, f), (lb, y, g) in combinations_with_replacement(self.frames, 2):
             info["pairs"] += 1
+            if a.args.mode != "quick" and min(len(f[0]), len(g[0])) < 160:
+                candidates.append((la, x, lb, y))
             if min(len(f[0]), len(g[0])) < 12:
                 continue
             info["feature_eligible"] += 1
@@ -207,4 +228,46 @@ class Gallery:
                 if evidence(a, x, y, M, p, q, [la, lb]):
                     a.images += 1
                     info["registrations"] += 1
+                    if (
+                        candidates
+                        and candidates[-1][0] == la
+                        and candidates[-1][2] == lb
+                    ):
+                        candidates.pop()
                     break
+        if a.args.mode == "quick":
+            return
+        # Perform the more specific keypoint pass first. Only sparse failures can consume the fallback allowance.
+        for la, x, lb, y in sorted(
+            candidates, key=lambda c: (c[0] == c[2], max(c[1].size, c[3].size))
+        ):
+            if a.images >= getattr(a.args, "max_evidence", 80) or remaining < max(
+                x.size, y.size
+            ):
+                info["skipped_fallback"] += 1
+                continue
+            if min(*x.shape, *y.shape) < 36:
+                continue
+            remaining -= max(x.size, y.size)
+            if la == lb:
+                info["clone_checks"] += 1
+                hit = translation_clone(x)
+            else:
+                info["fallback_pairs"] += 1
+                hit = contained(
+                    x, y, wide=a.args.mode == "deep" or len(self.frames) <= 6
+                )
+            if not hit:
+                continue
+            M, p, q, proof = hit
+            if evidence(a, x, y, M, p, q, [la, lb], proof):
+                a.images += 1
+                info["registrations"] += 1
+                info["fallback_registrations"] += 1
+        if info["skipped_fallback"]:
+            a.skip(
+                "sparse image fallback",
+                "gallery",
+                str(info["skipped_fallback"])
+                + " pairs beyond evidence or pixel limit. Use focused comparisons.",
+            )

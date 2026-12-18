@@ -51,6 +51,22 @@ def references(engine, seeds, n):
 
 
 def native(engine, seed, n):
+    if engine == "MT19937.ziggurat256":
+        from normal_reference import draw, VERSION
+
+        return draw(seed, n), VERSION
+    if "@word" in engine:
+        base, words = engine.rsplit("@word", 1)
+        require(
+            (base == "numpy.RandomState.normal" and words in {"1", "2", "3"})
+            or (base == "numpy.RandomState.uniform" and words == "1"),
+            "Invalid alignment",
+        )
+        rng = np.random.RandomState(seed)
+        # One-at-a-time draws keep the verification path separate from the batched index.
+        for _ in range(int(words)):
+            rng.randint(0, 2**32, dtype=np.uint32)
+        return getattr(rng, base.split(".")[-1])(size=n), "numpy " + np.__version__
     require(engine in dict(generators(1, 2)), "Unknown engine")
     if engine.startswith("numpy."):
         rng, method = engine.split(".")[1:]
@@ -200,7 +216,8 @@ def search(groups, job):
     starts = np.cumsum([0] + [len(group) for group in groups[:-1]])
     require(min(map(len, groups)) >= 5, "Five values per search group required")
     require(
-        sum(map(len, groups)) >= 12, "Provide at least 12 values in total for search"
+        sum(map(len, groups)) >= 6,
+        "Provide at least 6 values in total for exploratory search",
     )
     # Limit both generation and correlated shape search, including overlap.
     used = groups[:3]

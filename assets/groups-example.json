@@ -1,0 +1,67 @@
+{
+  "panels": [
+    {
+      "figure": "fig",
+      "location": "Synthetic panel 1",
+      "quantity": "Synthetic response",
+      "units": "arbitrary units",
+      "transcription": "Example only. Replace with the original printed quantities and location.",
+      "summary_unit": "unit_mean",
+      "unit_evidence": "Synthetic subject keys U and V. Replace with public IDs or select descriptive row mode.",
+      "groups": [
+        {
+          "label": "A",
+          "printed": {
+            "n": 2,
+            "mean": "4.50"
+          }
+        },
+        {
+          "label": "B",
+          "printed": {
+            "n": 2,
+            "mean": "6.00"
+          }
+        }
+      ],
+      "series": [
+        {
+          "id": "groupA",
+          "file": "workbook",
+          "sheet": "labels",
+          "cells": "A2:A5",
+          "heading_cell": "A1",
+          "heading_text": "A",
+          "label": "A",
+          "reported_independent_n": 2,
+          "reported_repeats": 2,
+          "unit_ids": [
+            "U",
+            "U",
+            "V",
+            "V"
+          ],
+          "id_evidence": "Synthetic article. Replace with the exact public source."
+        },
+        {
+          "id": "groupB",
+          "file": "workbook",
+          "sheet": "labels",
+          "cells": "B2:B5",
+          "heading_cell": "B1",
+          "heading_text": "B",
+          "label": "B",
+          "reported_independent_n": 2,
+          "reported_repeats": 2,
+          "unit_ids": [
+            "U",
+            "U",
+            "V",
+            "V"
+          ],
+          "id_evidence": "Synthetic article. Replace with the exact public source."
+        }
+      ]
+    }
+  ]
+}

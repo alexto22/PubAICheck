@@ -4,6 +4,7 @@ import random
 import shutil
 import subprocess
 from collections import Counter, defaultdict
+from scipy.spatial import cKDTree
 from itertools import groupby
 from pathlib import Path
 
@@ -66,6 +67,8 @@ class Fingerprints:
         self.windows = 0
         self.budget = False
         self.tables = []
+        self.evaluated=0
+        self.sheet_counts={}
 
     def initialize(self):
         a = self.a
@@ -117,7 +120,10 @@ class Fingerprints:
         self.z = z - z.mean(1, keepdims=True)
         self.norm = np.linalg.norm(self.z, axis=1)
         self.unit = self.z / self.norm[:, None]
-        self.max_windows = max(1, 80000000 // len(self.bank))
+        # The exact screen tests both signs. Index directions once instead of
+        # materialising windows × streams. The radius corresponds to |r| >= .999999.
+        self.tree = cKDTree(self.unit)
+        self.max_windows = 2_000_000
 
     def table(self, name, rows):
         from itertools import zip_longest
@@ -125,11 +131,20 @@ class Fingerprints:
         from identifiers import GeneColumns
 
         identifiers = GeneColumns()
+        visible, hidden_rows, hidden_cols = getattr(getattr(self.a,"formulas",None),"visibility",{}).get(name,(True,set(),set()))
+        self.sheet_counts[name]=dict(visible=visible,eligible=0,searched=0,excluded_cells=0)
+        if not visible:
+            self.a.skip("ordered numbers",name,"Sheet hidden or visibility unavailable. Excluded from numeric screens.")
+            return
         clean = []
         cells = 0
         words = {}
         links = getattr(self.a, "links", None)
         for row in rows:
+            if len(clean)+1 in hidden_rows or hidden_cols:
+                masked = [None if len(clean)+1 in hidden_rows or i in hidden_cols else v for i,v in enumerate(row,1)]
+                self.sheet_counts[name]["excluded_cells"] += sum(v is not None and m is None for v,m in zip(row,masked))
+                row=masked
             cells += max(1, len(row))
             if cells > 500000:
                 self.a.skip(
@@ -174,6 +189,10 @@ class Fingerprints:
                 name,
                 lambda: self.a.curve_screen.table(name, clean, words),
             )
+        if hasattr(self.a,"agreement"):
+            self.a.attempt("agreement",name,lambda:self.a.agreement.table(name,clean,words))
+        if hasattr(self.a,"discovery"):
+            self.a.attempt("group extraction", name, lambda: self.a.discovery.table(name,clean,words))
         for axis, rr in [("column", zip_longest(*clean)), ("row", clean)]:
             for loc, x in runs(rr, axis):
                 if len(np.unique(x)) < 6:
@@ -196,7 +215,8 @@ class Fingerprints:
                             )
                     if not self.seen[key]:
                         self.seen[key].append((here, x))
-                if len(x) >= self.width and not self.budget:
+                if len(x) >= self.width:
+                    self.sheet_counts[name]["eligible"]+=len(x)-self.width+1
                     self.match(name, loc, x)
 
     def match(self, name, loc, x):
@@ -206,21 +226,27 @@ class Fingerprints:
         v = np.lib.stride_tricks.sliding_window_view(x, w)
         batch = max(1, min(256, 2000000 // len(self.bank)))
         for k in range(0, len(v), batch):
-            n = min(len(v) - k, batch, self.max_windows - self.windows)
-            if n <= 0:
-                self.budget = True
-                self.a.skip(
-                    "RNG",
-                    name,
-                    "Global candidate budget exhausted. Split input or reduce search grid",
-                )
+            # Even after the main budget, reserve a first pass for every later sheet.
+            sc=self.sheet_counts[name]
+            n=min(len(v)-k, batch,max(256-sc["searched"],self.max_windows-self.windows))
+            if n<=0:
+                self.budget=True
                 break
+            sc["searched"]+=n
             y = v[k : k + n]
             center = y - y.mean(1, keepdims=True)
             scale = np.linalg.norm(center, axis=1)
             self.windows += n
-            corr = (center / np.maximum(scale[:, None], 1e-300)) @ self.unit.T
-            for i, j in zip(*np.where(np.abs(corr) >= 0.999999)):
+            valid=np.isfinite(scale) & (scale>0)
+            unit=np.zeros_like(center)
+            unit[valid]=center[valid]/scale[valid,None]
+            pairs=[]
+            for sign in [1,-1]:
+                neighbors=self.tree.query_ball_point(unit*sign, np.sqrt(2e-6)+1e-12)
+                pairs.extend((i,j) for i,js in enumerate(neighbors) for j in js)
+            self.evaluated+=len(pairs)
+            for i,j in sorted(pairs):
+                if abs(unit[i]@self.unit[j])<.999999:continue
                 gen, seed, off, z = self.bank[j]
                 yy = y[i]
                 if np.unique(yy).size < 8:
@@ -271,7 +297,12 @@ class Fingerprints:
                 )
 
     def finish(self):
+        for name,sc in self.sheet_counts.items():
+            if sc["eligible"]>sc["searched"]:
+                self.a.skip("RNG",name,f'{sc["searched"]} of {sc["eligible"]} eligible exact windows indexed. Rerun this source separately.')
         self.a.cover["ordered numbers"] = dict(
+            per_sheet=self.sheet_counts, candidates_evaluated=self.evaluated,
+            comparison_unit="Eligible window-stream pairs represented by the direction index",
             tables=self.tables,
             windows=self.windows,
             streams=len(self.bank),

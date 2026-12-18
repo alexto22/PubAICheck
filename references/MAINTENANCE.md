@@ -68,3 +68,9 @@ They cover a changed cell, legitimate unit transformations, rounded and segmente
 ## Local readiness check
 
 Run `./scripts/doctor` after installation or after moving PubpeerCheck. It checks dependencies, command loading and the package manifest without changing files. Run `./scripts/doctor --tests` to include all synthetic suites. The checks report dependency version differences. A matching digest verifies file contents against a trusted manifest but cannot authenticate its origin.
+
+## Test independent discovery and rechecking together
+
+The 0.5 package adds tests/replays.py, tests/public_figures.py, tests/ledgers.py, tests/streams.py, tests/calibration.py, tests/sweeps.py and tests/patterns.py to the earlier suites. They exercise short fragments, transformed series, decoy grids, hard negatives, explicit group mapping, graphic geometry, image controls, independent checks and changes made after sealing. The published reference check compares all 25 rounded entries of a [documented normal sample](https://www.mathworks.com/help/matlab/ref/double.randn.html). See [practice](PRACTICE.md) for project and method credits. No version of MATLAB is required or identified.
+
+Before changing a detector, run the same locked inputs and rejection tests with the old and new versions. Score by independent case and correct source location. Separate leads from confirmed numerical matches and interpretation. Include ordinary procedures such as plotting jitter and known simulations. Report control outcomes, unavailable engines, runtime, coverage caps and losses. Freeze results and file hashes before reading the withheld key. Never recycle a newly explained miss into the independent score. Any study benchmark, source material, private label or adjudication file belongs outside the distributable skill.

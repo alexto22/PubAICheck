@@ -12,6 +12,7 @@ import numpy as np
 from PIL import Image, ImageDraw
 from read_series import require, sha
 from vision import candidate, features, gray
+from patches import contained, check_surroundings
 
 
 def load(path, box, page):
@@ -69,12 +70,21 @@ def load(path, box, page):
 def solutions(x, y):
     g = features(y)
     opts = []
-    for flip, inv in [(0, 0), (1, 0), (0, 1), (1, 1)]:
-        v = cv.flip(x, 1) if flip else x
-        r = candidate(features(255 - v if inv else v), g, False)
-        if r is None:
-            continue
-        M, p, q = r
+    for flip, inv in [(0, 0), (1, 0), (0, 1), (1, 1), (None, None)]:
+        proof = None
+        if flip is None:
+            if opts:
+                break
+            fallback = contained(x, y, wide=True)
+            if not fallback:
+                break
+            M, p, q, proof = fallback
+        else:
+            v = cv.flip(x, 1) if flip else x
+            r = candidate(features(255 - v if inv else v), g, False)
+            if r is None:
+                continue
+            M, p, q = r
         if flip:
             p[:, 0] = x.shape[1] - 1 - p[:, 0]
             M = M @ np.array([[-1, 0, x.shape[1] - 1], [0, 1, 0], [0, 0, 1]])
@@ -116,7 +126,10 @@ def solutions(x, y):
             mirrored=bool(np.linalg.det(M[:, :2]) < 0),
             inverted_for_overlay=bool(corr < 0),
             axes_scale=np.linalg.svd(M[:, :2], compute_uv=False).tolist(),
-            inliers=len(q),
+            inliers=len(q) if proof is None else None,
+            method="feature registration" if proof is None else proof["method"],
+            template_control=proof,
+            **check_surroundings(a, y, mask, ix),
             pixel_count=int(ix.sum()),
             support_fraction_B=float(ix.mean()),
             grayscale_r=corr,
@@ -192,7 +205,8 @@ def build(one, two, out, found=None):
         opencv=cv.__version__,
         script_sha256=sha(Path(__file__)),
         vision_sha256=sha(Path(__file__).with_name("vision.py")),
-        note="Orange outlines mark feature support. Agreement in grayscale can come from shared labels, axes or channels. Shifted controls are descriptive only.",
+        patches_sha256=sha(Path(__file__).with_name("patches.py")),
+        note="Orange outlines mark registration support. Agreement in grayscale can come from shared labels, axes or channels. Shifted controls are descriptive only.",
     )
     exact = A.size == B.size and A.tobytes() == B.tobytes()
     equal = x.shape == y.shape and np.array_equal(x, y)

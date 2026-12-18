@@ -4,6 +4,8 @@
 
 Use real source files and blank output paths. The commands are offline. Keep the plans, checksums, commands and unmatched rows. The [number plan](../assets/trace-example.json) and [image plan](../assets/panels-example.json) use fictitious addresses for syntax only. Substitute verified fields. Validate the question before using a model.
 
+For a saved numerical lead, see [the fixed replay procedure](DISCOVERY.md). It preserves the selected parameters. The trace command below can fit a new model or search a stated grid. Label refits as exploratory. A 256-layer normal reference is available as MT19937.ziggurat256. An explicit initializer of 5489 corresponds to the default reference. Do not confuse it with NumPy's normal distribution or claim package identity.
+
 ## Values and generators
 
 ```sh

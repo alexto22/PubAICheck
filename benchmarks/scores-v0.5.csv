@@ -1,0 +1,25 @@
+set,subset,metric,cases,v0.4,revised
+holdout,workbooks,target leads including approximate,10,1,2
+confirm,workbooks,target leads including approximate,12,2,7
+transfer,workbooks,target leads including approximate,12,2,3
+final,workbooks,value matches including partial,16,1,11
+journal,workbooks,generator alerts,8,0,0
+sequences,targets,full alignment,405,167,405
+sequences,controls,alerts,108,0,0
+sequences,gapped,full alignment,27,0,0
+transformations,targets,full alignment,224,72,208
+transformations,controls,alerts,80,8,8
+groups,known,full alignment,540,0,540
+groups,unrelated,alerts,540,0,0
+images,sparse,correct match,60,6,53
+images,dense,correct match,60,60,60
+images,identical,correct match,120,120,120
+images,unrelated,alerts,120,0,0
+transforms,transformed,registered,100,14,91
+transforms,artwork,alerts,80,77,77
+transforms,similar fields,alerts,20,0,0
+transforms,shared design,alerts,20,17,17
+fresh,transformed,registered,100,15,93
+fresh,artwork,alerts,80,78,78
+fresh,similar fields,alerts,20,0,0
+fresh,shared design,alerts,20,19,19

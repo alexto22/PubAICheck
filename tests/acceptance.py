@@ -57,9 +57,21 @@ def fixture(p):
     z = np.random.RandomState(42).normal(size=36)[4:28] * 1.7 + 23.2
     w = Workbook()
     s = w.active
-    s.append(["Measurement", "Independent", "Other", "Reordered", "Difference"])
+    # The old negative control is a seeded uniform. It now falls inside the
+    # supplemental grid. Keep the original values and test both grids.
+    remote = np.random.default_rng(910842729).uniform(12, 19, size=24)
+    s.append(
+        [
+            "Measurement",
+            "Independent",
+            "Other",
+            "Reordered",
+            "Difference",
+            "Outside grid",
+        ]
+    )
     for i, t in enumerate(z):
-        s.append([t, c[i], c[i], c[::-1][i], c[i] + 3.5])
+        s.append([t, c[i], c[i], c[::-1][i], c[i] + 3.5, remote[i]])
     h = w.create_sheet("internal")
     h.sheet_state = "hidden"
     h["A1"] = "=1+2"
@@ -75,7 +87,9 @@ def fixture(p):
                 writer.writerow(["NA"])
             writer.writerow([x])
     with (p / "pcg.csv").open("w") as f:
-        csv.writer(f).writerows([["Column"]] + [[x] for x in np.random.default_rng(7).uniform(size=20)])
+        csv.writer(f).writerows(
+            [["Column"]] + [[x] for x in np.random.default_rng(7).uniform(size=20)]
+        )
     d = Document()
     d.add_paragraph("We report t(28) = 2.20, p = 0.900.")
     d.save(p / "text.docx")
@@ -124,6 +138,24 @@ def check(root):
     def find(test, term=""):
         return [h for h in hits if test in h["test"] and term in str(h["locations"])]
 
+    earlier = root / "primary"
+    original = "0,1,2,3,7,10,11,12,21,42,99,100,123,321,777,1000,1234,2020,2021,2022,2023,2024,2025,2026,12345,123456,123456789"
+    subprocess.run(
+        [
+            ROOT / "scripts/run",
+            p / "data.xlsx",
+            "--mode",
+            "deep",
+            "--out",
+            earlier,
+            "--seeds",
+            original,
+        ],
+        check=True,
+    )
+    narrow = json.loads((earlier / "audit.json").read_text())
+    narrow_hits = [h for h in narrow["signals"] if "RNG" in h["test"]]
+    controls = [h["details"] for h in find("RNG", "Sheet!B")]
     checks = {
         "input preservation": before == digest(p),
         "spreadsheet duplicate": find("identical_column"),
@@ -137,10 +169,39 @@ def check(root):
         ),
         "PCG source CSV": find("RNG", "pcg.csv"),
         "Python row RNG": find("RNG", "numbers.csv"),
-        "no joining missing values": not find("RNG", "blank.csv"),
-        "no RNG on unrelated column": not find("RNG", "Sheet!B"),
+        "independent contiguous fragments, never joining missing values": sorted(
+            (
+                h["locations"][0].split("!")[-1],
+                h["details"]["seed"],
+                h["details"].get("draw_offset"),
+                h["details"]["n"],
+            )
+            for h in find("RNG", "blank.csv")
+        )
+        == [("A12:A20", 42, 13, 9), ("A2:A10", 42, 4, 9)],
+        "baseline search still finds the positive column": any(
+            "Sheet!A2:A25" in str(h["locations"]) and h["details"].get("seed") == 42
+            for h in narrow_hits
+        ),
+        "no RNG on unrelated column with original seed grid": not any(
+            "Sheet!B" in str(h["locations"]) for h in narrow_hits
+        ),
+        "supplemental grid identifies the formerly out-of-grid uniform exactly": bool(
+            controls
+        )
+        and all(
+            q["seed"] == 829
+            and q["generator"] == "numpy.default_rng.uniform"
+            and q["draw_offset"] == 0
+            and q["n"] == 24
+            and abs(q["scale"] - 7) < 1e-9
+            and abs(q["intercept"] - 12) < 1e-9
+            for q in controls
+        ),
+        "no RNG on independent out-of-grid column": not find("RNG", "Sheet!F"),
         "DOCX P mismatch across all tails": any(
-            h["details"].get("review_only") and len(h["details"].get("alternatives",{})) == 3
+            h["details"].get("review_only")
+            and len(h["details"].get("alternatives", {})) == 3
             for h in find("reporting / P value", "text.docx")
         ),
         "rounded correct t test": not find("reporting", "correct.txt"),
@@ -162,6 +223,13 @@ def check(root):
             any(s["state"] == "hidden" for s in v.get("sheets", []))
             for v in d["inputs"].values()
         ),
+        "hidden sheet excluded from numeric screens": any(
+            g["source"].endswith("::internal") and g["check"] == "ordered numbers"
+            for g in d["gaps"]
+        )
+        and not any(
+            "::internal!" in str(h["locations"]) for h in hits if "RNG" in h["test"]
+        ),
         "missing cached formula": any("cache" in g["reason"] for g in d["gaps"]),
         "corrupt and unsupported": all(
             any(x in str(g) for g in d["gaps"]) for x in ("unknown.xyz", "broken.fcs")
@@ -175,8 +243,16 @@ def check(root):
                 "registration",
                 "PDF page",
                 "PDF object",
-                "ordered numbers",
             )
+            or (
+                g["check"] == "ordered numbers"
+                and not (
+                    g["source"].endswith("::internal")
+                    and g["reason"]
+                    == "Sheet hidden or visibility unavailable. Excluded from numeric screens."
+                )
+            )
+            or (g["check"] == "generator discovery")
             or (g["check"] == "ingest" and "broken.fcs" not in g["source"])
         ),
         "evidence files": all((out / h["image"]).is_file() for h in hits if h["image"]),

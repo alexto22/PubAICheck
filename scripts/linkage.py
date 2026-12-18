@@ -245,6 +245,7 @@ class Linkage:
                     n=n,
                     axis=d[1],
                     lag=lag,
+                    distinct=len(set(y[start:start+n])),
                     first_values=y[start : start + min(8, n)],
                     context=location(d),
                     check="Check group headers and whether these are distinct measurements.",
@@ -314,6 +315,7 @@ class Linkage:
                 "ordered RNG match",
                 "RNG sequence candidate",
                 "rounded stream lead",
+                "RNG replay candidate",
             ):
                 continue
             hints = []

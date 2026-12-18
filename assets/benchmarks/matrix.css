@@ -1,0 +1,55 @@
+:root{--taste-ground:#fff;--taste-ink:#050505;--taste-line:#dedede;--taste-accent:#d7e9ff;--taste-neutral:#ececec;--taste-sans:-apple-system,BlinkMacSystemFont,system-ui,Arial,sans-serif;--taste-radius:0px}
+*{box-sizing:border-box}
+table{border-collapse:collapse;width:100%;table-layout:fixed;font:15px/19px var(--taste-sans);letter-spacing:-.018em;color:var(--taste-ink)}
+tr{border-block:1px solid var(--taste-line)}
+th,td{text-align:left;padding:0 13px;height:77px;vertical-align:middle}
+thead th{height:51px}
+th{font-weight:600}
+th:first-child{width:48%}
+i{display:block;margin-top:5px}
+th i{font-size:12px;letter-spacing:-.005em}
+td i{font-size:14px}
+.new,.old{font-weight:600}
+.new{background:var(--taste-accent)}
+.old{background:var(--taste-neutral)}
+body{background:white;margin:0;color:var(--taste-ink);font-family:var(--taste-sans)}
+section{width:100%;max-width:854px;margin:0 auto;padding:25px 26px;break-inside:avoid}
+footer{font:13px/18px var(--taste-sans);margin:14px 13px 0;color:#404040}
+#external th:first-child{width:39%}
+#external thead th{height:64px}
+th i{font-size:12.5px}
+td i{font-size:14.5px}
+tbody th i{padding-left:0}
+th{letter-spacing:-.01em}
+thead th{font-size:15.5px}
+section+section{margin-top:10px}
+@media(max-width:740px){section{overflow-x:auto;padding:12px}
+table{min-width:700px}
+footer{min-width:290px}
+}
+@media print{section{break-after:page}
+*{print-color-adjust:exact}
+}
+section{max-width:1040px}
+th:first-child,#external th:first-child{width:36%}
+thead th{height:66px}
+td,th{height:70px}
+td i{font-size:13.5px}
+footer{font-size:13.5px;line-height:19px}
+.na{color:#666}
+#workbooks th:first-child{width:38%}
+@media(max-width:800px){table{min-width:890px}
+}
+
+section{padding:21px 26px}
+table{font-size:17px;line-height:21px}
+thead th{font-size:17px;height:56px}
+th:first-child,#workbooks th:first-child{width:49%}
+th i{font-size:14px;font-weight:550}
+td i{font-size:16px}
+td,th{height:74px}
+footer{font-size:14px;line-height:20px}
+#external table,#external thead th{font-size:16px}
+#external th:first-child{width:35%}
+#external thead th{height:68px}
+#external th i{font-size:13px}

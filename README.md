@@ -20,17 +20,27 @@ The final 16 workbooks came from [Blacklight’s public list](https://blacklight
 
 **11 benchmark sets covered 2,782 cases** across 58 published workbooks, 1,924 synthetic numerical cases and 800 synthetic image pairs. Some cases share seeds or images. The 27 software test suites are counted separately.
 
-| Selected controlled tests | v0.4 | v0.5 |
-|---|---:|---:|
-| Short and rounded sequences recovered | 167/405 | 405/405 |
-| Sequences embedded in separate groups recovered | 0/540 | 540/540 |
-| Transformed numerical sequences recovered | 72/224 | 208/224 |
-| Transformed sparse crops aligned on fresh fields | 15/100 | 93/100 |
-| Unrelated image pairs with shared graphics that triggered alerts | 78/80 | 78/80 |
+[All 24 original measures and six comparison rows](assets/benchmarks/matrix-v0.5.csv) · [Scoring rules and limitations](BENCHMARKS.md) · [Original scores](benchmarks/scores-v0.5.csv)
+
+### 1. Published workbooks
+
+![Five trials on 58 workbooks. Only the final blind trial used the full v0.5 workflow.](assets/benchmarks/workbooks.png)
+
+### 2. Detection capabilities
+
+![Version 0.5 recovered 405 of 405 intact sequences and 93 of 100 transformed crops on fresh fields. Both versions missed all 27 interrupted sequences.](assets/benchmarks/recovery.png)
+
+### 3. Control alerts
+
+![The two versions produced the same control counts, including alerts on 155 of 160 unrelated pairs with shared graphics.](assets/benchmarks/controls.png)
 
 **Shared graphics remain a frequent source of false alerts.** The revised skill warned on all 78 of these alignments. Inspect image content away from labels, axes and scale bars before drawing a conclusion.
 
-[All 11 sets, controls, misses and scoring rules](BENCHMARKS.md) · [Download the score table](benchmarks/scores-v0.5.csv)
+### 4. Competitive benchmarks
+
+![On the same 405 synthetic targets, v0.5 recovered 405, v0.4 recovered 167, PubBug recovered 200 and the Metascience ordered matcher recovered 389.](assets/benchmarks/external.png)
+
+These [component tests](BENCHMARKS.md#competitive-benchmarks) reuse synthetic cases from sets 06 and 08. The tools used different search budgets. Neither external tool participated in the blind workbook trials.
 
 ## Choose the evidence
 

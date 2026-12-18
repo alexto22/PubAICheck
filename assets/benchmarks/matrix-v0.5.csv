@@ -1,0 +1,31 @@
+id,benchmark,definition,cases,revised,v0.4,PubBug,Metascience
+holdout.workbooks,01　Initial discovery,Prototype · Includes approximate leads,10,2,1,,
+confirm.workbooks,02　Independent confirmation,Revised scan · Includes approximate leads,12,7,2,,
+transfer.workbooks,03　Transfer to new cases,Revised scan · Includes approximate leads,12,3,2,,
+final.workbooks,04　Final blind review,Full v0.5 workflow · Includes one partial match,16,11,1,,
+journal.workbooks,05　Journal archive sample,Generator alerts · True status unknown,8,0,0,,
+sequences.targets,06　Short and rounded sequences,"Exact generator, seed, position and length",405,405,167,,
+sequences.gapped,06　Interrupted sequences,Full sequence recovered across a missing value,27,0,0,,
+transformations.targets,07　Transformed numerical sequences,Correct seed and interval,224,208,72,,
+groups.known,08　Embedded groups,Correct sequence within a larger table,540,540,0,,
+images.sparse,09　Sparse image crops,Correct alignment · 5 or 20 spots,60,53,6,,
+images.dense,09　Dense image crops,Correct alignment · 100 or 400 spots,60,60,60,,
+images.identical,09　Identical images,Duplicate pair detected,120,120,120,,
+transforms.transformed,10　Transformed image crops,Correct alignment · Initial synthetic fields,100,91,14,,
+fresh.transformed,11　Transformed image crops on fresh fields,Correct alignment · New synthetic fields,100,93,15,,
+sequences.controls,06　Sequence controls,Includes 27 generated sequences with added noise,108,0,0,,
+transformations.controls,07　Transformation controls,Edited sequences that triggered alerts,80,8,8,,
+groups.unrelated,08　Unrelated groups,Numerical groups that triggered alerts,540,0,0,,
+images.unrelated,09　Unrelated images,Independent synthetic fields,120,0,0,,
+transforms.artwork,10　Shared graphics,Common labels or axes · Initial fields,80,77,77,,
+transforms.similar fields,10　Similar fields,Independent images without artwork · Initial fields,20,0,0,,
+transforms.shared design,10　Shared spot positions,Same layout with independent noise · Initial fields,20,17,17,,
+fresh.artwork,11　Shared graphics,Common labels or axes · Fresh fields,80,78,78,,
+fresh.similar fields,11　Similar fields,Independent images without artwork · Fresh fields,20,0,0,,
+fresh.shared design,11　Shared spot positions,Same layout with independent noise · Fresh fields,20,19,19,,
+external.intact,06　All intact targets,Exact sequence recovery,405,405,167,200,389
+external.standalone,06　Standalone sequences,"Subset · No prefix, restart or offset",216,216,113,200,205
+external.embedded,06　Embedded or offset sequences,"Subset · Prefix, restart or delayed start",189,189,54,0,184
+external.controls,06　Sequence controls,Any generator alert,108,0,0,25,0
+external.unlabeled,08　Unlabeled groups,Exact eight-value block recovered,270,270,0,0,172
+external.unrelated,08　Unrelated unlabeled groups,Any generator alert,270,0,0,0,0

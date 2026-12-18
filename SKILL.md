@@ -78,3 +78,7 @@ Use `--complete` for fully documented runs. Otherwise state what remains pending
 Deliver a concise [evidence report](assets/report.md) and, by default, a **PDF with individual PNGs and a PNG ZIP** for substantive findings and explanations. Use `./scripts/present` with a reviewed layout or the [slide guide](references/SLIDES.md) for custom exhibits. Lead with one specific observation per page. Name both groups, show the actual comparison, explain what it changes and ask for the smallest resolving record. Leave minor display fixes in the internal log. If nothing qualifies, give scope, exclusions and limits without inventing a concern. Respect an explicit request for another format.
 
 See [maintenance and tests](references/MAINTENANCE.md). Never claim access to a proprietary service.
+
+## Benchmark reports and releases
+
+When preparing a PubpeerCheck release or benchmark comparison, follow the [four-figure release guide](references/BENCHMARKS.md). Keep the approved matrix, scoring rules, historical results and layout. Add new version columns and report exploratory tests separately. Run `python3 scripts/benchmark_matrix.py` before publishing. Keep this material out of blind reviews.

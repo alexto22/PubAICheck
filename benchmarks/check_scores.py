@@ -1,6 +1,8 @@
 """Check published aggregate counts against both Markdown summaries. No study inputs required."""
 
 import csv
+import hashlib
+import runpy
 from collections import Counter
 from decimal import ROUND_HALF_UP, Decimal
 from pathlib import Path
@@ -58,16 +60,38 @@ def main():
         published == list(scores.values()), "Detailed Markdown scores differ from CSV"
     )
     overview = list(table_rows("README.md"))
-    selected = [
-        ("sequences", "targets"),
-        ("groups", "known"),
-        ("transformations", "targets"),
-        ("fresh", "transformed"),
-        ("fresh", "artwork"),
-    ]
-    for key in selected:
-        n, old, new = scores[key]
-        check(any(r[1:] == [f"{old}/{n}", f"{new}/{n}"] for r in overview), key)
+    # A package manifest refresh must not silently change release history.
+    source = (HERE / "scores-v0.5.csv").read_bytes().replace(b"\r\n", b"\n")
+    check(
+        hashlib.sha256(source).hexdigest()
+        == "610e9f7489638904d8b2696abd82b3cfe29fef4218112443884893de1d85a614",
+        "Historical score table changed",
+    )
+    rules = (
+        (ROOT / "BENCHMARKS.md")
+        .read_text(encoding="utf-8")
+        .split("## How to check the release")[0]
+    )
+    check(
+        hashlib.sha256(rules.encode()).hexdigest()
+        == "85830040cb0ca2ca163ffa442ea9af079844d86485377de11c7b1b3f37b94a56",
+        "Archived v0.5 scoring rules changed. Document new protocols separately.",
+    )
+    matrix = runpy.run_path(str(ROOT / "scripts/benchmark_matrix.py"))
+    rows, panels = matrix["baseline"]()
+    expected = {".".join(k): v for k, v in scores.items()}
+    actual = {
+        r["id"]: [int(r[k]) for k in ("cases", "v0.4", "revised")] for r in rows[:24]
+    }
+    check(actual == expected, "Matrix differs from original scores")
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    images = [f"(assets/benchmarks/{p['id']}.png)" for p in panels]
+    positions = [readme.find(img) for img in images]
+    check(
+        positions == sorted(positions)
+        and all(readme.count(img) == 1 for img in images),
+        "Figure order or count changed",
+    )
     n, old, new = scores["final", "workbooks"]
     for hits in [old, 10, new]:
         rate = (Decimal(100 * hits) / n).quantize(

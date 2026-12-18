@@ -73,6 +73,17 @@ For transformed crops, a correct alignment requires a maximum corner error of th
 
 **Shared artwork can dominate the alignment.** The revised skill warned on every artwork alert in both sets. This warning leaves the candidate visible for review. Shared spot positions with independent noise are a different control. Neither test establishes accuracy on real microscopy acquisitions.
 
+## Competitive benchmarks
+
+The [fourth figure](assets/benchmarks/external.png) compares selected numerical components retrospectively. The [matrix CSV](assets/benchmarks/matrix-v0.5.csv) includes every numerator and denominator. These six rows add no cases to the original 2,782. The earlier [development harness](benchmarks/README.md) uses a different PubBug revision and separate examples.
+
+- **Set 06** uses 405 intact targets and 108 controls. The 216 standalone targets and 189 embedded, restarted or delayed targets partition the 405. The 27 interrupted series remain in the main comparison. Recovery requires the correct generator, seed, starting draw, observed position and length. Targets include simulated jitter. A control alert means any generator match.
+- **Set 08** uses the 270 unlabeled target rows and 270 unlabeled unrelated rows. Each target contains an eight-value block within 28 values. The matcher received the full row in both group orders without target coordinates.
+- [PubBug d3794ba](https://github.com/dnncha/pubbug/tree/d3794ba9145d27d4a5f65c9d13db6306aff1401d) ran scanPrngColumns on intact numeric vectors with default seeds and draw offsets 0–4. It checks from the start of each vector. Adding seeds 321 and 123456789 increased recovery from 200 to 216 of 405 in a separate run. All 25 default control alerts came from the 27 generated sequences with added noise. The other 81 controls produced none.
+- [The Metascience Observatory 9dc566d](https://github.com/The-Metascience-Observatory/metascience-observatory-rng-detector/tree/9dc566d2a9460522af301e2dbbbbcfc46602f980) ran match_ordered with a custom index of 27 NumPy RandomState normal streams. Each stream contained 16,000 draws for set 06 and 300 for set 08. PubpeerCheck used its archived 27-seed scans.
+
+These tests compare specific settings. Search budgets differ, and some PubpeerCheck components draw on PubBug. The results do not measure end-to-end product accuracy or establish fabrication. See the [release guide](references/BENCHMARKS.md) for the fixed layout and rules for adding versions.
+
 ## How to check the release
 
 After [installation](README.md#local-setup), run the packaged regression suites and verify the counts in the published aggregate table.

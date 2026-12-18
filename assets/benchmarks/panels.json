@@ -1,0 +1,26 @@
+[
+  {
+    "id": "workbooks",
+    "title": "Published workbooks",
+    "rows": 5,
+    "note": "Only set 04 tested the complete v0.5 workflow. The main scan found 10 of 16 targets. An extended search added one partial match. Median time per workbook rose from 12 seconds for v0.4 to 31 seconds for v0.5."
+  },
+  {
+    "id": "recovery",
+    "title": "Detection capabilities",
+    "rows": 9,
+    "note": "Blue marks higher recovery. Ties stay white. Each image crop must align with the correct region of the source image. The repeated set numbers identify different tests within the same set."
+  },
+  {
+    "id": "controls",
+    "title": "Control alerts",
+    "rows": 10,
+    "note": "Both versions flagged 155 of 160 unrelated pairs with shared graphics. Version 0.5 warned about the shared artwork in all 155 cases. These controls measure alerts before review. An alert alone cannot establish fabrication."
+  },
+  {
+    "id": "external",
+    "title": "Competitor comparison",
+    "rows": 6,
+    "note": "These component tests reuse cases from sets 06 and 08. PubBug used default seeds. Adding the two missing seeds raised its score from 200 to 216 of 405. All 25 PubBug control alerts came from noisy generated sequences. Metascience used a custom 27-seed index. Search budgets differed."
+  }
+]

@@ -1,0 +1,31 @@
+id,cases,v0.7,v0.6
+holdout.workbooks,10,9,9
+confirm.workbooks,12,7,7
+transfer.workbooks,12,3,3
+final.workbooks,16,11,11
+journal.workbooks,8,0,0
+sequences.targets,405,405,405
+sequences.gapped,27,27,27
+transformations.targets,224,224,224
+groups.known,540,540,540
+images.sparse,60,58,53
+images.dense,60,60,60
+images.identical,120,120,120
+transforms.transformed,100,97,97
+fresh.transformed,100,97,97
+sequences.controls,108,27,0
+transformations.controls,80,8,8
+groups.unrelated,540,0,0
+images.unrelated,120,0,0
+transforms.artwork,80,0,0
+transforms.similar fields,20,0,0
+transforms.shared design,20,16,16
+fresh.artwork,80,1,1
+fresh.similar fields,20,0,0
+fresh.shared design,20,16,16
+external.intact,405,405,405
+external.standalone,216,216,216
+external.embedded,189,189,189
+external.controls,108,27,0
+external.unlabeled,270,270,270
+external.unrelated,270,0,0

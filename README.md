@@ -36,6 +36,30 @@ The native Observatory search timed out on 98/120 main cases. The columns use di
 
 Unverified papers have no established negative label. Their alert rates measure how much material a reviewer needs to inspect.
 
+## All 11 fixed benchmark sets remain in the release report
+
+The four tables below retain **2,782 cases across 24 measures**, plus six comparison rows that reuse selected numerical cases. They separate the original workbook groups, the initial and fresh image fields, and the two shared-position controls. The three broader studies above answer additional questions. The same cases can appear in more than one table.
+
+[Scoring and reconciliation](benchmarks/v0.7/fixed/README.md) · [Fixed counts](benchmarks/v0.7/fixed/scores.csv) · [Full workflow on the same workbooks](benchmarks/v0.7/fixed/whole-workflow.csv) · [Release checks](benchmarks/RELEASES.md)
+
+### The original workbook tests keep their scoring rules
+
+![The original passes found 9 of 10, 7 of 12, 3 of 12 and 11 of 16 reported targets. The eight unverified workbooks generated no alerts.](benchmarks/v0.7/fixed/workbooks.png)
+
+With all available searches, v0.7 located 47 of the same 50 known targets and the v0.6 pilot located 41. These results measure recovery on previously examined cases. The first-pass result above remains 10/20.
+
+### Image crops count only when they align correctly
+
+![Nine recovery measures keep interrupted sequences and the initial and fresh image sets separate.](benchmarks/v0.7/fixed/recovery.png)
+
+### Control alerts include perturbed series and shared spot positions
+
+![Ten control rows keep the original 108 sequence controls, 80 transformation controls and both groups of 20 shared-position image pairs.](benchmarks/v0.7/fixed/controls.png)
+
+### Six component comparisons reuse cases from sets 06 and 08
+
+![The comparison separates 216 standalone and 189 embedded or offset sequences, their controls, and two sets of 270 unlabeled groups.](benchmarks/v0.7/fixed/external.png)
+
 <details>
 <summary>Historical v0.5 tests and four original figures</summary>
 

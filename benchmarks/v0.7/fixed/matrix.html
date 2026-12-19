@@ -1,0 +1,56 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>PubpeerCheck benchmarks</title><style>:root{--taste-ground:#fff;--taste-ink:#050505;--taste-line:#dedede;--taste-accent:#d7e9ff;--taste-neutral:#ececec;--taste-sans:-apple-system,BlinkMacSystemFont,system-ui,Arial,sans-serif;--taste-radius:0px}
+*{box-sizing:border-box}
+table{border-collapse:collapse;width:100%;table-layout:fixed;font:15px/19px var(--taste-sans);letter-spacing:-.018em;color:var(--taste-ink)}
+tr{border-block:1px solid var(--taste-line)}
+th,td{text-align:left;padding:0 13px;height:77px;vertical-align:middle}
+thead th{height:51px}
+th{font-weight:600}
+th:first-child{width:48%}
+i{display:block;margin-top:5px}
+th i{font-size:12px;letter-spacing:-.005em}
+td i{font-size:14px}
+.new,.old{font-weight:600}
+.new{background:var(--taste-accent)}
+.old{background:var(--taste-neutral)}
+body{background:white;margin:0;color:var(--taste-ink);font-family:var(--taste-sans)}
+section{width:100%;max-width:854px;margin:0 auto;padding:25px 26px;break-inside:avoid}
+footer{font:13px/18px var(--taste-sans);margin:14px 13px 0;color:#404040}
+#external th:first-child{width:39%}
+#external thead th{height:64px}
+th i{font-size:12.5px}
+td i{font-size:14.5px}
+tbody th i{padding-left:0}
+th{letter-spacing:-.01em}
+thead th{font-size:15.5px}
+section+section{margin-top:10px}
+@media(max-width:740px){section{overflow-x:auto;padding:12px}
+table{min-width:700px}
+footer{min-width:290px}
+}
+@media print{section{break-after:page}
+*{print-color-adjust:exact}
+}
+section{max-width:1040px}
+th:first-child,#external th:first-child{width:36%}
+thead th{height:66px}
+td,th{height:70px}
+td i{font-size:13.5px}
+footer{font-size:13.5px;line-height:19px}
+.na{color:#666}
+#workbooks th:first-child{width:38%}
+@media(max-width:800px){table{min-width:890px}
+}
+
+section{padding:21px 26px}
+table{font-size:17px;line-height:21px}
+thead th{font-size:17px;height:56px}
+th:first-child,#workbooks th:first-child{width:49%}
+th i{font-size:14px;font-weight:550}
+td i{font-size:16px}
+td,th{height:74px}
+footer{font-size:14px;line-height:20px}
+#external table,#external thead th{font-size:16px}
+#external th:first-child{width:35%}
+#external thead th{height:68px}
+#external th i{font-size:13px}
+</style><body data-width="1040"><section id="workbooks"><table><thead><tr><th>Published workbooks</th><th>PubpeerCheck v0.7</th><th>PubpeerCheck v0.6 pilot</th></tr></thead><tbody><tr><th scope="row">01　Initial discovery<i>Main scan · Includes approximate leads</i></th><td class="">90.0%<i>9 / 10</i></td><td class="">90.0%<i>9 / 10</i></td></tr><tr><th scope="row">02　Independent confirmation<i>Main scan · Includes approximate leads</i></th><td class="">58.3%<i>7 / 12</i></td><td class="">58.3%<i>7 / 12</i></td></tr><tr><th scope="row">03　Transfer to new cases<i>Main scan · Includes approximate leads</i></th><td class="">25.0%<i>3 / 12</i></td><td class="">25.0%<i>3 / 12</i></td></tr><tr><th scope="row">04　Final workbook set<i>Original three passes · Includes one partial match</i></th><td class="">68.8%<i>11 / 16</i></td><td class="">68.8%<i>11 / 16</i></td></tr><tr><th scope="row">05　Journal archive sample<i>Generator alerts · True status unknown</i></th><td class="">0.0%<i>0 / 8</i></td><td class="">0.0%<i>0 / 8</i></td></tr></tbody></table><footer>These are previously examined workbooks. Set 04 includes ten main results and one partial match. Using all available passes on the same 50 targets, v0.7 found 47 and the v0.6 pilot found 41. Set 05 measures review workload.</footer></section><section id="recovery"><table><thead><tr><th>Detection capabilities</th><th>PubpeerCheck v0.7</th><th>PubpeerCheck v0.6 pilot</th></tr></thead><tbody><tr><th scope="row">06　Short and rounded sequences<i>Exact generator, seed, position and length</i></th><td class="">100.0%<i>405 / 405</i></td><td class="">100.0%<i>405 / 405</i></td></tr><tr><th scope="row">06　Interrupted sequences<i>Full sequence recovered across a missing value</i></th><td class="">100.0%<i>27 / 27</i></td><td class="">100.0%<i>27 / 27</i></td></tr><tr><th scope="row">07　Transformed numerical sequences<i>Correct seed and interval</i></th><td class="">100.0%<i>224 / 224</i></td><td class="">100.0%<i>224 / 224</i></td></tr><tr><th scope="row">08　Embedded groups<i>Correct sequence within a larger table</i></th><td class="">100.0%<i>540 / 540</i></td><td class="">100.0%<i>540 / 540</i></td></tr><tr><th scope="row">09　Sparse image crops<i>Correct alignment · 5 or 20 spots</i></th><td class="new">96.7%<i>58 / 60</i></td><td class="">88.3%<i>53 / 60</i></td></tr><tr><th scope="row">09　Dense image crops<i>Correct alignment · 100 or 400 spots</i></th><td class="">100.0%<i>60 / 60</i></td><td class="">100.0%<i>60 / 60</i></td></tr><tr><th scope="row">09　Identical images<i>Duplicate pair detected</i></th><td class="">100.0%<i>120 / 120</i></td><td class="">100.0%<i>120 / 120</i></td></tr><tr><th scope="row">10　Transformed image crops<i>Correct alignment · Initial synthetic fields</i></th><td class="">97.0%<i>97 / 100</i></td><td class="">97.0%<i>97 / 100</i></td></tr><tr><th scope="row">11　Transformed image crops on fresh fields<i>Correct alignment · New synthetic fields</i></th><td class="">97.0%<i>97 / 100</i></td><td class="">97.0%<i>97 / 100</i></td></tr></tbody></table><footer>v0.7 recovered all 1,196 numerical targets. It aligned 58/60 sparse crops, 60/60 dense crops and 194/200 transformed crops. An alert earns credit only when the crop aligns with its source region.</footer></section><section id="controls"><table><thead><tr><th>Control alerts</th><th>PubpeerCheck v0.7</th><th>PubpeerCheck v0.6 pilot</th></tr></thead><tbody><tr><th scope="row">06　Sequence controls<i>Includes 27 generated sequences with added noise</i></th><td class="">25.0%<i>27 / 108</i></td><td class="old">0.0%<i>0 / 108</i></td></tr><tr><th scope="row">07　Transformation controls<i>Includes 8 edited sequences and 72 negatives</i></th><td class="">10.0%<i>8 / 80</i></td><td class="">10.0%<i>8 / 80</i></td></tr><tr><th scope="row">08　Unrelated groups<i>Numerical groups that triggered alerts</i></th><td class="">0.0%<i>0 / 540</i></td><td class="">0.0%<i>0 / 540</i></td></tr><tr><th scope="row">09　Unrelated images<i>Independent synthetic fields</i></th><td class="">0.0%<i>0 / 120</i></td><td class="">0.0%<i>0 / 120</i></td></tr><tr><th scope="row">10　Shared graphics<i>Common labels or axes · Initial fields</i></th><td class="">0.0%<i>0 / 80</i></td><td class="">0.0%<i>0 / 80</i></td></tr><tr><th scope="row">10　Similar fields<i>Independent images without artwork · Initial fields</i></th><td class="">0.0%<i>0 / 20</i></td><td class="">0.0%<i>0 / 20</i></td></tr><tr><th scope="row">10　Shared spot positions<i>Same layout with independent noise · Initial fields</i></th><td class="">80.0%<i>16 / 20</i></td><td class="">80.0%<i>16 / 20</i></td></tr><tr><th scope="row">11　Shared graphics<i>Common labels or axes · Fresh fields</i></th><td class="">1.3%<i>1 / 80</i></td><td class="">1.3%<i>1 / 80</i></td></tr><tr><th scope="row">11　Similar fields<i>Independent images without artwork · Fresh fields</i></th><td class="">0.0%<i>0 / 20</i></td><td class="">0.0%<i>0 / 20</i></td></tr><tr><th scope="row">11　Shared spot positions<i>Same layout with independent noise · Fresh fields</i></th><td class="">80.0%<i>16 / 20</i></td><td class="">80.0%<i>16 / 20</i></td></tr></tbody></table><footer>v0.7 flagged 27 noisy and eight edited streams, with no alerts on 693 unrelated numerical cases. Shared spot positions triggered 32/40 alerts. These pairs share geometry but have independent noise.</footer></section><section id="external"><table><thead><tr><th>Competitor comparison</th><th>PubpeerCheck<br>v0.7</th><th>PubpeerCheck<br>v0.6 pilot</th><th>PubBug<br>Sequence scan</th><th>Metascience<br>Ordered matcher</th></tr></thead><tbody><tr><th scope="row">06　All intact targets<i>Exact sequence recovery</i></th><td class="">100.0%<i>405 / 405</i></td><td class="">100.0%<i>405 / 405</i></td><td class="">49.4%<i>200 / 405</i></td><td class="">96.0%<i>389 / 405</i></td></tr><tr><th scope="row">06　Standalone sequences<i>Subset · No prefix, restart or offset</i></th><td class="">100.0%<i>216 / 216</i></td><td class="">100.0%<i>216 / 216</i></td><td class="">92.6%<i>200 / 216</i></td><td class="">94.9%<i>205 / 216</i></td></tr><tr><th scope="row">06　Embedded or offset sequences<i>Subset · Prefix, restart or delayed start</i></th><td class="">100.0%<i>189 / 189</i></td><td class="">100.0%<i>189 / 189</i></td><td class="">0.0%<i>0 / 189</i></td><td class="">97.4%<i>184 / 189</i></td></tr><tr><th scope="row">06　Sequence controls<i>Any generator alert</i></th><td class="">25.0%<i>27 / 108</i></td><td class="">0.0%<i>0 / 108</i></td><td class="">23.1%<i>25 / 108</i></td><td class="">0.0%<i>0 / 108</i></td></tr><tr><th scope="row">08　Unlabeled groups<i>Exact eight-value block recovered</i></th><td class="">100.0%<i>270 / 270</i></td><td class="">100.0%<i>270 / 270</i></td><td class="">0.0%<i>0 / 270</i></td><td class="">63.7%<i>172 / 270</i></td></tr><tr><th scope="row">08　Unrelated unlabeled groups<i>Any generator alert</i></th><td class="">0.0%<i>0 / 270</i></td><td class="">0.0%<i>0 / 270</i></td><td class="">0.0%<i>0 / 270</i></td><td class="">0.0%<i>0 / 270</i></td></tr></tbody></table><footer>These six rows reuse cases from sets 06 and 08. PubBug used its default seeds and Metascience used a 27-seed index. All 25 PubBug and 27 current sequence alerts came from perturbed streams. Search coverage differs.</footer></section></body></html>

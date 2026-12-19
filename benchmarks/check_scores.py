@@ -100,6 +100,16 @@ def main():
         expected = [f"{hits}/{n}", f"{rate}%"]
         check(any(r[1:3] == expected for r in overview), expected)
     print(f"{len(counts)} sets, {sum(counts.values()):,} cases. Both summaries agree.")
+    release = runpy.run_path(str(HERE / "release_matrix.py"))
+    check(
+        release["digest"](HERE / "v0.7/SHA256SUMS.txt")
+        == "f59b0a81e835a4698cb559d954d687b223a4c1c3aa408b417a00de16131a152d",
+        "The original three v0.7 studies changed",
+    )
+    runpy.run_path(str(HERE / "v0.7/check.py"))["main"]()
+    versions = release["PREVIOUS"]
+    for version in versions:
+        release["verify"](version, check_links=version == next(reversed(versions)))
 
 
 if __name__ == "__main__":

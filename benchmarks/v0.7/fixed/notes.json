@@ -1,0 +1,6 @@
+{
+  "workbooks": "These are previously examined workbooks. Set 04 includes ten main results and one partial match. Using all available passes on the same 50 targets, v0.7 found 47 and the v0.6 pilot found 41. Set 05 measures review workload.",
+  "recovery": "v0.7 recovered all 1,196 numerical targets. It aligned 58/60 sparse crops, 60/60 dense crops and 194/200 transformed crops. An alert earns credit only when the crop aligns with its source region.",
+  "controls": "v0.7 flagged 27 noisy and eight edited streams, with no alerts on 693 unrelated numerical cases. Shared spot positions triggered 32/40 alerts. These pairs share geometry but have independent noise.",
+  "external": "These six rows reuse cases from sets 06 and 08. PubBug used its default seeds and Metascience used a 27-seed index. All 25 PubBug and 27 current sequence alerts came from perturbed streams. Search coverage differs."
+}

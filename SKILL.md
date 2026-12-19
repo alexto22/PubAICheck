@@ -5,7 +5,7 @@ description: Examine scientific papers, figures, supplementary spreadsheets and 
 
 # PubpeerCheck
 
-**v0.5.0-alpha** · Independent benchmarks have yet to establish how often the skill misses real problems or flags harmless patterns. Verify each finding against the original evidence.
+**v0.7.0-alpha** · Independent benchmarks have yet to establish how often the skill misses real problems or flags harmless patterns. Verify each finding against the original evidence.
 
 This independent skill has no affiliation with PubPeer.
 
@@ -29,6 +29,32 @@ For an uninformed review, use a fresh context with an unannotated reader packet 
 ./scripts/challenge freeze --reader /case/reader --access /case/access.csv --claims /case/claims.csv --out /case/lock
 ./scripts/check /case/lock
 ~~~
+
+## Run the six checks only on a cleared reader packet
+
+Follow the [revised workflow](references/REVISED.md) for source-only replication, separate approximate screening, regional image checks and mandatory source-linked challenges before export.
+
+After the access and pre-review steps above, use Python 3.12 from the isolated
+environment with scripts/requirements.txt. Keep the output outside the packet.
+
+~~~sh
+python -X utf8 scripts/investigate.py /case/reader --out /case/investigation
+~~~
+
+Read the [real-paper evaluation instructions](references/field-evaluation.md). Inspect the additional fields ledger before closing a case. Keep short, partial, provisional and fluctuation leads separate from exact value replay.
+
+The driver runs the full audit, sweep, patterns, extensions, approximate retrieval and field screening in separate fresh
+directories and checks each output. Read coverage.json, all stage logs and
+the original worklist. Verified means structural checks passed. Missing R,
+hidden cells, caps, unsupported blocks and unresolved decisions still matter.
+Never sum overlapping records. A layout warning calls for inspection of native
+pixels outside labels and axes. A display or simulation cue calls for checking
+what was measured. Neither cue rules out a separate contradiction.
+
+Before escalating a match, check rejected image transforms under coverage.vision.outline_checks and verify the field away from common graphics. For release calibration on synthetic controls, use scripts/null_workbooks.py and keep the workbook as the independent unit. Never apply a synthetic error rate to a real paper.
+
+The [pilot notes](references/PILOT.md) specify the search space and exclusions.
+Use the original scripts for a restricted or quick request.
 
 ## Plan the check
 
@@ -81,4 +107,4 @@ See [maintenance and tests](references/MAINTENANCE.md). Never claim access to a 
 
 ## Benchmark reports and releases
 
-When preparing a PubpeerCheck release or benchmark comparison, follow the [four-figure release guide](references/BENCHMARKS.md). Keep the approved matrix, scoring rules, historical results and layout. Add new version columns and report exploratory tests separately. Run `python3 scripts/benchmark_matrix.py` before publishing. Keep this material out of blind reviews.
+For v0.7, use the [three-panel review](https://github.com/alexto22/PubpeerCheck/tree/main/benchmarks/v0.7). Preserve the [historical four-figure matrix](references/BENCHMARKS.md) separately. Keep the approved matrix, scoring rules, historical results and layout. Add new version columns and report exploratory tests separately. Run `python3 scripts/benchmark_matrix.py` before publishing. Keep this material out of blind reviews.

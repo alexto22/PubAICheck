@@ -6,7 +6,7 @@ from itertools import combinations_with_replacement
 import cv2 as cv
 import numpy as np
 from PIL import Image, ImageDraw
-from patches import contained, translation_clone, check_surroundings
+from patches import contained, translation_clone, check_surroundings, artwork_check
 
 cv.setNumThreads(1)
 cv.setRNGSeed(27)
@@ -92,8 +92,23 @@ def evidence(a, x, y, M, p, q, labels, diagnostic=None):
     if ix.sum() < 400 or min(warped[ix].std(), y[ix].std()) < 1:
         return False
     corr = float(np.corrcoef(warped[ix], y[ix])[0, 1])
-    if abs(corr) < 0.68:
+    local = diagnostic and "region" in diagnostic
+    if abs(corr) < 0.68 and not local:
         return False
+    checks = {}
+    if labels[0] != labels[1]:
+        aligned = warped if corr >= 0 else 255 - warped
+        checks = check_surroundings(aligned, y, valid, ix)
+        if checks["shared_layout_risk"]:
+            masked = artwork_check(aligned, y, valid)
+            checks["artwork_verification"] = masked
+            if masked["reject"] and not local:
+                log = a.cover.setdefault("vision", {})
+                log["rejected_transforms"] = log.get("rejected_transforms",0) + 1
+                notes = log.setdefault("outline_checks", [])
+                if len(notes) < 200:
+                    notes.append(dict(locations=labels, A_to_B=M.tolist(), raw_r=corr, **masked))
+                return False
     # Red shows source intensity, cyan target. Agreement is neutral.
     overlay = np.dstack((warped if corr >= 0 else 255 - warped, y, y))
     cv.polylines(overlay, [hull], True, (255, 204, 50), 2)
@@ -120,11 +135,7 @@ def evidence(a, x, y, M, p, q, labels, diagnostic=None):
         labels,
         dict(
             inliers=len(q) if diagnostic is None else None,
-            **(
-                check_surroundings(warped if corr >= 0 else 255 - warped, y, valid, ix)
-                if labels[0] != labels[1]
-                else {}
-            ),
+            **checks,
             **(diagnostic or {"method": "feature registration"}),
             correlation=corr,
             inverted_for_overlay=bool(corr < 0),
@@ -192,8 +203,12 @@ class Gallery:
         info["possible_pairs"] = len(self.frames) * (len(self.frames) + 1) // 2
         remaining = 45000000 if a.args.mode == "deep" else 12000000
         candidates = []
+        regional_pairs = []
+        registered = set()
         for (la, x, f), (lb, y, g) in combinations_with_replacement(self.frames, 2):
             info["pairs"] += 1
+            if la != lb and a.args.mode != "quick":
+                regional_pairs.append((la,x,lb,y))
             if a.args.mode != "quick" and min(len(f[0]), len(g[0])) < 160:
                 candidates.append((la, x, lb, y))
             if min(len(f[0]), len(g[0])) < 12:
@@ -227,6 +242,7 @@ class Gallery:
                     M = M @ np.array([[-1, 0, x.shape[1] - 1], [0, 1, 0], [0, 0, 1]])
                 if evidence(a, x, y, M, p, q, [la, lb]):
                     a.images += 1
+                    registered.add((la,lb))
                     info["registrations"] += 1
                     if (
                         candidates
@@ -264,6 +280,7 @@ class Gallery:
                 a.images += 1
                 info["registrations"] += 1
                 info["fallback_registrations"] += 1
+                registered.add((la,lb))
         if info["skipped_fallback"]:
             a.skip(
                 "sparse image fallback",
@@ -271,3 +288,25 @@ class Gallery:
                 str(info["skipped_fallback"])
                 + " pairs beyond evidence or pixel limit. Use focused comparisons.",
             )
+
+        from regional import regional
+        log = info["regional"] = dict(windows=0,raw=0,rejected=0,checks=[],unlogged=0,
+                                      accepted=0,skipped=0,pairs=0)
+        for la,x,lb,y in regional_pairs:
+            if (la,lb) in registered:
+                continue
+            if (a.images >= getattr(a.args, "max_evidence", 80) or
+                    log["pairs"] >= 24 or max(x.size,y.size)>512*512 or
+                    min(*x.shape,*y.shape)<48):
+                log["skipped"] += 1
+                continue
+            log["pairs"] += 1
+            hit = regional(x,y,log,[la,lb])
+            if hit:
+                M,p,q,proof = hit
+                if evidence(a,x,y,M,p,q,[la,lb],proof):
+                    a.images += 1
+                    info["registrations"] += 1
+                    log["accepted"] += 1
+        if log["skipped"]:
+            a.skip("regional translation","gallery",str(log["skipped"])+" outside size or pair budget")

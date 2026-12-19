@@ -3,6 +3,7 @@
 import copy
 import hashlib
 import json
+import sys
 import subprocess
 import tempfile
 from pathlib import Path
@@ -19,7 +20,7 @@ def sha(file):
 
 
 def call(name, *args, ok=True):
-    x = subprocess.run([ROOT / "scripts" / name, *args], text=True, capture_output=True)
+    x = subprocess.run([sys.executable,"-B",ROOT / "scripts" / ({"check":"verify"}.get(name,name)+".py"), *args], text=True, capture_output=True)
     assert (x.returncode == 0) == ok, (x.stdout, x.stderr)
 
 
@@ -75,13 +76,13 @@ with tempfile.TemporaryDirectory() as t:
         location="Source table 2",
         claim="test",
         observation="The first value appears in both rows.",
-        verification="direct",
+        verification="Read the two original cells",
         limits="No group IDs.",
         resolution="Which sample was used?",
     )
     case["sources"]["S1"].update(record="sample", locator="B2")
     case["causes"][0].update(
-        mechanism="shared", support="unknown", against="no IDs", test="acquisition"
+        mechanism="shared", refs=["S1"], support="unknown", against="no IDs", test="acquisition"
     )
     case["decision"].update(
         headline="Two rows share one value",
@@ -90,6 +91,10 @@ with tempfile.TemporaryDirectory() as t:
         alternative_checked=True,
         why="The groups may share a reference.",
         countercheck="Other values differ.",
+        challenge=dict(method="manual",source="S1",locator="B2",
+                       alternative="Both rows share a control",test="Compare the remaining entries",
+                       expected="All values match",observed="Only one value matches",
+                       disposition="inconclusive"),
     )
     issues.write_text(json.dumps(obj))
     layout = d / "layout.json"
@@ -101,6 +106,8 @@ with tempfile.TemporaryDirectory() as t:
         scope="Illustrative file only.",
         limitations="Exercise only.",
     )
+    if sys.platform=="win32":
+        plan["fonts"]=["C:/Windows/Fonts/"+v+".ttf" for v in ("arial","arialbd","ariali")]
     page = plan["pages"][0]
     page["images"] = [
         dict(

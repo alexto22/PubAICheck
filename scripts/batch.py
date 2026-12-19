@@ -67,7 +67,7 @@ def process(item, folder, base, resume, *, verify_only=False):
         else:
             require(not verify_only, "Missing study. Run batch to complete.")
             command = [
-                str(ROOT / "run"),
+                *([sys.executable,"-X","utf8","-B",str(ROOT/"audit.py")] if sys.platform=="win32" else [str(ROOT/"run")]),
                 *map(str, files),
                 "--mode",
                 row["mode"],

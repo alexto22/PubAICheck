@@ -19,7 +19,7 @@ parser.add_argument(
 a = parser.parse_args()
 errors = []
 notes = []
-print("PubpeerCheck v0.5.0-alpha")
+print("PubpeerCheck v0.7.0-alpha")
 print("Analysis runtime", sys.executable, sys.version.split()[0])
 if sys.version_info[:2] < (3, 11):
     errors.append("Python 3.11 or later required. Use 3.12 with pinned packages.")
@@ -52,7 +52,10 @@ for file in (
 ):
     try:
         r = subprocess.run(
-            [root / "scripts" / file, "--help"],
+            ([sys.executable, "-X", "utf8", "-B", root / "scripts" / (dict(
+                run="audit", check="verify", **{"review-batch": "collection", "map-groups": "map_groups"}
+            ).get(file, file) + ".py"), "--help"] if sys.platform == "win32"
+             else [root / "scripts" / file, "--help"]),
             capture_output=True,
             text=True,
             timeout=45,
@@ -119,10 +122,18 @@ if a.tests and not errors:
         "calibration",
         "sweeps",
         "patterns",
+        "pilot",
+        "artwork",
+        "approximation",
+        "separation",
+        "counterchecks",
+        "release_workflow",
     ):
         print("Testing", t, flush=True)
         code = subprocess.call(
-            [sys.executable, "-B", root / "tests" / (t + ".py")], cwd=root
+            [sys.executable, "-X", "utf8", "-B",
+             *([root / "tests/windows_cli.py"] if sys.platform == "win32" else []),
+             root / "tests" / (t + ".py")], cwd=root
         )
         if code:
             errors.append("Test failed " + t)

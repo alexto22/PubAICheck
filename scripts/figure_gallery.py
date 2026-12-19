@@ -1,0 +1,121 @@
+"""Screen complete figures without access to reports or expected locations."""
+import itertools
+from pathlib import Path
+from PIL import Image
+import multipanel as mp
+import local_texture as local
+import stacked
+import bands
+import figure_data
+import field_context
+import field_quality
+import field_registration
+import field_edges
+import field_correspondence as fc
+import lane_detail
+from read_series import sha
+
+
+def panels(inputs):
+    mp.cv.setNumThreads(1)
+    mp.cv.setRNGSeed(27)
+    scope=mp.empty()
+    scope.update(data=figure_data.empty(),gaps=[],context=[],samples=0,feature_pairs=0,band_scan=bands.empty())
+    scope.update(landmarks=field_registration.empty(),object_strips=lane_detail.empty(),edge_overlap=field_edges.empty())
+    frames={};strata=[];narrow=[];textures=[]
+    scope['correspondence']=fc.empty()
+    images=[];hits=[];views=[];strips=[];locals_=[];parts={};plots=[]
+    for name in sorted(inputs):
+        path=Path(name)
+        if path.suffix.lower() not in ('.jpg','.jpeg','.png','.tiff','.tif','.bmp','.webp'):continue
+        if len(images)>=24:
+            scope['gaps'].append([name,'24 figure limit']);continue
+        if path.is_symlink() or sha(path)!=inputs[name]:raise ValueError('Image changed')
+        try:
+            with Image.open(path)as im:
+                a=mp.rgb(im)
+                if getattr(im,'n_frames',1)>1:scope['gaps'].append([name,'First frame only'])
+            frame=mp.fingerprint(a,name,scope)
+            images.append(frame)
+            for _,i,(x,y,r,b),_ in frame:
+                crop=a[y:b,x:r]
+                # Only store panel copies at the scale needed to distinguish
+                # channel context, or to verify individual rows of a stack.
+                lim=max(crop.shape[:2])/540
+                parts[name,i]=mp.cv.resize(crop,None,fx=1/lim,fy=1/lim,interpolation=mp.cv.INTER_AREA) if lim>1 else crop.copy()
+            plots.extend(figure_data.extract(a,name,scope["data"]))
+            strips.extend(bands.extract(a,name,scope['band_scan']))
+            desc=local.describe(a,name)
+            locals_.extend(local.pair(desc,desc))
+            scope['feature_pairs']+=1
+            if scope['samples']+desc['lum'].size<=29_000_000:
+                views.append(desc)
+                scope['samples']+=int(desc['lum'].size)
+            else:scope['gaps'].append([name,'Local texture checked within this figure only. Across-figure pixel budget reached.'])
+            # Compare fine strip texture using the full image. All bounds
+            # remain in the original pixel coordinate system.
+            boxes=scope['boxes'].get(name,[])
+            frames[name]=boxes+field_quality.rects(a)
+            textures.extend(fc.extract(a,name,frames[name],scope['correspondence']))
+            strata.extend(lane_detail.collect(a,name,scope['band_scan']['strips'].get(name,[]),scope['object_strips']))
+            narrow.extend(field_edges.screen(a,name,boxes,scope['edge_overlap']))
+            del a,desc
+        except Exception as exc:
+            scope['gaps'].append([name,str(exc)[:180]])
+    for frame in images:hits.extend(mp.match(frame,frame,scope,limit=10000))
+    for one,two in itertools.combinations(images,2):hits.extend(mp.match(one,two,scope,limit=20000))
+    final=[]
+    for hit in hits:
+        clips=[parts[l,i]for l,i in zip(hit['labels'],hit['indices'])]
+        if stacked.context(*clips):
+            scope['context'].append(dict(**hit,reason='Possible shared channel or composite. Check figure legend.'))
+            continue
+        final.extend([hit,*stacked.split(hit,clips)])
+    for one,two in itertools.combinations(views,2):
+        locals_.extend(local.pair(one,two))
+        scope['feature_pairs']+=1
+    # Do not present a registered geographical background as an independent
+    # observation when site-specific values were tested. Retain the raw log.
+    aligned={h['labels'][0]for h in plots if h['method']=='matching colours at registered sites'}
+    aligned.update(h['source']for h in scope['data']['different_values'])
+    for h in locals_:
+        if h['labels'][0]in aligned and h['labels'][0]==h['labels'][1]:
+            def near_plot(sites):
+                def inside(x,roi):
+                    l,t,r,b=x
+                    return roi[0]<=(l+r)/2<=roi[2] and roi[1]<=(t+b)/2<=roi[3]
+                return any(all(inside(a,b)for a,b in zip(h['regions'],rs))for rs in (sites,sites[::-1]))
+            if any(near_plot(r['regions']) for r in plots if r['method']=='matching colours at registered sites'and r['labels']==h['labels']) or any(near_plot(r['regions'])for r in scope['data']['different_values']if r['source']==h['labels'][0]):
+                scope['context'].append(dict(**h,reason='Check plotted colours instead of the shared map design.'))
+                continue
+        if h.get('channel_context'):
+            scope['context'].append(dict(**h,reason='Possible shared channel or composite. Check figure legend.'))
+        else:final.append(h)
+    final.extend(bands.match(strips,scope['band_scan']))
+    final.extend(plots)
+    del parts,images,views,strips,locals_,plots,hits
+    def full_images():
+        for path in frames:
+            if sha(Path(path))!=inputs[path]:raise ValueError('Figure changed in registration')
+            with Image.open(path)as im:
+                yield path,mp.rgb(im)
+    final.extend(field_registration.screen(full_images(),scope['landmarks']))
+    for name,v in scope['landmarks']['views'].items():
+        frames[name].extend(v.get('scattered',[]))
+    final.extend(lane_detail.match(strata,scope['object_strips']))
+    for row in strata:final.extend(lane_detail.within(row,scope['object_strips']))
+    final.extend(narrow)
+    final.extend(fc.search(textures,scope['correspondence']))
+    del textures
+    if scope['correspondence']['omitted']:
+        scope['gaps'].append(['correspondence','Field count limit reached'])
+    if scope['landmarks']['limit'] or scope['landmarks']['omitted']:
+        scope['gaps'].append(['landmarks','Article size or proposal limit reached'])
+    if scope['edge_overlap']['omitted']:
+        scope['gaps'].append(['narrow overlaps','Candidate limit reached'])
+    kept=field_context.screen(final,frames,inputs,scope)
+    import field_fluorescence
+    field_fluorescence.recheck(kept,scope)
+    for name in frames:
+        if sha(Path(name))!=inputs[name]:raise ValueError('Figure changed while scanning')
+    return kept,scope

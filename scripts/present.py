@@ -170,7 +170,9 @@ def picture(deck, spec, path, x, y, w, h):
     )
 
 
-def render(deck, case, page, folder, scanned, exhibits):
+def render(deck, case, page, folder, scanned, exhibits, review_root=None):
+    from counterevidence import validate_check
+    validate_check(case,review_root)
     q = case["decision"]
     label = page["label"].strip()
     require(label and "TODO" not in label, "Add the actual article, panel and group")
@@ -276,7 +278,7 @@ def process(a):
     validate(a.issues, digest, ledger, False)
     obj = json.loads(a.issues.read_text())
     require(obj["version"] == 2, "Use the v2 linked review")
-    core, questions = reader_items(obj, ledger)
+    core, questions = reader_items(obj, ledger, a.issues.parent)
     eligible = {it["id"]: it for it in [*core, *questions]}
     if a.init_plan:
         require(out not in a.init_plan.resolve().parents, "Store plan outside scan")
@@ -355,7 +357,7 @@ def process(a):
         deck = Deck(folder, plan["title"], plan.get("fonts"))
         for page in plan["pages"]:
             render(
-                deck, eligible[page["id"]], page, plan_path.parent, scanned, registry
+                deck, eligible[page["id"]], page, plan_path.parent, scanned, registry, a.issues.parent
             )
         draw_scope(deck, plan, status)
         deck.save()

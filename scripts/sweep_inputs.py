@@ -24,6 +24,7 @@ class Block:
     order: str
     values: np.ndarray
     heading: str
+    gap: int | None = None
 
     @property
     def address(self):
@@ -71,10 +72,11 @@ def columns_and_rows(sh, z):
     return rows, cols
 
 
-def blocks(path, title, rows, hidden, cover):
+def blocks(path, title, rows, hidden, cover, interruptions=False):
     hide_r, hide_c = hidden
     grid = []
     labels = {}
+    blanks = set()
     size = 0
     for i, row in enumerate(rows, 1):
         width = max(len(row), 1)
@@ -101,6 +103,8 @@ def blocks(path, title, rows, hidden, cover):
                 if item is not None:
                     cover["masked"] += 1
                 continue
+            if interruptions and (item is None or (isinstance(item, str) and item == "")):
+                blanks.add((i, j))
             x = numeric(item)
             if x is None or abs(x) > 1.0e60:
                 values.append(None)
@@ -114,12 +118,29 @@ def blocks(path, title, rows, hidden, cover):
             else:
                 values.append(x)
         grid.append(values)
+    previous = {}
     for axis, line, start, x in spans(grid):
+        if interruptions:
+            prior = previous.get((axis, line))
+            previous[axis, line] = start, x
+            vertical = axis == "column"
+            gap = (start - 1, line) if vertical else (line, start - 1)
+            if prior and gap in blanks:
+                first, y = prior
+                if (first + len(y) == start - 1 and min(len(y), len(x)) >= 5
+                        and 12 <= len(y) + len(x) <= 64):
+                    last = start + len(x) - 1
+                    bounds = (first, line, last, line) if vertical else (line, first, line, last)
+                    heading = labels.get((first-1, line) if vertical else (line, first-1), "")
+                    yield Block(path, title, bounds, axis + "-major", np.r_[y, x], heading, len(y))
+
         if len(x) < 8 or len(x) > 10000:
             if len(x) > 10000:
                 cover["omitted_long"] += 1
             continue
-        if regular(x):
+        # A large baseline makes ratios near one even for irregular data.
+        if regular(x) and not (interruptions and np.ptp(x) > 0 and
+                               np.any(np.diff(x) < 0) and np.any(np.diff(x) > 0)):
             continue
         if axis == "column":
             bounds = (start, line, start + len(x) - 1, line)
@@ -146,6 +167,8 @@ def blocks(path, title, rows, hidden, cover):
         else:
             bounds = (line, start, line, start + len(x) - 1)
             name = labels.get((line, start - 1), "")
+            if interruptions:
+                name = " ".join(filter(None, [name, labels.get((line-1, start), "")]))
         yield Block(
             path,
             title,
@@ -169,13 +192,17 @@ def blocks(path, title, rows, hidden, cover):
             top = active.pop((left, right))
             h = i - top
             w = right - left + 1
-            if not (2 <= h <= 64 and 16 <= h * w <= 4096):
+            if not (2 <= h and (interruptions or h <= 64) and 16 <= h * w <= 4096):
                 continue
             array = np.array(
                 [v[left - 1 : right] for v in grid[top - 1 : i - 1]], float
             )
             if not np.isfinite(array).all() or np.ptp(array) == 0:
                 continue
+            if interruptions and w > 2 and regular(array[:, 0]):
+                # Explicit regular axis only, never choose columns by score.
+                yield Block(path, title, (top, left+1, i-1, right), "row-major",
+                            array[:, 1:].ravel(), labels.get((top-1, left), ""))
             for order, layout in [("row-major", "C"), ("column-major", "F")]:
                 x = array.ravel(order=layout)
                 if not regular(x):
@@ -191,7 +218,7 @@ def blocks(path, title, rows, hidden, cover):
             active.setdefault(edges, i)
 
 
-def gather(audit):
+def gather(audit, interruptions=False):
     require_reader(audit)
     accepted = []
     total = 0
@@ -210,7 +237,7 @@ def gather(audit):
     def collect(path, title, rows, hide):
         nonlocal total
         c["sheets"] += 1
-        for b in blocks(path, title, rows, hide, c):
+        for b in blocks(path, title, rows, hide, c, interruptions):
             if total + len(b.values) > 2800000 or len(accepted) >= 30000:
                 c["omitted"] += 1
                 continue

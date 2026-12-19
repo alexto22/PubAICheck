@@ -1,6 +1,7 @@
 """End-to-end synthetic tests of bounded series search, control replay and claim locking."""
 
 from pathlib import Path
+import sys
 import subprocess, json, tempfile, hashlib
 import numpy as np
 import openpyxl
@@ -9,8 +10,13 @@ BASE = Path(__file__).resolve().parents[1]
 
 
 def call(cmd, *args, ok=True):
+    launcher = [BASE / "scripts" / cmd]
+    if sys.platform == "win32":
+        name = {"run": "audit", "check": "verify", "map-groups": "map_groups",
+                "review-batch": "collection"}.get(cmd, cmd)
+        launcher = [sys.executable, "-X", "utf8", "-B", BASE / "scripts" / (name + ".py")]
     result = subprocess.run(
-        [BASE / "scripts" / cmd, *args], text=True, capture_output=True
+        [*launcher, *args], text=True, capture_output=True
     )
     assert (result.returncode == 0) == ok, (
         args,

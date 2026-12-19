@@ -253,7 +253,7 @@ class Audit:
             "-B",
             "-E",
             "-s",
-            "-m",
+            "-X", "utf8", "-m",
             "paperconan",
             str(self.tmp),
             "--out",
@@ -263,7 +263,7 @@ class Audit:
             "--no-html",
         ]
         r = subprocess.run(
-            cmd, cwd=V, capture_output=True, text=True, timeout=self.args.timeout
+            cmd, cwd=V, capture_output=True, encoding='utf-8', timeout=self.args.timeout
         )
         (self.out / "table-engine.log").write_text(r.stdout + r.stderr)
         if not (d / "scan.json").is_file():
@@ -477,7 +477,7 @@ class Audit:
                 )
         data = dict(
             version="2.0",
-            skill_version="0.5.0-alpha",
+            skill_version="0.7.0-alpha",
             utc=datetime.now(timezone.utc).isoformat(),
             args=vars(self.args),
             inputs=self.meta,

@@ -98,7 +98,18 @@ def contained(x, y, wide=False):
             negative = -low > high
             j, i = pt_low if negative else pt_high
             target = large[i : i + a, j : j + b]
-            check = confirm(255 - img if negative else img, target)
+            probe = 255 - img if negative else img
+            check = confirm(probe, target)
+            # Compression can erase high-frequency support. Keep the original
+            # intensity gate, shift controls and spatial tests at a second scale.
+            if check is None and factor == 1 and corr(probe, target) >= 0.974:
+                check = confirm(cv.GaussianBlur(probe, (5, 5), 1),
+                                cv.GaussianBlur(target, (5, 5), 1))
+                if check:
+                    valid = np.ones_like(target, dtype=bool)
+                    if check_surroundings(probe, target, valid, valid)["shared_layout_risk"]:
+                        continue
+                    check["detail_filter"] = "Gaussian 5x5 sigma 1; inspect native pixels"
             if check is None:
                 continue
             # Map centres exactly, including OpenCV's half-pixel resizing convention.
@@ -332,3 +343,69 @@ def check_surroundings(aligned, target, valid, inliers):
             ),
         )
     return report
+
+
+def artwork_check(a, b, valid):
+    """Test for independent content away from matched high-contrast outlines.
+
+    Only used after a flat-noise warning. An uncertain result keeps the alert.
+    Thresholds concern 8-bit display planes, never original intensities.
+    """
+    valid = cv.erode(valid.astype('uint8'),np.ones((9,9),'uint8')).astype(bool)
+    def edge(x):
+        return cv.morphologyEx(x,cv.MORPH_GRADIENT,np.ones((3,3),'uint8'))
+    # Interpolation attenuates the warped edge. Require half-scale contrast
+    # in one plane, a quarter-scale at the same position in both.
+    ga,gb=edge(a),edge(b)
+    ink = (np.maximum(ga,gb)>=128) & (np.minimum(ga,gb)>=64) & valid
+    area = int(valid.sum())
+    result = dict(reject=False,sharp_pixels=int(ink.sum()))
+    if area < 4096 or result['sharp_pixels']<64:
+        return result
+    keep=valid & (cv.dilate(ink.astype('uint8'),np.ones((11,11),'uint8'))==0)
+    count=int(keep.sum())
+    result.update(retained_pixels=count,overlap_pixels=area)
+    if count < area*.5:
+        return result
+    # A genuine small patch outside the common ink vetoes suppression.
+    x,y=detail(a),detail(b)
+    def support(mask):
+        p,q=a[mask],b[mask]
+        return abs(corr(p,q)),abs(corr(x[mask],y[mask]))
+    if min(a[keep].std(),b[keep].std())<2:
+        return result
+    r,h=support(keep)
+    result.update(outside_r=r,outside_detail_r=h)
+    if max(r,h)>=.30:
+        return result
+    for iy in np.array_split(np.arange(a.shape[0]),4):
+        for ix in np.array_split(np.arange(a.shape[1]),4):
+            sl=np.s_[iy[0]:iy[-1]+1,ix[0]:ix[-1]+1]
+            mask=keep[sl]
+            if mask.sum()<256: continue
+            if max(abs(corr(v[sl][mask],w[sl][mask])) for v,w in ((a,b),(x,y)))>=.68:
+                result['local_support']=True
+                return result
+    # A small shared region can straddle all four tiles. Look for fine
+    # texture in overlapping windows away from sharp edges before rejecting.
+    quiet=keep & (ga<=15) & (gb<=15)
+    def window(z):
+        return cv.boxFilter(z,cv.CV_64F,(32,32),normalize=False,
+                            borderType=cv.BORDER_CONSTANT)[::16,::16]
+    n=window(quiet.astype('uint8'))
+    if np.any(n>=256):
+        u,v=[cv.Laplacian(im,cv.CV_32F,ksize=1)*quiet for im in (a,b)]
+        su,sv=window(u),window(v)
+        safe=np.maximum(n,1)
+        vu=window(u*u)-su*su/safe
+        vv=window(v*v)-sv*sv/safe
+        ok=(n>=256)&(vu>n*.18**2)&(vv>n*.18**2)
+        if np.any(ok):
+            scores=(window(u*v)-su*sv/safe)[ok]/np.sqrt(vu[ok]*vv[ok])
+            peak=float(np.max(np.abs(scores)))
+            result["peak_texture_r"]=peak
+            if peak>=.68:
+                result["local_support"]=True
+                return result
+    result.update(reject=True,reason="No supporting field match outside common sharp outlines. Review independently if a localized reuse is suspected.")
+    return result

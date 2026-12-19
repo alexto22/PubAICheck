@@ -166,8 +166,13 @@ def test(t):
         "quick page limit": any("first 1 pages" in g["reason"] for g in quick["gaps"]),
         "HTML escaping": "<script>alert" not in (t / "all/index.html").read_text()
         and '<script>"' not in (t / "all/index.html").read_text(),
-        "no unexpected error": not any(
-            g["check"] not in ["claim", "table engine"] for g in d["gaps"]
+        "no unexpected error": all(
+            g["check"] in ["claim", "table engine"]
+            or (not shutil.which("Rscript") and g == {
+                "check": "R RNG", "source": "reference streams",
+                "reason": "requires Rscript and at most 128 signed 32-bit seeds",
+            })
+            for g in d["gaps"]
         ),
     }
     checks["no guessed confidence interval method or stars"] = not find("reporting /")

@@ -467,7 +467,7 @@ def write_brief(obj, filename, ledger, demo=False):
         f.write("\n".join(lines) + "\n")
 
 
-def reader_items(obj, ledger):
+def reader_items(obj, ledger, folder=None):
     byid = {s["id"]: s["status"].strip().lower() for s in ledger}
 
     def ready(item):
@@ -492,16 +492,20 @@ def reader_items(obj, ledger):
         and i["decision"]["stake"]
         in ("source", "independence", "result", "interpretation")
     ]
+    from counterevidence import validate_check
+    for item in core+clarify:
+        validate_check(item,folder)
     return core, clarify
 
 
-def reader_report(obj, filename, ledger, gaps, demo=False):
+def reader_report(obj, filename, ledger, gaps, demo=False, folder=None):
     """Short private handout. Always preserve the technical ledger separately."""
     byid = {s["id"]: s["status"].strip().lower() for s in ledger}
     pending = sum(v == "unreviewed" for v in byid.values())
     linked = {s for item in obj["issues"] for s in item["signals"]}
 
-    core, clarify = reader_items(obj, ledger)
+    from counterevidence import summary
+    core, clarify = reader_items(obj, ledger, folder)
     manual = sum(
         not i["signals"] and i.get("disposition", "unreviewed") == "unreviewed"
         for i in obj["issues"]
@@ -542,6 +546,7 @@ def reader_report(obj, filename, ledger, gaps, demo=False):
                 q["why"],
                 "",
                 q["countercheck"],
+                summary(item),
                 "",
                 item["limits"],
                 "",

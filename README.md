@@ -1,4 +1,4 @@
-# PubpeerCheck v0.5.0-alpha
+# PubpeerCheck v0.7.0-alpha
 
 PubpeerCheck is a Codex skill for checking a paper against the evidence its readers can inspect. It can flag repeated measurements, numerical transformations, matches to seeded random sequences and overlapping images. It also checks printed statistics, visible formulas, curve fluctuations and model evaluation in released Python code. One local worklist connects each observation to its evidence. A reviewer checks the original figure, table or source line and the study design.
 
@@ -6,7 +6,39 @@ PubpeerCheck is a Codex skill for checking a paper against the evidence its read
 
 **Alpha release.** Independent benchmarks have yet to establish how often the skill misses real problems or flags harmless patterns. A match alone cannot establish fabrication or intent. This project is independent of PubPeer.
 
-## Benchmark results
+[Download the v0.7.0-alpha skill](https://github.com/alexto22/PubpeerCheck/raw/main/releases/v0.7.0-alpha/PubpeerCheck-0.7.0-alpha.zip) · [SHA-256](releases/v0.7.0-alpha/SHA256SUMS.txt) · [Setup](#local-setup) · [Release notes](releases/v0.7.0-alpha/README.md)
+
+## What changed in v0.7
+
+- Trace short, rounded, interrupted and transformed sequences back to the source cells. Inspect numerical exceptions, search limits and competing explanations.
+- Locate overlapping image regions, check detail away from shared graphics and keep lower-priority leads available.
+- Review repeated tables, spreadsheet test ranges and sample counts. Require a source-linked check of a plausible alternative before exporting a finding.
+
+## The first scan found 10 of 20 unseen patterns
+
+After reviewing misses, the revised search found 19 of the same 20. The rerun located 115/120 reported patterns across all known cases. **Use the first scan to judge discovery.** Some leads reproduce only a subset or the ordering of values. The source files were screened without the reports or target coordinates. The investigator could see reports during selection and grading.
+
+The three panels label this release **Candidate**. [Scoring rules, sources and coverage](benchmarks/v0.7/README.md) · [Aggregate scores](benchmarks/v0.7/Scores.csv)
+
+### 1. Numerical patterns in published workbooks
+
+![The first phase located 78 of 100 patterns. Phase two located 105 of 120 including 10 of 20 unseen examples.](benchmarks/v0.7/01-papers.png)
+
+The native Observatory search timed out on 98/120 main cases. The columns use different settings and coverage. They cannot establish a product ranking.
+
+### 2. Image reuse and controlled tests
+
+![The whole-figure search located 102 of 134 documented pairs across 49 of 65 eligible papers. The last fresh group yielded 6 of 11.](benchmarks/v0.7/02-detection.png)
+
+### 3. False alarms and review workload
+
+![On 40 unverified papers the new image check flagged 18, the first review group included two and all checks combined flagged 36.](benchmarks/v0.7/03-false-positives.png)
+
+Unverified papers have no established negative label. Their alert rates measure how much material a reviewer needs to inspect.
+
+<details>
+<summary>Historical v0.5 tests and four original figures</summary>
+
 
 **PubpeerCheck v0.5 located 11 of 16 reported numerical relationships, including one partial match added by the extended search.** Version 0.4 located one on the same files. We kept the reference descriptions separate until we saved and hashed the search results.
 
@@ -42,6 +74,8 @@ The final 16 workbooks came from [Blacklight’s public list](https://blacklight
 
 These [component tests](BENCHMARKS.md#competitive-benchmarks) reuse synthetic cases from sets 06 and 08. The tools used different search budgets. Neither external tool participated in the blind workbook trials.
 
+</details>
+
 ## Choose the evidence
 
 1. Collect the article, figures, corrections, supplements and publicly released source data. Record the version and URL in a copy of [the access log](assets/access.csv). Use a separate folder for each paper.
@@ -52,7 +86,7 @@ All modes use reader-accessible evidence. Deep mode runs additional checks on pu
 
 ## First review with Codex
 
-Install the folder containing SKILL.md as `pubpeercheck` in your Codex skills directory and set up the Python environment below. Try this prompt with a paper and its source data.
+Extract the release archive. Install the folder containing SKILL.md as `pubpeercheck` in your Codex skills directory and set up the Python environment below. Try this prompt with a paper and its source data.
 
 > Use $pubpeercheck to compare Figure 3 with the released workbook. Show the exact cells and arithmetic, check for legitimate reuse and explain which conclusion depends on the values. Put each material issue on its own PDF page.
 
@@ -68,6 +102,20 @@ python3.12 -m venv .venv
 ```
 
 Run `./scripts/doctor --tests` for the synthetic suites. See [maintenance](references/MAINTENANCE.md) for report fonts and runtime options.
+
+On Windows, use the Python interpreter in your environment directly. For example, use `.venv\Scripts\python.exe -X utf8 scripts/doctor.py`. The shell launchers in the other examples require a POSIX shell. Their Python equivalents include `scripts/audit.py` for `run` and `scripts/verify.py` for `check`.
+
+## Run all six stages
+
+Use a cleared reader packet and a new output folder outside it. This example uses the Python environment created above.
+
+```sh
+.venv/bin/python -X utf8 scripts/investigate.py /case/reader --out /case/investigation
+```
+
+Review `coverage.json`, each stage log and the original worklist. Audit, sweep, patterns, extensions, approximate retrieval and field screening have separate ledgers. Overlapping leads are dependent. Verification checks reproducibility and file integrity. A human reviewer must still judge the evidence.
+
+The first field search builds a local reference cache. Allow at least 1 GB for the basic index and several more GB for extended R searches. Set `PUBPEERCHECK_CACHE` to choose a cache folder or `PUBPEERCHECK_EXTENDED_R=0` to omit the longer R searches. Image label recognition via Swift is optional and available only on supported Macs. Inspect [field coverage](references/field-evaluation.md) and the [review requirements](references/REVISED.md).
 
 ## Try the local worklist
 
@@ -87,7 +135,7 @@ Replace the example paths below with your own. Keep research inputs and review o
 ./scripts/check /case/scan --init-issues /case/issues.json
 ```
 
-For a broad numerical review, run both additional checks before opening external commentary. The first checks matrix order and longer sequences. The second checks grouped values, rounding and transformed patterns. Both use the original scan.
+To run just the sweep and pattern stages on a saved scan, use the commands below before opening external commentary. The first checks matrix order and longer sequences. The second checks grouped values, rounding and transformed patterns. Both use the original scan.
 
 ~~~sh
 ./scripts/sweep /case/scan --out /case/extended

@@ -2,6 +2,7 @@
 
 import hashlib
 import json
+import sys
 import subprocess
 import tempfile
 from copy import deepcopy
@@ -11,7 +12,7 @@ root = Path(__file__).resolve().parents[1]
 
 
 def run(k, *args, ok=True):
-    p = subprocess.run([root / "scripts" / k, *args], capture_output=True, text=True)
+    p = subprocess.run([sys.executable,"-B",root / "scripts" / ({"check":"verify","review-batch":"collection"}.get(k,k)+".py"), *args], capture_output=True, text=True)
     assert (p.returncode == 0) == ok, (k, p.stdout, p.stderr)
     return p.stdout
 
@@ -84,6 +85,11 @@ with tempfile.TemporaryDirectory() as td:
         alternative_checked=True,
         why="Endpoint changes",
         countercheck="Recomputed using earlier records",
+        challenge=dict(method="manual",source="S1",locator="panel 2",
+                       alternative="The figure uses the earlier cohort",
+                       test="Counted records in the archived panel",
+                       expected="Six records in the plot",observed="Eight records in the plot",
+                       disposition="contradicted"),
         headline="Manual <img> concern",
     )
 
@@ -123,6 +129,7 @@ with tempfile.TemporaryDirectory() as td:
     question = deepcopy(item)
     question["id"] = "Q"
     question["decision"].update(compatibility="uncertain", headline="Conditional only")
+    question["decision"]["challenge"].update(disposition="inconclusive",observed="The archived panel is ambiguous")
     question["disposition"] = "unresolved"
     obj["issues"].append(question)
     minor = deepcopy(item)

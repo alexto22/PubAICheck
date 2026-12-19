@@ -11,6 +11,7 @@ from urllib.parse import quote, urlsplit
 
 from batch import process
 from issues import require, validate
+from counterevidence import summary
 from priorities import reader_items
 from verify import review_rows, seal, sha
 
@@ -94,7 +95,7 @@ def build(plan, base, decisions, complete=False):
             ledger = review_rows(scan, path)
             validate(path, row["audit_sha256"], ledger, complete)
             bindings[k] = dict(path=str(path.resolve()), sha256=digest)
-            main, ask = reader_items(obj, ledger)
+            main, ask = reader_items(obj, ledger, path.parent)
             for target, group in [(findings, main), (questions, ask)]:
                 for case in group:
                     target.append(
@@ -104,7 +105,7 @@ def build(plan, base, decisions, complete=False):
                             location=case["location"],
                             headline=case["decision"]["headline"],
                             observation=case["observation"],
-                            countercheck=case["decision"]["countercheck"],
+                            countercheck=summary(case),
                             why=case["decision"]["why"],
                             limits=case["limits"],
                             resolution=case["resolution"],
@@ -185,6 +186,7 @@ def recheck(data):
 
 
 def render(data, folder):
+    recheck(data)
     def esc(t):
         return "—" if t is None else escape(str(t), quote=True)
 

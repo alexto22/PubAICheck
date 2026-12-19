@@ -116,7 +116,7 @@ def evidence_links(out, data, manifest, signals):
     if Counter(x for g in q for x in g["ids"]) != Counter(signals.keys()):
         raise ValueError("Queue does not cover each signal exactly once")
     screening = json.loads((out / "screening.json").read_text())
-    if "replays" in screening or data.get("skill_version")=="0.5.0-alpha":
+    if "replays" in screening or data.get("skill_version") in ("0.5.0-alpha","0.6.0-pilot", "0.7.0-alpha"):
         from attest import validate
         validate(data,screening,signals)
     for section in ("text", "formulas", "profiles", "model"):
@@ -235,7 +235,7 @@ def verify(out, complete=False, issues=None):
     signals = {x["id"]: x for x in d["signals"]}
     if len(signals) != len(d["signals"]):
         errors.append("Duplicate signal IDs")
-    if d.get("skill_version") in ("0.4.0-alpha","0.5.0-alpha") or "screening.json" in manifest:
+    if d.get("skill_version") in ("0.4.0-alpha","0.5.0-alpha","0.6.0-pilot", "0.7.0-alpha") or "screening.json" in manifest:
         try:
             evidence_links(out, d, manifest, signals)
         except (
@@ -311,6 +311,9 @@ def focused(out, inputs):
         "mapping.json",
         "sweep.json",
         "patterns.json",
+        "extensions.json",
+        "approximate.json",
+        "fields.json",
         "library.json",
     ]
     available = [p for p in paths if (out / p).is_file()]
@@ -325,6 +328,23 @@ def focused(out, inputs):
         if out not in t.parents or not t.is_file() or sha(t) != h:
             raise ValueError("Missing or changed exhibit " + k)
     doc = json.loads((out / key).read_text())
+    if key=="fields.json":
+        from fields import compute
+        current = compute(Path(doc["source"]["scan"]))
+        # Tuples in private data structures are JSON arrays when persisted.
+        if inputs or doc != json.loads(json.dumps(current,allow_nan=False)):
+            raise ValueError("Field screening could not be reproduced")
+        return dict(files_checked=len(checks),records=len(doc["records"]),panels=len(doc["panel_matches"]))
+    if key=="approximate.json":
+        from approximate import compute
+        if inputs or doc != compute(Path(doc["source"]["scan"])):
+            raise ValueError("Approximate retrieval changed")
+        return dict(files_checked=len(checks), records=len(doc["records"]))
+    if key=="extensions.json":
+        from extensions import compute
+        if inputs or doc != compute(Path(doc["source"]["scan"]), len(doc["shuffled_packets"])):
+            raise ValueError("Extension replay differs")
+        return dict(files_checked=len(checks), records=len(doc["records"]))
     if key=="patterns.json":
         from patterns import check
         if inputs: raise ValueError("The pattern review checks original records automatically")
@@ -539,7 +559,7 @@ if __name__ == "__main__":
                     if a.reader:
                         from priorities import reader_report
 
-                        reader_report(obj, a.reader, ledger, run["gaps"], demo=demo)
+                        reader_report(obj, a.reader, ledger, run["gaps"], demo=demo, folder=path.parent)
                 elif a.brief or a.reader or a.export_ledger:
                     raise ValueError(
                         "Reader briefs need a version 2 review. Preserve the legacy file separately."

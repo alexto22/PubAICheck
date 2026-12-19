@@ -1,0 +1,4 @@
+# Preserve byte hashes for the skill manifest and frozen benchmark files on every host.
+* text=auto eol=lf
+*.png binary
+*.zip binary

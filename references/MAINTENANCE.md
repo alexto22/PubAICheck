@@ -11,6 +11,8 @@ python3.12 -m venv .venv
 
 The launchers default to `.venv/bin/python`. To use another interpreter, set `PUBPEERCHECK_PYTHON` to its absolute path. For a separate PDF environment, set `PUBPEERCHECK_REPORT_PYTHON` to an interpreter with openpyxl, Pillow, pypdfium2 and ReportLab. The PDF builder accepts three TrueType font paths via `fonts=`.
 
+On Windows, run `.venv\Scripts\python.exe -X utf8 scripts/doctor.py --tests` in the configured environment. The tests invoke the equivalent Python entry points for shell wrappers. If Rscript is unavailable, check the explicit coverage gaps. The synthetic report test uses system Arial on Windows and macOS.
+
 ## Upstream components
 
 Source snapshots retained with their own MIT licences under scripts/vendor. The adapter uses selected components. Installing other agent skills is unnecessary.

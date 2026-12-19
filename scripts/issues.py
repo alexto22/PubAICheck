@@ -142,6 +142,9 @@ def validate(path, digest, ledger, complete):
                     any(c["state"] == "demonstrated" for c in item["causes"]),
                     "A compatible explanation needs positive support. Otherwise use uncertain",
                 )
+            if q.get("challenge") or (complete and q["alternative_checked"] and q["evidence"]!="lead"):
+                from counterevidence import validate_check
+                validate_check(item,path.parent)
             if route(item) == "Main finding":
                 require(
                     all(

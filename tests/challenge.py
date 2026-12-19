@@ -2,6 +2,7 @@
 
 import json
 import random
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -87,7 +88,21 @@ def test(root):
         sum(h["details"]["n"] == 25 for h in rng),
     )
     print("Limitations", d["gaps"])
-    assert not d["gaps"] and not neg and len(yes) == 13
+    # The original whole-field checks must still succeed. The additional
+    # translation pass has an explicit gallery budget, even on this fixture.
+    region = d["coverage"]["vision"]["regional"]
+    assert region["pairs"] <= 24 and region["skipped"] > 0
+    expected = [{
+        "check": "regional translation", "source": "gallery",
+        "reason": f'{region["skipped"]} outside size or pair budget',
+    }]
+    if not shutil.which("Rscript"):
+        expected.append({
+            "check": "R RNG", "source": "reference streams",
+            "reason": "requires Rscript and at most 128 signed 32-bit seeds",
+        })
+    assert sorted(d["gaps"], key=lambda x: x["check"]) == sorted(expected, key=lambda x: x["check"])
+    assert not neg and len(yes) == 13
     assert len(rng) == len(streams) and all(
         "streams.csv" in h["locations"][0] and h["details"]["n"] == 25 for h in rng
     )

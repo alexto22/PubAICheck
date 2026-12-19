@@ -47,6 +47,7 @@
     "alternative_checked": false,
     "headline": "",
     "countercheck": "",
+    "challenge": null,
     "why": ""
   },
   "disposition": "unreviewed"

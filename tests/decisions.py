@@ -1,5 +1,6 @@
 """Prove that identical arithmetic can be routed differently by claim and evidence."""
 
+import sys
 import hashlib
 import json
 import subprocess
@@ -99,7 +100,7 @@ def test(root):
 
     def run(*args, ok=True):
         r = subprocess.run(
-            [ROOT / "scripts/check", out, *args], text=True, capture_output=True
+            [sys.executable, "-B", ROOT / "scripts/verify.py", out, *args], text=True, capture_output=True
         )
         assert (r.returncode == 0) == ok, (r.stderr, r.stdout)
         return json.loads(r.stdout)
@@ -115,7 +116,7 @@ def test(root):
             signals=[e],
             location="sheet 1",
             claim="fixture",
-            observation="comparison",
+            observation="Two reported dose values differ",
             verification="second calculation",
             limits="scope",
             resolution="original record",
@@ -137,7 +138,16 @@ def test(root):
             compatibility=compat,
             alternative_checked=level != "lead",
             why="direction of change",
-            countercheck="checked units",
+            countercheck="Converted the dose and compared both entries.",
+            challenge=dict(source="S1", locator="A2", method="manual",
+                           alternative="A unit conversion accounts for the difference.",
+                           test="Converted the recorded milligrams to micrograms.",
+                           expected="The values agree after conversion",
+                           observed={"compatible":"The two converted values agree",
+                                     "uncertain":"The second unit is missing",
+                                     "conflict":"A twofold difference remains"}[compat],
+                           disposition={"compatible":"supported","uncertain":"inconclusive",
+                                        "conflict":"contradicted"}[compat]) if level!="lead" else None,
         )
         for kind in ("fabrication", "falsification"):
             item[kind].update(

@@ -76,17 +76,17 @@ def fixture(p):
     h.sheet_state = "hidden"
     h["A1"] = "=1+2"
     w.save(p / "data.xlsx")
-    with (p / "numbers.csv").open("w") as f:
+    with (p / "numbers.csv").open("w", newline="") as f:
         r = random.Random(123)
         csv.writer(f).writerow([r.random() for i in range(17)])
-    with (p / "blank.csv").open("w") as f:
+    with (p / "blank.csv").open("w", newline="") as f:
         writer = csv.writer(f)
         writer.writerow(["Value"])
         for i, x in enumerate(z[:18]):
             if i == 9:
                 writer.writerow(["NA"])
             writer.writerow([x])
-    with (p / "pcg.csv").open("w") as f:
+    with (p / "pcg.csv").open("w", newline="") as f:
         csv.writer(f).writerows(
             [["Column"]] + [[x] for x in np.random.default_rng(7).uniform(size=20)]
         )

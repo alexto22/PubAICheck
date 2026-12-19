@@ -1,0 +1,334 @@
+﻿Panel,Metric,Measure,Scope,Tool,Count,Cases,Rate,Status
+01-papers,Known-case detection,After review of all 120 papers,reported series in actual workbooks,Candidate,115,120,95.8%,Measured
+01-papers,Known-case detection,After review of all 120 papers,reported series in actual workbooks,v0.6,77,120,64.2%,Measured
+01-papers,Known-case detection,After review of all 120 papers,reported series in actual workbooks,v0.5,76,120,63.3%,Measured
+01-papers,Known-case detection,After review of all 120 papers,reported series in actual workbooks,v0.4,14,120,11.7%,Measured
+01-papers,Known-case detection,After review of all 120 papers,reported series in actual workbooks,PubBug,8,120,6.7%,Measured
+01-papers,Known-case detection,After review of all 120 papers,reported series in actual workbooks,Observatory 27 seeds,14,120,11.7%,Measured
+01-papers,Known-case detection,After review of all 120 papers,reported series in actual workbooks,Observatory native,38,120,31.7%,Measured
+01-papers,Phase 1 validation,Original 60 plus 40 new papers,reported series in actual workbooks,Candidate,78,100,78.0%,Measured
+01-papers,Phase 1 validation,Original 60 plus 40 new papers,reported series in actual workbooks,v0.6,69,100,69.0%,Measured
+01-papers,Phase 1 validation,Original 60 plus 40 new papers,reported series in actual workbooks,v0.5,68,100,68.0%,Measured
+01-papers,Phase 1 validation,Original 60 plus 40 new papers,reported series in actual workbooks,v0.4,13,100,13.0%,Measured
+01-papers,Phase 1 validation,Original 60 plus 40 new papers,reported series in actual workbooks,PubBug,8,100,8.0%,Measured
+01-papers,Phase 1 validation,Original 60 plus 40 new papers,reported series in actual workbooks,Observatory 27 seeds,12,100,12.0%,Measured
+01-papers,Phase 1 validation,Original 60 plus 40 new papers,reported series in actual workbooks,Observatory native,34,100,34.0%,Measured
+01-papers,Blind discovery,First scan of the 40 new papers,reported series in actual workbooks,Candidate,24,40,60.0%,Measured
+01-papers,Blind discovery,First scan of the 40 new papers,reported series in actual workbooks,v0.6,20,40,50.0%,Measured
+01-papers,Blind discovery,First scan of the 40 new papers,reported series in actual workbooks,v0.5,20,40,50.0%,Measured
+01-papers,Blind discovery,First scan of the 40 new papers,reported series in actual workbooks,v0.4,5,40,12.5%,Measured
+01-papers,Blind discovery,First scan of the 40 new papers,reported series in actual workbooks,PubBug,4,40,10.0%,Measured
+01-papers,Blind discovery,First scan of the 40 new papers,reported series in actual workbooks,Observatory 27 seeds,5,40,12.5%,Measured
+01-papers,Blind discovery,First scan of the 40 new papers,reported series in actual workbooks,Observatory native,10,40,25.0%,Measured
+01-papers,Phase 2 validation,Reviewed 100 plus 20 unseen,reported series in actual workbooks,Candidate,105,120,87.5%,Measured
+01-papers,Phase 2 validation,Reviewed 100 plus 20 unseen,reported series in actual workbooks,v0.6,77,120,64.2%,Measured
+01-papers,Phase 2 validation,Reviewed 100 plus 20 unseen,reported series in actual workbooks,v0.5,76,120,63.3%,Measured
+01-papers,Phase 2 validation,Reviewed 100 plus 20 unseen,reported series in actual workbooks,v0.4,14,120,11.7%,Measured
+01-papers,Phase 2 validation,Reviewed 100 plus 20 unseen,reported series in actual workbooks,PubBug,8,120,6.7%,Measured
+01-papers,Phase 2 validation,Reviewed 100 plus 20 unseen,reported series in actual workbooks,Observatory 27 seeds,14,120,11.7%,Measured
+01-papers,Phase 2 validation,Reviewed 100 plus 20 unseen,reported series in actual workbooks,Observatory native,38,120,31.7%,Measured
+01-papers,Unseen examples,First scan of the final 20 only,reported series in actual workbooks,Candidate,10,20,50.0%,Measured
+01-papers,Unseen examples,First scan of the final 20 only,reported series in actual workbooks,v0.6,8,20,40.0%,Measured
+01-papers,Unseen examples,First scan of the final 20 only,reported series in actual workbooks,v0.5,8,20,40.0%,Measured
+01-papers,Unseen examples,First scan of the final 20 only,reported series in actual workbooks,v0.4,1,20,5.0%,Measured
+01-papers,Unseen examples,First scan of the final 20 only,reported series in actual workbooks,PubBug,0,20,0.0%,Measured
+01-papers,Unseen examples,First scan of the final 20 only,reported series in actual workbooks,Observatory 27 seeds,2,20,10.0%,Measured
+01-papers,Unseen examples,First scan of the final 20 only,reported series in actual workbooks,Observatory native,4,20,20.0%,Measured
+01-papers,Additional blind check,18 more papers from Blacklight,reported series in actual workbooks,Candidate,7,18,38.9%,Measured
+01-papers,Additional blind check,18 more papers from Blacklight,reported series in actual workbooks,v0.6,7,18,38.9%,Measured
+01-papers,Additional blind check,18 more papers from Blacklight,reported series in actual workbooks,v0.5,7,18,38.9%,Measured
+01-papers,Additional blind check,18 more papers from Blacklight,reported series in actual workbooks,v0.4,1,18,5.6%,Measured
+01-papers,Additional blind check,18 more papers from Blacklight,reported series in actual workbooks,PubBug,0,18,0.0%,Measured
+01-papers,Additional blind check,18 more papers from Blacklight,reported series in actual workbooks,Observatory 27 seeds,4,18,22.2%,Measured
+01-papers,Additional blind check,18 more papers from Blacklight,reported series in actual workbooks,Observatory native,7,18,38.9%,Measured
+01-papers,Same 18 after review,Development result only,reported series in actual workbooks,Candidate,10,18,55.6%,Measured
+01-papers,Same 18 after review,Development result only,reported series in actual workbooks,v0.6,7,18,38.9%,Measured
+01-papers,Same 18 after review,Development result only,reported series in actual workbooks,v0.5,7,18,38.9%,Measured
+01-papers,Same 18 after review,Development result only,reported series in actual workbooks,v0.4,1,18,5.6%,Measured
+01-papers,Same 18 after review,Development result only,reported series in actual workbooks,PubBug,0,18,0.0%,Measured
+01-papers,Same 18 after review,Development result only,reported series in actual workbooks,Observatory 27 seeds,4,18,22.2%,Measured
+01-papers,Same 18 after review,Development result only,reported series in actual workbooks,Observatory native,7,18,38.9%,Measured
+01-papers,Independent source,"First pass, reported sheet and seed",reported series in actual workbooks,Candidate,14,15,93.3%,Measured
+01-papers,Independent source,"First pass, reported sheet and seed",reported series in actual workbooks,v0.6,13,15,86.7%,Measured
+01-papers,Independent source,"First pass, reported sheet and seed",reported series in actual workbooks,v0.5,13,15,86.7%,Measured
+01-papers,Independent source,"First pass, reported sheet and seed",reported series in actual workbooks,v0.4,3,15,20.0%,Measured
+01-papers,Independent source,"First pass, reported sheet and seed",reported series in actual workbooks,PubBug,1,15,6.7%,Measured
+01-papers,Independent source,"First pass, reported sheet and seed",reported series in actual workbooks,Observatory 27 seeds,2,15,13.3%,Measured
+01-papers,Independent source,"First pass, reported sheet and seed",reported series in actual workbooks,Observatory native,8,15,53.3%,Measured
+01-papers,Same 15 after review,Includes rounded response check,reported series in actual workbooks,Candidate,15,15,100.0%,Measured
+01-papers,Same 15 after review,Includes rounded response check,reported series in actual workbooks,v0.6,13,15,86.7%,Measured
+01-papers,Same 15 after review,Includes rounded response check,reported series in actual workbooks,v0.5,13,15,86.7%,Measured
+01-papers,Same 15 after review,Includes rounded response check,reported series in actual workbooks,v0.4,3,15,20.0%,Measured
+01-papers,Same 15 after review,Includes rounded response check,reported series in actual workbooks,PubBug,1,15,6.7%,Measured
+01-papers,Same 15 after review,Includes rounded response check,reported series in actual workbooks,Observatory 27 seeds,2,15,13.3%,Measured
+01-papers,Same 15 after review,Includes rounded response check,reported series in actual workbooks,Observatory native,8,15,53.3%,Measured
+01-papers,Unverified-paper alert rate,"RNG alerts only, unknown status",unverified,Candidate,0,48,0.0%,Measured
+01-papers,Unverified-paper alert rate,"RNG alerts only, unknown status",unverified,v0.6,0,48,0.0%,Measured
+01-papers,Unverified-paper alert rate,"RNG alerts only, unknown status",unverified,v0.5,0,48,0.0%,Measured
+01-papers,Unverified-paper alert rate,"RNG alerts only, unknown status",unverified,v0.4,0,48,0.0%,Measured
+01-papers,Unverified-paper alert rate,"RNG alerts only, unknown status",unverified,PubBug,0,48,0.0%,Measured
+01-papers,Unverified-paper alert rate,"RNG alerts only, unknown status",unverified,Observatory 27 seeds,0,48,0.0%,Measured
+01-papers,Unverified-paper alert rate,"RNG alerts only, unknown status",unverified,Observatory native,0,48,0.0%,Measured
+01-papers,MATLAB,Current rerun of known papers,reported series in actual workbooks,Candidate,51,51,100.0%,Measured
+01-papers,MATLAB,Current rerun of known papers,reported series in actual workbooks,v0.6,35,51,68.6%,Measured
+01-papers,MATLAB,Current rerun of known papers,reported series in actual workbooks,v0.5,34,51,66.7%,Measured
+01-papers,MATLAB,Current rerun of known papers,reported series in actual workbooks,v0.4,0,51,0.0%,Measured
+01-papers,MATLAB,Current rerun of known papers,reported series in actual workbooks,PubBug,0,51,0.0%,Measured
+01-papers,MATLAB,Current rerun of known papers,reported series in actual workbooks,Observatory 27 seeds,0,51,0.0%,Measured
+01-papers,MATLAB,Current rerun of known papers,reported series in actual workbooks,Observatory native,5,51,9.8%,Measured
+01-papers,NumPy,Current rerun of known papers,reported series in actual workbooks,Candidate,43,43,100.0%,Measured
+01-papers,NumPy,Current rerun of known papers,reported series in actual workbooks,v0.6,31,43,72.1%,Measured
+01-papers,NumPy,Current rerun of known papers,reported series in actual workbooks,v0.5,31,43,72.1%,Measured
+01-papers,NumPy,Current rerun of known papers,reported series in actual workbooks,v0.4,12,43,27.9%,Measured
+01-papers,NumPy,Current rerun of known papers,reported series in actual workbooks,PubBug,7,43,16.3%,Measured
+01-papers,NumPy,Current rerun of known papers,reported series in actual workbooks,Observatory 27 seeds,14,43,32.6%,Measured
+01-papers,NumPy,Current rerun of known papers,reported series in actual workbooks,Observatory native,24,43,55.8%,Measured
+01-papers,R,Current rerun of known papers,reported series in actual workbooks,Candidate,18,22,81.8%,Measured
+01-papers,R,Current rerun of known papers,reported series in actual workbooks,v0.6,9,22,40.9%,Measured
+01-papers,R,Current rerun of known papers,reported series in actual workbooks,v0.5,9,22,40.9%,Measured
+01-papers,R,Current rerun of known papers,reported series in actual workbooks,v0.4,2,22,9.1%,Measured
+01-papers,R,Current rerun of known papers,reported series in actual workbooks,PubBug,0,22,0.0%,Measured
+01-papers,R,Current rerun of known papers,reported series in actual workbooks,Observatory 27 seeds,0,22,0.0%,Measured
+01-papers,R,Current rerun of known papers,reported series in actual workbooks,Observatory native,8,22,36.4%,Measured
+01-papers,Python,Current rerun of known papers,reported series in actual workbooks,Candidate,3,3,100.0%,Measured
+01-papers,Python,Current rerun of known papers,reported series in actual workbooks,v0.6,2,3,66.7%,Measured
+01-papers,Python,Current rerun of known papers,reported series in actual workbooks,v0.5,2,3,66.7%,Measured
+01-papers,Python,Current rerun of known papers,reported series in actual workbooks,v0.4,0,3,0.0%,Measured
+01-papers,Python,Current rerun of known papers,reported series in actual workbooks,PubBug,1,3,33.3%,Measured
+01-papers,Python,Current rerun of known papers,reported series in actual workbooks,Observatory 27 seeds,0,3,0.0%,Measured
+01-papers,Python,Current rerun of known papers,reported series in actual workbooks,Observatory native,1,3,33.3%,Measured
+01-papers,Java,Current rerun of known papers,reported series in actual workbooks,Candidate,0,1,0.0%,Measured
+01-papers,Java,Current rerun of known papers,reported series in actual workbooks,v0.6,0,1,0.0%,Measured
+01-papers,Java,Current rerun of known papers,reported series in actual workbooks,v0.5,0,1,0.0%,Measured
+01-papers,Java,Current rerun of known papers,reported series in actual workbooks,v0.4,0,1,0.0%,Measured
+01-papers,Java,Current rerun of known papers,reported series in actual workbooks,PubBug,0,1,0.0%,Measured
+01-papers,Java,Current rerun of known papers,reported series in actual workbooks,Observatory 27 seeds,0,1,0.0%,Measured
+01-papers,Java,Current rerun of known papers,reported series in actual workbooks,Observatory native,0,1,0.0%,Measured
+01-papers,Repeated or edited data,One location remains provisional,separate known cases,Candidate,5,6,83.3%,Measured
+01-papers,Repeated or edited data,One location remains provisional,separate known cases,v0.6,,,,No comparable result
+01-papers,Repeated or edited data,One location remains provisional,separate known cases,v0.5,,,,No comparable result
+01-papers,Repeated or edited data,One location remains provisional,separate known cases,v0.4,,,,No comparable result
+01-papers,Repeated or edited data,One location remains provisional,separate known cases,PubBug,,,,No comparable result
+01-papers,Repeated or edited data,One location remains provisional,separate known cases,Observatory 27 seeds,,,,No comparable result
+01-papers,Repeated or edited data,One location remains provisional,separate known cases,Observatory native,,,,No comparable result
+01-papers,Average included in a test,One paper with seven affected tests,separate known case,Candidate,1,1,100.0%,Measured
+01-papers,Average included in a test,One paper with seven affected tests,separate known case,v0.6,,,,No comparable result
+01-papers,Average included in a test,One paper with seven affected tests,separate known case,v0.5,,,,No comparable result
+01-papers,Average included in a test,One paper with seven affected tests,separate known case,v0.4,,,,No comparable result
+01-papers,Average included in a test,One paper with seven affected tests,separate known case,PubBug,,,,No comparable result
+01-papers,Average included in a test,One paper with seven affected tests,separate known case,Observatory 27 seeds,,,,No comparable result
+01-papers,Average included in a test,One paper with seven affected tests,separate known case,Observatory native,,,,No comparable result
+02-detection,Papers with a located pair,One documented pair is sufficient,papers with a documented pair,Candidate,49,65,75.4%,Measured
+02-detection,Papers with a located pair,One documented pair is sufficient,papers with a documented pair,v0.6,,,,No comparable result
+02-detection,Papers with a located pair,One documented pair is sufficient,papers with a documented pair,v0.5,,,,No comparable result
+02-detection,Papers with a located pair,One documented pair is sufficient,papers with a documented pair,v0.4,,,,No comparable result
+02-detection,Papers with a located pair,One documented pair is sufficient,papers with a documented pair,imagededup,,,,No comparable result
+02-detection,Papers with a located pair,One documented pair is sufficient,papers with a documented pair,ImageHash,,,,No comparable result
+02-detection,All documented pairs,Both locations must match,"whole figures, paired locations",Candidate,102,134,76.1%,Measured
+02-detection,All documented pairs,Both locations must match,"whole figures, paired locations",v0.6,,,,No comparable result
+02-detection,All documented pairs,Both locations must match,"whole figures, paired locations",v0.5,,,,No comparable result
+02-detection,All documented pairs,Both locations must match,"whole figures, paired locations",v0.4,,,,No comparable result
+02-detection,All documented pairs,Both locations must match,"whole figures, paired locations",imagededup,,,,No comparable result
+02-detection,All documented pairs,Both locations must match,"whole figures, paired locations",ImageHash,,,,No comparable result
+02-detection,Pairs in the first review group,Subset of the new image check,triage,Candidate,73,134,54.5%,Measured
+02-detection,Pairs in the first review group,Subset of the new image check,triage,v0.6,,,,No comparable result
+02-detection,Pairs in the first review group,Subset of the new image check,triage,v0.5,,,,No comparable result
+02-detection,Pairs in the first review group,Subset of the new image check,triage,v0.4,,,,No comparable result
+02-detection,Pairs in the first review group,Subset of the new image check,triage,imagededup,,,,No comparable result
+02-detection,Pairs in the first review group,Subset of the new image check,triage,ImageHash,,,,No comparable result
+02-detection,Identical image duplication,Both locations in whole figures,"whole figures, paired locations",Candidate,20,25,80.0%,Measured
+02-detection,Identical image duplication,Both locations in whole figures,"whole figures, paired locations",v0.6,,,,No comparable result
+02-detection,Identical image duplication,Both locations in whole figures,"whole figures, paired locations",v0.5,,,,No comparable result
+02-detection,Identical image duplication,Both locations in whole figures,"whole figures, paired locations",v0.4,,,,No comparable result
+02-detection,Identical image duplication,Both locations in whole figures,"whole figures, paired locations",imagededup,,,,No comparable result
+02-detection,Identical image duplication,Both locations in whole figures,"whole figures, paired locations",ImageHash,,,,No comparable result
+02-detection,Partial image duplication,Both locations in whole figures,"whole figures, paired locations",Candidate,57,72,79.2%,Measured
+02-detection,Partial image duplication,Both locations in whole figures,"whole figures, paired locations",v0.6,,,,No comparable result
+02-detection,Partial image duplication,Both locations in whole figures,"whole figures, paired locations",v0.5,,,,No comparable result
+02-detection,Partial image duplication,Both locations in whole figures,"whole figures, paired locations",v0.4,,,,No comparable result
+02-detection,Partial image duplication,Both locations in whole figures,"whole figures, paired locations",imagededup,,,,No comparable result
+02-detection,Partial image duplication,Both locations in whole figures,"whole figures, paired locations",ImageHash,,,,No comparable result
+02-detection,Transformed image duplication,Both locations in whole figures,"whole figures, paired locations",Candidate,10,12,83.3%,Measured
+02-detection,Transformed image duplication,Both locations in whole figures,"whole figures, paired locations",v0.6,,,,No comparable result
+02-detection,Transformed image duplication,Both locations in whole figures,"whole figures, paired locations",v0.5,,,,No comparable result
+02-detection,Transformed image duplication,Both locations in whole figures,"whole figures, paired locations",v0.4,,,,No comparable result
+02-detection,Transformed image duplication,Both locations in whole figures,"whole figures, paired locations",imagededup,,,,No comparable result
+02-detection,Transformed image duplication,Both locations in whole figures,"whole figures, paired locations",ImageHash,,,,No comparable result
+02-detection,Blot or band duplication,Both locations in whole figures,"whole figures, paired locations",Candidate,13,23,56.5%,Measured
+02-detection,Blot or band duplication,Both locations in whole figures,"whole figures, paired locations",v0.6,,,,No comparable result
+02-detection,Blot or band duplication,Both locations in whole figures,"whole figures, paired locations",v0.5,,,,No comparable result
+02-detection,Blot or band duplication,Both locations in whole figures,"whole figures, paired locations",v0.4,,,,No comparable result
+02-detection,Blot or band duplication,Both locations in whole figures,"whole figures, paired locations",imagededup,,,,No comparable result
+02-detection,Blot or band duplication,Both locations in whole figures,"whole figures, paired locations",ImageHash,,,,No comparable result
+02-detection,Repeated plotted data,Both locations in whole figures,"whole figures, paired locations",Candidate,2,2,100.0%,Measured
+02-detection,Repeated plotted data,Both locations in whole figures,"whole figures, paired locations",v0.6,,,,No comparable result
+02-detection,Repeated plotted data,Both locations in whole figures,"whole figures, paired locations",v0.5,,,,No comparable result
+02-detection,Repeated plotted data,Both locations in whole figures,"whole figures, paired locations",v0.4,,,,No comparable result
+02-detection,Repeated plotted data,Both locations in whole figures,"whole figures, paired locations",imagededup,,,,No comparable result
+02-detection,Repeated plotted data,Both locations in whole figures,"whole figures, paired locations",ImageHash,,,,No comparable result
+02-detection,First scan of the second set,Before changing the image check,"whole figures, paired locations",Candidate,17,54,31.5%,Measured
+02-detection,First scan of the second set,Before changing the image check,"whole figures, paired locations",v0.6,,,,No comparable result
+02-detection,First scan of the second set,Before changing the image check,"whole figures, paired locations",v0.5,,,,No comparable result
+02-detection,First scan of the second set,Before changing the image check,"whole figures, paired locations",v0.4,,,,No comparable result
+02-detection,First scan of the second set,Before changing the image check,"whole figures, paired locations",imagededup,,,,No comparable result
+02-detection,First scan of the second set,Before changing the image check,"whole figures, paired locations",ImageHash,,,,No comparable result
+02-detection,Fresh image cases · round 1,First scan before colour check,"whole figures, paired locations",Candidate,5,13,38.5%,Measured
+02-detection,Fresh image cases · round 1,First scan before colour check,"whole figures, paired locations",v0.6,,,,No comparable result
+02-detection,Fresh image cases · round 1,First scan before colour check,"whole figures, paired locations",v0.5,,,,No comparable result
+02-detection,Fresh image cases · round 1,First scan before colour check,"whole figures, paired locations",v0.4,,,,No comparable result
+02-detection,Fresh image cases · round 1,First scan before colour check,"whole figures, paired locations",imagededup,,,,No comparable result
+02-detection,Fresh image cases · round 1,First scan before colour check,"whole figures, paired locations",ImageHash,,,,No comparable result
+02-detection,Fresh image cases · round 2,First scan after colour check,"whole figures, paired locations",Candidate,4,8,50.0%,Measured
+02-detection,Fresh image cases · round 2,First scan after colour check,"whole figures, paired locations",v0.6,,,,No comparable result
+02-detection,Fresh image cases · round 2,First scan after colour check,"whole figures, paired locations",v0.5,,,,No comparable result
+02-detection,Fresh image cases · round 2,First scan after colour check,"whole figures, paired locations",v0.4,,,,No comparable result
+02-detection,Fresh image cases · round 2,First scan after colour check,"whole figures, paired locations",imagededup,,,,No comparable result
+02-detection,Fresh image cases · round 2,First scan after colour check,"whole figures, paired locations",ImageHash,,,,No comparable result
+02-detection,Fresh image cases · round 3,Separate first scan,"whole figures, paired locations",Candidate,6,11,54.5%,Measured
+02-detection,Fresh image cases · round 3,Separate first scan,"whole figures, paired locations",v0.6,,,,No comparable result
+02-detection,Fresh image cases · round 3,Separate first scan,"whole figures, paired locations",v0.5,,,,No comparable result
+02-detection,Fresh image cases · round 3,Separate first scan,"whole figures, paired locations",v0.4,,,,No comparable result
+02-detection,Fresh image cases · round 3,Separate first scan,"whole figures, paired locations",imagededup,,,,No comparable result
+02-detection,Fresh image cases · round 3,Separate first scan,"whole figures, paired locations",ImageHash,,,,No comparable result
+02-detection,Same preselected image pairs,All tools receive both crops,same real crops,Candidate,94,134,70.1%,Measured
+02-detection,Same preselected image pairs,All tools receive both crops,same real crops,v0.6,,,,No comparable result
+02-detection,Same preselected image pairs,All tools receive both crops,same real crops,v0.5,,,,No comparable result
+02-detection,Same preselected image pairs,All tools receive both crops,same real crops,v0.4,56,134,41.8%,Measured
+02-detection,Same preselected image pairs,All tools receive both crops,same real crops,imagededup,26,134,19.4%,Measured
+02-detection,Same preselected image pairs,All tools receive both crops,same real crops,ImageHash,64,134,47.8%,Measured
+02-detection,Random number generation (RNG),Synthetic series,fixed synthetic tests,Candidate,405,405,100.0%,Measured
+02-detection,Random number generation (RNG),Synthetic series,fixed synthetic tests,v0.6,405,405,100.0%,Measured
+02-detection,Random number generation (RNG),Synthetic series,fixed synthetic tests,v0.5,405,405,100.0%,Measured
+02-detection,Random number generation (RNG),Synthetic series,fixed synthetic tests,v0.4,167,405,41.2%,Measured
+02-detection,Random number generation (RNG),Synthetic series,fixed synthetic tests,PubBug,200,405,49.4%,Measured
+02-detection,Random number generation (RNG),Synthetic series,fixed synthetic tests,Observatory 27 seeds,389,405,96.0%,Measured
+02-detection,Random number generation (RNG),Synthetic series,fixed synthetic tests,Observatory native,,,,No comparable result
+02-detection,RNG with missing values,Synthetic series,fixed synthetic tests,Candidate,27,27,100.0%,Measured
+02-detection,RNG with missing values,Synthetic series,fixed synthetic tests,v0.6,27,27,100.0%,Measured
+02-detection,RNG with missing values,Synthetic series,fixed synthetic tests,v0.5,0,27,0.0%,Measured
+02-detection,RNG with missing values,Synthetic series,fixed synthetic tests,v0.4,0,27,0.0%,Measured
+02-detection,RNG with missing values,Synthetic series,fixed synthetic tests,PubBug,,,,No comparable result
+02-detection,RNG with missing values,Synthetic series,fixed synthetic tests,Observatory 27 seeds,,,,No comparable result
+02-detection,RNG with missing values,Synthetic series,fixed synthetic tests,Observatory native,,,,No comparable result
+02-detection,Mathematically transformed RNG,Synthetic series,fixed synthetic tests,Candidate,224,224,100.0%,Measured
+02-detection,Mathematically transformed RNG,Synthetic series,fixed synthetic tests,v0.6,224,224,100.0%,Measured
+02-detection,Mathematically transformed RNG,Synthetic series,fixed synthetic tests,v0.5,208,224,92.9%,Measured
+02-detection,Mathematically transformed RNG,Synthetic series,fixed synthetic tests,v0.4,72,224,32.1%,Measured
+02-detection,Mathematically transformed RNG,Synthetic series,fixed synthetic tests,PubBug,,,,No comparable result
+02-detection,Mathematically transformed RNG,Synthetic series,fixed synthetic tests,Observatory 27 seeds,,,,No comparable result
+02-detection,Mathematically transformed RNG,Synthetic series,fixed synthetic tests,Observatory native,,,,No comparable result
+02-detection,Embedded RNG,Synthetic series,fixed synthetic tests,Candidate,540,540,100.0%,Measured
+02-detection,Embedded RNG,Synthetic series,fixed synthetic tests,v0.6,540,540,100.0%,Measured
+02-detection,Embedded RNG,Synthetic series,fixed synthetic tests,v0.5,540,540,100.0%,Measured
+02-detection,Embedded RNG,Synthetic series,fixed synthetic tests,v0.4,0,540,0.0%,Measured
+02-detection,Embedded RNG,Synthetic series,fixed synthetic tests,PubBug,,,,No comparable result
+02-detection,Embedded RNG,Synthetic series,fixed synthetic tests,Observatory 27 seeds,,,,No comparable result
+02-detection,Embedded RNG,Synthetic series,fixed synthetic tests,Observatory native,,,,No comparable result
+02-detection,RNG with added noise,Synthetic series,fixed synthetic tests,Candidate,27,27,100.0%,Measured
+02-detection,RNG with added noise,Synthetic series,fixed synthetic tests,v0.6,0,27,0.0%,Measured
+02-detection,RNG with added noise,Synthetic series,fixed synthetic tests,v0.5,0,27,0.0%,Measured
+02-detection,RNG with added noise,Synthetic series,fixed synthetic tests,v0.4,0,27,0.0%,Measured
+02-detection,RNG with added noise,Synthetic series,fixed synthetic tests,PubBug,25,27,92.6%,Measured
+02-detection,RNG with added noise,Synthetic series,fixed synthetic tests,Observatory 27 seeds,0,27,0.0%,Measured
+02-detection,RNG with added noise,Synthetic series,fixed synthetic tests,Observatory native,,,,No comparable result
+02-detection,Identical image duplication,Synthetic pairs,fixed,Candidate,120,120,100.0%,Measured
+02-detection,Identical image duplication,Synthetic pairs,fixed,v0.6,120,120,100.0%,Measured
+02-detection,Identical image duplication,Synthetic pairs,fixed,v0.5,120,120,100.0%,Measured
+02-detection,Identical image duplication,Synthetic pairs,fixed,v0.4,120,120,100.0%,Measured
+02-detection,Identical image duplication,Synthetic pairs,fixed,imagededup,120,120,100.0%,Measured
+02-detection,Identical image duplication,Synthetic pairs,fixed,ImageHash,120,120,100.0%,Measured
+02-detection,Partial image duplication — sparse,Synthetic pairs,fixed,Candidate,58,60,96.7%,Measured
+02-detection,Partial image duplication — sparse,Synthetic pairs,fixed,v0.6,53,60,88.3%,Measured
+02-detection,Partial image duplication — sparse,Synthetic pairs,fixed,v0.5,53,60,88.3%,Measured
+02-detection,Partial image duplication — sparse,Synthetic pairs,fixed,v0.4,6,60,10.0%,Measured
+02-detection,Partial image duplication — sparse,Synthetic pairs,fixed,imagededup,,,,No comparable result
+02-detection,Partial image duplication — sparse,Synthetic pairs,fixed,ImageHash,,,,No comparable result
+02-detection,Partial image duplication — dense,Synthetic pairs,fixed,Candidate,60,60,100.0%,Measured
+02-detection,Partial image duplication — dense,Synthetic pairs,fixed,v0.6,60,60,100.0%,Measured
+02-detection,Partial image duplication — dense,Synthetic pairs,fixed,v0.5,60,60,100.0%,Measured
+02-detection,Partial image duplication — dense,Synthetic pairs,fixed,v0.4,60,60,100.0%,Measured
+02-detection,Partial image duplication — dense,Synthetic pairs,fixed,imagededup,,,,No comparable result
+02-detection,Partial image duplication — dense,Synthetic pairs,fixed,ImageHash,,,,No comparable result
+02-detection,Transformed image duplication,Synthetic pairs,fixed,Candidate,194,200,97.0%,Measured
+02-detection,Transformed image duplication,Synthetic pairs,fixed,v0.6,194,200,97.0%,Measured
+02-detection,Transformed image duplication,Synthetic pairs,fixed,v0.5,184,200,92.0%,Measured
+02-detection,Transformed image duplication,Synthetic pairs,fixed,v0.4,29,200,14.5%,Measured
+02-detection,Transformed image duplication,Synthetic pairs,fixed,imagededup,,,,No comparable result
+02-detection,Transformed image duplication,Synthetic pairs,fixed,ImageHash,,,,No comparable result
+03-false-positives,False RNG detection,Synthetic negatives,fixed,Candidate,0,81,0.0%,Measured
+03-false-positives,False RNG detection,Synthetic negatives,fixed,v0.6,0,81,0.0%,Measured
+03-false-positives,False RNG detection,Synthetic negatives,fixed,v0.5,0,81,0.0%,Measured
+03-false-positives,False RNG detection,Synthetic negatives,fixed,v0.4,0,81,0.0%,Measured
+03-false-positives,False RNG detection,Synthetic negatives,fixed,PubBug,0,81,0.0%,Measured
+03-false-positives,False RNG detection,Synthetic negatives,fixed,Observatory 27 seeds,0,81,0.0%,Measured
+03-false-positives,False RNG detection,Synthetic negatives,fixed,Observatory native,,,,No comparable result
+03-false-positives,False transformed RNG detection,Synthetic negatives,fixed,Candidate,0,72,0.0%,Measured
+03-false-positives,False transformed RNG detection,Synthetic negatives,fixed,v0.6,0,72,0.0%,Measured
+03-false-positives,False transformed RNG detection,Synthetic negatives,fixed,v0.5,0,72,0.0%,Measured
+03-false-positives,False transformed RNG detection,Synthetic negatives,fixed,v0.4,0,72,0.0%,Measured
+03-false-positives,False transformed RNG detection,Synthetic negatives,fixed,PubBug,,,,No comparable result
+03-false-positives,False transformed RNG detection,Synthetic negatives,fixed,Observatory 27 seeds,,,,No comparable result
+03-false-positives,False transformed RNG detection,Synthetic negatives,fixed,Observatory native,,,,No comparable result
+03-false-positives,False embedded RNG detection,Synthetic negatives,fixed,Candidate,0,540,0.0%,Measured
+03-false-positives,False embedded RNG detection,Synthetic negatives,fixed,v0.6,0,540,0.0%,Measured
+03-false-positives,False embedded RNG detection,Synthetic negatives,fixed,v0.5,0,540,0.0%,Measured
+03-false-positives,False embedded RNG detection,Synthetic negatives,fixed,v0.4,0,540,0.0%,Measured
+03-false-positives,False embedded RNG detection,Synthetic negatives,fixed,PubBug,,,,No comparable result
+03-false-positives,False embedded RNG detection,Synthetic negatives,fixed,Observatory 27 seeds,,,,No comparable result
+03-false-positives,False embedded RNG detection,Synthetic negatives,fixed,Observatory native,,,,No comparable result
+03-false-positives,Unrelated images,Synthetic negatives,fixed,Candidate,0,120,0.0%,Measured
+03-false-positives,Unrelated images,Synthetic negatives,fixed,v0.6,0,120,0.0%,Measured
+03-false-positives,Unrelated images,Synthetic negatives,fixed,v0.5,0,120,0.0%,Measured
+03-false-positives,Unrelated images,Synthetic negatives,fixed,v0.4,0,120,0.0%,Measured
+03-false-positives,Unrelated images,Synthetic negatives,fixed,imagededup,0,120,0.0%,Measured
+03-false-positives,Unrelated images,Synthetic negatives,fixed,ImageHash,1,120,0.8%,Measured
+03-false-positives,Shared graphical elements,Synthetic negatives,fixed,Candidate,1,160,0.6%,Measured
+03-false-positives,Shared graphical elements,Synthetic negatives,fixed,v0.6,1,160,0.6%,Measured
+03-false-positives,Shared graphical elements,Synthetic negatives,fixed,v0.5,155,160,96.9%,Measured
+03-false-positives,Shared graphical elements,Synthetic negatives,fixed,v0.4,155,160,96.9%,Measured
+03-false-positives,Shared graphical elements,Synthetic negatives,fixed,imagededup,128,160,80.0%,Measured
+03-false-positives,Shared graphical elements,Synthetic negatives,fixed,ImageHash,139,160,86.9%,Measured
+03-false-positives,Visually similar images,Synthetic negatives,fixed,Candidate,0,40,0.0%,Measured
+03-false-positives,Visually similar images,Synthetic negatives,fixed,v0.6,0,40,0.0%,Measured
+03-false-positives,Visually similar images,Synthetic negatives,fixed,v0.5,0,40,0.0%,Measured
+03-false-positives,Visually similar images,Synthetic negatives,fixed,v0.4,0,40,0.0%,Measured
+03-false-positives,Visually similar images,Synthetic negatives,fixed,imagededup,0,40,0.0%,Measured
+03-false-positives,Visually similar images,Synthetic negatives,fixed,ImageHash,1,40,2.5%,Measured
+03-false-positives,Alerts after correction,Same locations in updated figures,correction control,Candidate,1,18,5.6%,Measured
+03-false-positives,Alerts after correction,Same locations in updated figures,correction control,v0.6,,,,No comparable result
+03-false-positives,Alerts after correction,Same locations in updated figures,correction control,v0.5,,,,No comparable result
+03-false-positives,Alerts after correction,Same locations in updated figures,correction control,v0.4,,,,No comparable result
+03-false-positives,Alerts after correction,Same locations in updated figures,correction control,imagededup,,,,No comparable result
+03-false-positives,Alerts after correction,Same locations in updated figures,correction control,ImageHash,,,,No comparable result
+03-false-positives,First image review group,Higher priority leads only,unverified,Candidate,2,40,5.0%,Measured
+03-false-positives,First image review group,Higher priority leads only,unverified,v0.6,,,,No comparable result
+03-false-positives,First image review group,Higher priority leads only,unverified,v0.5,,,,No comparable result
+03-false-positives,First image review group,Higher priority leads only,unverified,v0.4,,,,No comparable result
+03-false-positives,First image review group,Higher priority leads only,unverified,imagededup,,,,No comparable result
+03-false-positives,First image review group,Higher priority leads only,unverified,ImageHash,,,,No comparable result
+03-false-positives,Image review requests,New image check alone,unverified,Candidate,18,40,45.0%,Measured
+03-false-positives,Image review requests,New image check alone,unverified,v0.6,,,,No comparable result
+03-false-positives,Image review requests,New image check alone,unverified,v0.5,,,,No comparable result
+03-false-positives,Image review requests,New image check alone,unverified,v0.4,,,,No comparable result
+03-false-positives,Image review requests,New image check alone,unverified,imagededup,,,,No comparable result
+03-false-positives,Image review requests,New image check alone,unverified,ImageHash,,,,No comparable result
+03-false-positives,Any image lead,Includes all legacy output,unverified,Candidate,36,40,90.0%,Measured
+03-false-positives,Any image lead,Includes all legacy output,unverified,v0.6,,,,No comparable result
+03-false-positives,Any image lead,Includes all legacy output,unverified,v0.5,,,,No comparable result
+03-false-positives,Any image lead,Includes all legacy output,unverified,v0.4,,,,No comparable result
+03-false-positives,Any image lead,Includes all legacy output,unverified,imagededup,,,,No comparable result
+03-false-positives,Any image lead,Includes all legacy output,unverified,ImageHash,,,,No comparable result
+03-false-positives,Repeated or edited data,After checking common patterns,unverified,Candidate,1,48,2.1%,Measured
+03-false-positives,Repeated or edited data,After checking common patterns,unverified,v0.6,,,,No comparable result
+03-false-positives,Repeated or edited data,After checking common patterns,unverified,v0.5,,,,No comparable result
+03-false-positives,Repeated or edited data,After checking common patterns,unverified,v0.4,,,,No comparable result
+03-false-positives,Repeated or edited data,After checking common patterns,unverified,PubBug,,,,No comparable result
+03-false-positives,Repeated or edited data,After checking common patterns,unverified,Observatory 27 seeds,,,,No comparable result
+03-false-positives,Repeated or edited data,After checking common patterns,unverified,Observatory native,,,,No comparable result
+03-false-positives,Sample-size discrepancies,Legend and workbook both supplied,unverified,Candidate,1,40,2.5%,Measured
+03-false-positives,Sample-size discrepancies,Legend and workbook both supplied,unverified,v0.6,,,,No comparable result
+03-false-positives,Sample-size discrepancies,Legend and workbook both supplied,unverified,v0.5,,,,No comparable result
+03-false-positives,Sample-size discrepancies,Legend and workbook both supplied,unverified,v0.4,,,,No comparable result
+03-false-positives,Sample-size discrepancies,Legend and workbook both supplied,unverified,PubBug,,,,No comparable result
+03-false-positives,Sample-size discrepancies,Legend and workbook both supplied,unverified,Observatory 27 seeds,,,,No comparable result
+03-false-positives,Sample-size discrepancies,Legend and workbook both supplied,unverified,Observatory native,,,,No comparable result

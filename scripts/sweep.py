@@ -31,7 +31,7 @@ def pinned(scan):
     audit = json.loads((scan / "audit.json").read_text())
     require_reader(audit)
     require(
-        audit.get("skill_version") in ("0.4.0-alpha", "0.5.0-alpha", "0.6.0-pilot", "0.7.0-alpha", "0.8.0-dev", "0.10.0-dev", "0.10.0-alpha"),
+        audit.get("skill_version") in ("0.4.0-alpha", "0.5.0-alpha", "0.6.0-pilot", "0.7.0-alpha", "0.8.0-dev", "0.10.0-dev", "0.10.0-alpha", "0.10.1-alpha"),
         "Use a verified release scan",
     )
     inputs = {k: v["sha256"] for k, v in audit["inputs"].items() if v.get("sha256")}

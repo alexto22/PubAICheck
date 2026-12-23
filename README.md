@@ -2,9 +2,9 @@
 
 **Check a scientific paper against its figures, spreadsheets and published source data.** PubAICheck is a local Codex skill that points reviewers to specific cells, image regions and calculations. Each finding needs a human check against the original material and study design.
 
-[Download v0.10.0-alpha](https://github.com/alexto22/PubpeerCheck/raw/main/releases/v0.10.0-alpha/PubAICheck-0.10.0-alpha.zip) · [SHA-256](releases/v0.10.0-alpha/SHA256SUMS.txt) · [Install](#install) · [Benchmarks](#benchmarks) · [Release notes](releases/v0.10.0-alpha/README.md)
+[Download v0.10.1-alpha](https://github.com/alexto22/PubAICheck/raw/main/releases/v0.10.1-alpha/PubAICheck-0.10.1-alpha.zip) · [SHA-256](releases/v0.10.1-alpha/SHA256SUMS.txt) · [Install](#install) · [Benchmarks](#benchmarks) · [Release notes](releases/v0.10.1-alpha/README.md)
 
-Formerly PubpeerCheck. The repository URL and the command `$pubpeercheck` stay the same. The project is independent of PubPeer.
+Formerly PubpeerCheck. Use `$pubaicheck` in Codex. The project is independent of PubPeer.
 
 ## What changed in v0.10
 
@@ -24,7 +24,7 @@ In the [synthetic demo](#try-the-demo), line 4 of `Synthetic results.txt` report
 
 ## Install
 
-Extract the ZIP and place the `pubpeercheck` folder in your Codex skills directory, usually `~/.codex/skills/`. For an upgrade, move the old folder aside first so obsolete files cannot carry over. From the new folder on macOS or Linux, run
+Extract the ZIP and place the `pubaicheck` folder in your Codex skills directory, usually `~/.codex/skills/`. When upgrading, move the old `pubpeercheck` folder outside the skills directory first. From the new folder on macOS or Linux, run
 
 ```sh
 python3.12 -m venv .venv
@@ -37,7 +37,7 @@ On Windows, use `py -3.12 -m venv .venv`, run both pip commands with `.venv\Scri
 
 Restart Codex and try this prompt with a paper and its released workbook.
 
-> Use $pubpeercheck to compare Figure 3 with the workbook. Show the exact cells and arithmetic. Check for legitimate reuse and explain which conclusions depend on these values.
+> Use $pubaicheck to compare Figure 3 with the workbook. Show the exact cells and arithmetic. Check for legitimate reuse and explain which conclusions depend on these values.
 
 ### Try the demo
 

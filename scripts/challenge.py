@@ -421,7 +421,7 @@ def main():
         )
         info.update(
             utc=datetime.now(timezone.utc).isoformat(),
-            version="0.10.0-alpha",
+            version="0.10.1-alpha",
             script=sha(Path(__file__)),
         )
         dst.mkdir(parents=True)

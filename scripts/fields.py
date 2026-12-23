@@ -22,7 +22,7 @@ def screen(audit, checkpoint=None):
     seq,coverage=field_read.collect(audit,copies,short,context,duplicates)
     embedded = []
     relationships = duplicates.finish()
-    if audit.get("skill_version") in ("0.8.0-dev", "0.10.0-dev", "0.10.0-alpha"):
+    if audit.get("skill_version") in ("0.8.0-dev", "0.10.0-dev", "0.10.0-alpha", "0.10.1-alpha"):
         import embedded_streams, field_groups
         tails, tail_scope = field_groups.shared_tails(seq)
         relationships["review"].extend(tails)
@@ -33,7 +33,7 @@ def screen(audit, checkpoint=None):
         if checkpoint is not None:
             checkpoint("stream screening", groups + embedded, tails)
     z,bank=field_series.search(seq) if seq else ([],{})
-    if audit.get("skill_version") in ("0.8.0-dev", "0.10.0-dev", "0.10.0-alpha"):
+    if audit.get("skill_version") in ("0.8.0-dev", "0.10.0-dev", "0.10.0-alpha", "0.10.1-alpha"):
         bank["embedded_streams"] = stream_scope
         bank["linked_groups"] = group_scope
         bank["shared_tails"] = tail_scope
@@ -73,7 +73,7 @@ def screen(audit, checkpoint=None):
         known.add(key)
         rest.append(r)
     records=list(distinct.values())+rest
-    if audit.get("skill_version") in ("0.8.0-dev", "0.10.0-dev", "0.10.0-alpha"):
+    if audit.get("skill_version") in ("0.8.0-dev", "0.10.0-dev", "0.10.0-alpha", "0.10.1-alpha"):
         import field_prefix
         more, short_scope = field_prefix.search(seq)
         bank["checked_prefixes"] = short_scope

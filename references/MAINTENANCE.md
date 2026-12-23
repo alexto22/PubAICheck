@@ -1,6 +1,6 @@
 # Maintenance and provenance
 
-Run these commands from the PubpeerCheck root directory with Python 3.12. If you already have a working environment, use its interpreter or create a separate environment in a new directory.
+Run these commands from the PubAICheck root directory with Python 3.12. If you already have a working environment, use its interpreter or create a separate environment in a new directory.
 
 ```sh
 python3.12 -m venv .venv
@@ -36,7 +36,7 @@ Keep new releases staged, review diffs and licences, rerun tests with new synthe
 
 `./scripts/doctor --tests` checks the package and runs the offline suites, including `reporting`, `screening`, `extraction`, `model` and `intake`. These use synthetic packets and simulated services. They exercise control cases, source positions, consistent IDs and the absence of code execution. Keep developer comparisons outside the runtime. Recheck fresh copies of both launchers and regenerated manifests before distribution.
 
-Run these commands from the PubpeerCheck root directory. Substitute your interpreter path if you chose a different environment.
+Run these commands from the PubAICheck root directory. Substitute your interpreter path if you chose a different environment.
 
 ```sh
 .venv/bin/python -B tests/acceptance.py
@@ -50,7 +50,7 @@ Each creates disposable synthetic inputs and outputs. For the first, second and 
 
 For historical reproducibility of the archived upstream checks only, obtain the pinned repositories above in a separate temporary environment. Copy PaperConan tests build_fixture.py and test_{grim,grim_e2e,block_value_duplication,row_relations,relations_tolerance,within_row_shared_fraction}.py and HoneyMeta tests test_{v16,v17,table_math,summary_tables,numbering}.py into a common tests directory. Place HoneyMeta's testdoc next to that directory and copy scripts/vendor/geng to the adjacent scripts directory. With pytest 9.2.0 and xlwt 1.3.0 available, put the skill's scripts/vendor on PYTHONPATH and run python -m pytest -q tests there. Review any new upstream code before execution. The 135 selected tests check the pinned table and reporting engines. They do not validate every upstream option.
 
-Run the remaining PubpeerCheck suites in the same isolated environment.
+Run the remaining PubAICheck suites in the same isolated environment.
 
 ```sh
 .venv/bin/python -B tests/relations.py
@@ -69,7 +69,7 @@ They cover a changed cell, legitimate unit transformations, rounded and segmente
 
 ## Local readiness check
 
-Run `./scripts/doctor` after installation or after moving PubpeerCheck. It checks dependencies, command loading and the package manifest without changing files. Run `./scripts/doctor --tests` to include all synthetic suites. The checks report dependency version differences. A matching digest verifies file contents against a trusted manifest but cannot authenticate its origin.
+Run `./scripts/doctor` after installation or after moving PubAICheck. It checks dependencies, command loading and the package manifest without changing files. Run `./scripts/doctor --tests` to include all synthetic suites. The checks report dependency version differences. A matching digest verifies file contents against a trusted manifest but cannot authenticate its origin.
 
 ## Test independent discovery and rechecking together
 

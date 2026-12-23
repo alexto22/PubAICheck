@@ -1,11 +1,11 @@
 ---
-name: pubpeercheck
+name: pubaicheck
 description: Examine scientific papers, figures, supplementary spreadsheets and reader-accessible source data for evidence of data fabrication, falsification, reuse, transformed measurements, generated numbers or contradictions with results. Use for scientific fraud detection, PubPeer-style comments, Blacklight-style seeded RNG checks, image duplication, gels, flow cytometry, microscopy and research integrity audits. Use for checking reported statistics, workbook formulas, shared fluctuations across curves, model evaluation in released Python code, and publication notices across a DOI or reference library. Exclude financial fraud and routine manuscript editing.
 ---
 
 # PubAICheck
 
-**v0.10.0-alpha** · Standalone alpha release. Independent benchmarks have yet to establish how often the skill misses real problems or flags harmless patterns. Verify each finding against the original evidence.
+**v0.10.1-alpha** · Standalone alpha release. Independent benchmarks have yet to establish how often the skill misses real problems or flags harmless patterns. Verify each finding against the original evidence.
 
 Read the [experimental screening rules](references/screening-rules.md) before interpreting short column matches, embedded stream checks or local image detail. Check the exchangeability assumption, actual sampled cells, comparison limits and competing explanations. An adjusted P value applies only to the specified order check. Keep interrupted checkpoints separate from verified results.
 
@@ -113,4 +113,4 @@ See [maintenance and tests](references/MAINTENANCE.md). Never claim access to a 
 
 ## Benchmark reports and releases
 
-For v0.7, use the [three-panel review](https://github.com/alexto22/PubpeerCheck/tree/main/benchmarks/v0.7). Preserve the [historical four-figure matrix](references/BENCHMARKS.md) separately. Keep the approved matrix, scoring rules, historical results and layout. Add new version columns and report exploratory tests separately. Run `python3 scripts/benchmark_matrix.py` before publishing. Keep this material out of blind reviews.
+For v0.7, use the [three-panel review](https://github.com/alexto22/PubAICheck/tree/main/benchmarks/v0.7). Preserve the [historical four-figure matrix](references/BENCHMARKS.md) separately. Keep the approved matrix, scoring rules, historical results and layout. Add new version columns and report exploratory tests separately. Run `python3 scripts/benchmark_matrix.py` before publishing. Keep this material out of blind reviews.

@@ -38,7 +38,7 @@ with TemporaryDirectory() as tmp:
     ledger = json.loads((out / "fields/fields.json").read_bytes())
     assert [x["formula_cell"] for x in ledger["formula_checks"]["review"]] == ["D2"]
     assert any(x["sheet"] == "Synthetic" and x["seed"] == 42 for x in ledger["records"])
-    assert json.loads((out / "audit/audit.json").read_bytes())["skill_version"] == "0.10.0-alpha"
+    assert json.loads((out / "audit/audit.json").read_bytes())["skill_version"] == "0.10.1-alpha"
     assert ledger["scope"]["checked_prefixes"]["confirming_checks"] > 0
     evidence_levels.check(out)
     index = out / evidence_levels.REPORT

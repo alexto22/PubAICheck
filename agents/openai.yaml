@@ -1,4 +1,4 @@
 interface:
   display_name: "PubAICheck"
   short_description: "Check what readers can verify from papers and released data"
-  default_prompt: "Use $pubpeercheck to check these claims using reader-accessible data only. Record testable claims before screening. Reproduce each comparison, check legitimate reuse and show material findings in a clear illustrated PDF."
+  default_prompt: "Use $pubaicheck to check these claims using reader-accessible data only. Record testable claims before screening. Reproduce each comparison, check legitimate reuse and show material findings in a clear illustrated PDF."

@@ -1,4 +1,4 @@
-# PubpeerCheck review framework
+# PubAICheck review framework
 
 ## Reader-only evidence
 

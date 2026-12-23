@@ -847,7 +847,7 @@ body{max-width:900px;margin:auto;padding:28px;color:#183148;font:16px/1.55 syste
 h1{line-height:1.14;margin:10px 0}h2{font-size:20px;line-height:1.3;margin:7px 0}p{margin:3px 0 9px}
 article{padding:21px 0;border-top:1px solid #c9d7dd}small,a,strong{color:#036764;font-weight:650}
 span{color:#8b5417}nav{margin:18px 0}
-</style><body><small>PUBPEERCHECK &nbsp; / &nbsp; SOURCE INVENTORY</small>
+</style><body><small>PUBAICHECK &nbsp; / &nbsp; SOURCE INVENTORY</small>
 <h1>Verify publication updates and access before screening</h1>
 <p>Notices may refer to another version or to a correction of a different paper. Inspect the direction, DOI and publisher record. Missing links do not establish a clean history.</p>
 <nav><a href="library.json">Lookup records</a> &nbsp; · &nbsp; <a href="plan.json">Draft batch plan</a></nav>"""

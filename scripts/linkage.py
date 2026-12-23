@@ -82,12 +82,15 @@ def model(x, y):
 
 class Linkage:
     def __init__(self, a):
+        from order_check import OrderCheck
+        self.order_check = OrderCheck(a)
         self.a = a
         self.short = {}
         self.affine = defaultdict(list)
         self.buckets = {}
         self.windows = {}
         self.text = {}
+        self.numbering = defaultdict(list)
         self.text_count = 0
         self.work = 0
         self.counts = a.cover["series comparison"] = dict(
@@ -107,7 +110,10 @@ class Linkage:
 
     def table(self, name, rows):
         c = self.counts
+        columns = []
         for axis, idx, start, x in spans(rows):
+            if axis == "column":
+                columns.append((idx, start, x))
             if c["numeric_values_indexed"] + len(x) > 1600000 or c["eligible"] >= 42000:
                 c["omitted"] += 1
                 continue
@@ -117,6 +123,17 @@ class Linkage:
             c["eligible"] += 1
             c["numeric_values_indexed"] += len(x)
             d = (name, axis, idx, start, x)
+            # Use the cell immediately above the entire numeric run. A nearby
+            # word beside one match could belong to another measurement.
+            if axis == "column":
+                header = self.text.get(name, {}).get((start - 1, idx), "")
+                if header.casefold() in {
+                    "rank", "sub-rank", "subrank", "sub rank", "index",
+                    "row number", "serial number", "row id", "no.", "s/n",
+                } and x[0] in (0, 1) and np.all(
+                    (x[1:] == x[0]) | (x[1:] == x[:-1] + 1) | (x[1:] == x[:-1])
+                ):
+                    self.numbering[name, idx].append((start, start + len(x), header))
             self.internal(d)
             normalized = x + 0.0
             key = blake2b(normalized.astype("<f8").tobytes(), digest_size=16).digest()
@@ -162,6 +179,7 @@ class Linkage:
                 c["emitted"] += 1
             c["omitted"] += max(0, len(prev) - 12)
             prev.append(d)
+        self.order_check.table(name, columns)
 
     def collect(self, test, key, orig, d):
         c = self.counts
@@ -307,6 +325,7 @@ class Linkage:
         for h in self.a.hits:
             if h["test"] not in (
                 "ordered series repeated",
+                "short ordered column match",
                 "series in reverse order",
                 "ordered block repeated",
                 "repeated block in a series",
@@ -319,6 +338,7 @@ class Linkage:
             ):
                 continue
             hints = []
+            numbering = []
             for loc in h["locations"][:16]:
                 if not isinstance(loc, str) or "!" not in loc:
                     continue
@@ -330,6 +350,15 @@ class Linkage:
                 except (KeyError, ValueError, TypeError, IndexError):
                     continue
                 cells = self.text[name]
+                if self.numbering.get((name, c)) and ":" in span:
+                    end, last_col = coordinate_to_tuple(span.split(":")[-1])
+                    for first, stop, header in self.numbering[name, c]:
+                        if c == last_col and first <= r <= end < stop:
+                            numbering.append(dict(
+                                header=header, cell=get_column_letter(c) + str(first - 1),
+                                location=loc,
+                            ))
+                            break
                 near = {}
                 for dr, dc in [(0, -k) for k in range(1, 21)] + [
                     (-k, 0) for k in range(1, 11)
@@ -341,3 +370,8 @@ class Linkage:
                     hints.append(dict(range=span, nearby=near))
             if hints:
                 h["details"]["nearby_text_unverified"] = hints
+            if numbering and len(numbering) == len(h["locations"]) and h["test"] in (
+                "ordered series repeated", "ordered block repeated", "repeated block in a series",
+                "short ordered column match",
+            ):
+                h["details"]["numbering_context"] = numbering

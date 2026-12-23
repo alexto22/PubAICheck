@@ -6,7 +6,7 @@ A numeric identifier is never itself evidence of a particular software package.
 """
 from functools import lru_cache
 from pathlib import Path
-import hashlib,os,shutil,subprocess,tempfile
+import hashlib,os,shutil,tempfile
 import numpy as np
 from scipy.special import ndtri
 from field_index import get_bank,sha,rmat,R_MODELS
@@ -31,14 +31,11 @@ def symbols(rows):
 
 def build(out,count=SIZE):
     assert 0<count<=SIZE
-    helper=Path(__file__).with_suffix('.R')
-    prog=subprocess.Popen(['Rscript','--vanilla',str(helper),str(count)],stdout=subprocess.PIPE)
-    try:
-        with out.open('wb')as f:
-            for a in range(0,count,4096):
-                n=min(count-a,4096)
-                data=prog.stdout.read(n*512*8)
-                if len(data)!=n*512*8:raise OSError('R reference stream incomplete')
+    from r_reference import blocks
+    helper = Path(__file__).with_suffix('.R')
+    with blocks(helper, count, 512, 4096, out.parent, portable=os.name == "nt") as stream:
+        with out.open("wb") as f:
+            for a, n, data in stream:
                 u=np.frombuffer(data,dtype='<f8').reshape(n,512)
                 codes=np.empty((n,64),np.uint64)
                 codes[:,:32]=symbols(u.reshape(-1,DISTANCE)).reshape(n,32)
@@ -50,9 +47,6 @@ def build(out,count=SIZE):
                     codes[:,start:start+16]=symbols(q.reshape(-1,DISTANCE)).reshape(n,16)
                 pp=(codes.ravel()<<CODE_BITS)|np.arange(a*64,(a+n)*64,dtype=np.uint64)
                 pp.astype('<u8',copy=False).tofile(f)
-        if prog.wait()!=0:raise OSError('R reference returned a nonzero status')
-    finally:
-        if prog.poll()is None:prog.kill();prog.wait()
     vals=np.memmap(out,dtype='<u8',mode='r+')
     vals.sort(kind='quicksort');vals.flush()
     del vals
@@ -60,7 +54,7 @@ def build(out,count=SIZE):
 @lru_cache(maxsize=1)
 def reference():
     bank=get_bank()
-    code=hashlib.sha256((bank.sig+sha(__file__)+sha(Path(__file__).with_suffix('.R'))).encode()).hexdigest()[:16]
+    code=hashlib.sha256((bank.sig+sha(Path(__file__).with_name("r_reference.py"))+sha(__file__)+sha(Path(__file__).with_suffix('.R'))).encode()).hexdigest()[:16]
     p=bank.home/('grid-'+code+'.u64')
     digest=p.with_suffix('.sha256')
     if not p.exists() or not digest.exists():

@@ -7,13 +7,15 @@ from collections import Counter
 from html import escape
 from statistics import fmean, pstdev
 
-from priorities import ORDER, label, short_context
+from priorities import ORDER, label, short_context, review_priority
+
+LEVELS = ("High-confidence match", "Suspicious lead", "Informational")
 
 HEAD = """<!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
-<title>PubpeerCheck · Evidence review</title>
+<title>PubAICheck · Evidence review</title>
 <style>
 :root{--ink:#142b40;--muted:#506376;--accent:#00675e;--line:#d5dfe5;--pale:#eef6f5;--amber:#7d4b12}
 *{box-sizing:border-box}body{margin:0 auto;padding:0 32px 50px;max-width:1160px;background:#fff;color:var(--ink);font:16px/1.48 system-ui,sans-serif;overflow-wrap:anywhere}
@@ -69,16 +71,21 @@ END = r"""
 const cards = Array.from(document.querySelectorAll('details.item'), el => [el,el.textContent.toLowerCase()]);
 const search=document.querySelector('#find'), select=document.querySelector('#filter');
 const buttons=Array.from(document.querySelectorAll('.tabs button'));
+const priority=document.querySelector('#priority');
 let chosen='';
 function show(){
  let count=0;
  const words=search.value.trim().toLowerCase().split(/\s+/);
  for(const [el,s] of cards){
-  el.hidden=(chosen && chosen!==el.dataset.kind)||(select.value!=='' && el.dataset.tier!==select.value)||words.some(w=>!s.includes(w));
+  const level=priority.value;
+  const outside=level==='focus' ? (!search.value.trim() && el.dataset.level==='2') :
+     (level!=='' && el.dataset.level!==level);
+  el.hidden=outside||(chosen && chosen!==el.dataset.kind)||(select.value!=='' && el.dataset.tier!==select.value)||words.some(w=>!s.includes(w));
   if(!el.hidden) count++;
  }
  const total=document.querySelector('#count');
  total.textContent=count+' of '+cards.length+(cards.length===1?' review group shown':' review groups shown');
+ if(priority.value==='focus' && search.value.trim())total.append(' · Searching all priorities');
  if(count>0 && search.value.trim()){
   const el=cards.find(([c])=>!c.hidden)[0];
   const row=Array.from(el.querySelectorAll('.row[id]')).find(v=>words.every(w=>v.textContent.toLowerCase().includes(w)));
@@ -92,8 +99,8 @@ function show(){
  buttons.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.kind===chosen)));
 }
 buttons.forEach(b=>b.onclick=()=>{chosen=b.dataset.kind;select.value='';show()});
-document.querySelector('#clear').onclick=()=>{chosen=search.value=select.value='';show();search.focus()};
-search.oninput=select.onchange=show;
+document.querySelector('#clear').onclick=()=>{chosen=search.value=select.value='';priority.value='focus';show();search.focus()};
+search.oninput=select.onchange=priority.onchange=show;
 function visit(){
  const id=location.hash.slice(1);
  if(!/^E[0-9]+$/.test(id))return;
@@ -101,7 +108,7 @@ function visit(){
  if(!node)return;
  const card=node.closest('details.item');
  if(!card)return;
- if(card.hidden){chosen=search.value=select.value='';show()}
+ if(card.hidden){chosen=search.value=select.value=priority.value='';show()}
  for(let el=node;el;el=el.parentElement)if(el.tagName==='DETAILS')el.open=true;
  requestAnimationFrame(()=>node.scrollIntoView({block:'start'}));
 }
@@ -271,6 +278,18 @@ def equation(a, offset, trend=None):
 def lead(h, screen):
     d = h["details"]
     parts = []
+    if h["test"] == "short ordered column match":
+        gap = d["skipped_position_1_based"]
+        positions = (f"Position {gap} differs." if gap else "Every position matches.")
+        return (
+            '<div class="value">Matched sequence · '
+            + e(", ".join(format(v, ".12g") for v in d["first_values"]))
+            + '</div><p>' + positions
+            + " The comparison uses the value frequencies in " + e(d["target_span"])
+            + f'. Raw P = {d["p"]:.4g}. Adjustment factor {d["comparisons"]:,}. '
+            + f'Additional overlapping checks in the technical record · {len(d["other_windows"])}.</p>'
+            + '<p>Review only. Time trends, ranks or common experimental design can invalidate the shuffle model.</p>'
+        )
     if "subset_index" in d:
         r = screen["interspersed"][d["subset_index"]]
         parts.append(
@@ -878,6 +897,15 @@ def scope(data, screen):
 
 
 def worklist(out, groups, lookup, data, screen, advice):
+    # Preserve queue.json and all IDs. A weak first member must never hide
+    # another lead grouped on the same sheet.
+    priorities = {key: review_priority(h) for key, h in lookup.items()}
+    groups = [
+        dict(g, ids=sorted(g["ids"], key=lambda key: priorities[key][0]))
+        for g in groups
+    ]
+    groups.sort(key=lambda g: priorities[g["ids"][0]][0])
+    levels = Counter(priorities[g["ids"][0]][0] for g in groups)
     types = Counter(category(lookup[g["ids"][0]]) for g in groups)
     parts = [
         HEAD,
@@ -907,7 +935,8 @@ def worklist(out, groups, lookup, data, screen, advice):
     parts.append("</section>")
     parts.append(scope(data, screen))
     parts.append(
-        '<main><div class="toolbar"><div class="tabs" role="group" aria-label="Filter by evidence type"><button data-kind="" aria-pressed="true">All groups</button>'
+        '<main><p>Priority reflects the strongest match in each group. Search includes informational groups by default. '
+        'Confidence applies to the match only.</p><div class="toolbar"><div class="tabs" role="group" aria-label="Filter by evidence type"><button data-kind="" aria-pressed="true">All types</button>'
     )
     for kind in (
         "Measurements",
@@ -926,7 +955,11 @@ def worklist(out, groups, lookup, data, screen, advice):
     )
     parts.extend(f'<option value="{i}">{e(v)}</option>' for i, v in enumerate(ORDER))
     parts.append(
-        '</select><button id="clear">Reset</button></div><div id="count" role="status"></div></div>'
+        '</select><select id="priority" aria-label="Review priority">'
+        f'<option value="focus">Review first ({levels[0]+levels[1]})</option>'
+        '<option value="">All priorities</option>'
+        + "".join(f'<option value="{i}">{v} ({levels[i]})</option>' for i,v in enumerate(LEVELS))
+        + '</select><button id="clear">Reset</button></div><div id="count" role="status"></div></div>'
     )
     for g in groups:
         h = lookup[g["ids"][0]]
@@ -935,12 +968,13 @@ def worklist(out, groups, lookup, data, screen, advice):
         if len(loc) > 2:
             names += f"  + {len(loc) - 2} more"
         n = len(g["ids"])
+        level, reason = priorities[h["id"]]
         parts.append(
-            f'<details class="item" data-tier="{ORDER.index(g["queue"])}" data-kind="{category(h)}" id="{e(h["id"])}"><summary><span class="summary">'
+            f'<details class="item" data-level="{level}" data-tier="{ORDER.index(g["queue"])}" data-kind="{category(h)}" id="{e(h["id"])}"><summary><span class="summary">'
         )
         parts.append(
             '<span class="eyebrow">'
-            + e(category(h))
+            + e(LEVELS[level] + " · " + category(h))
             + '</span><span class="id">'
             + e(h["id"])
             + (f" · {n} observations" if n > 1 else "")
@@ -948,18 +982,19 @@ def worklist(out, groups, lookup, data, screen, advice):
         )
         parts.append(
             '<span class="label">'
-            + e(g["first"])
+            + e(label(h))
             + '</span><span class="where">'
             + e(names)
             + "</span>"
         )
-        if g.get("nearby_text_unverified"):
+        if short_context(h):
             parts.append(
                 '<br><span class="cue">Check nearby labels · '
-                + e(g["nearby_text_unverified"])
+                + e(short_context(h))
                 + "</span>"
             )
         parts.append('</span></summary><div class="body">')
+        parts.append('<div class="value">' + e(reason) + '</div>')
         parts.append(
             '<div><a class="anchor" href="#'
             + e(h["id"])
@@ -982,6 +1017,7 @@ def worklist(out, groups, lookup, data, screen, advice):
             )
             for member in g["ids"]:
                 row = lookup[member]
+                member_level, why = priorities[member]
                 detail = short_context(row) or row["details"].get("rule", "")
                 anchor = ' id="' + e(member) + '"' if member != h["id"] else ""
                 parts.append(
@@ -994,6 +1030,7 @@ def worklist(out, groups, lookup, data, screen, advice):
                     + "</a> · "
                     + e(label(row))
                     + "</strong><br>"
+                    + e(LEVELS[member_level] + " · " + why) + "<br>"
                     + e(" · ".join(display_locations(row)))
                     + '<br><span class="cue">'
                     + e(detail)
@@ -1001,6 +1038,11 @@ def worklist(out, groups, lookup, data, screen, advice):
                 )
                 if member != h["id"]:
                     parts.append(lead(row, screen))
+                    if row.get("image"):
+                        parts.append('<img loading="lazy" alt="Image comparison" src="' + e(row["image"]) + '">')
+                    parts.append("<details><summary>Technical record · " + e(member)
+                                 + "</summary><pre>" + e(json.dumps(row, ensure_ascii=False, indent=2))
+                                 + "</pre></details>")
                 parts.append("</div>")
             parts.append("</details>")
         parts.append(

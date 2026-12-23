@@ -1,5 +1,15 @@
 # Match the reported measurements before interpreting a lead
 
+## Check short series on unused observations
+
+The field stage tests eligible nonmonotone spans of 6–96 cells. A reference lookup compares the shape of four to six values with a fixed grid of R, NumPy and Java statistical streams. The Java comparison follows [java.util.Random](https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/Random.html) for uniform and Gaussian draws. It requires no Java installation. R coverage requires Rscript.
+
+For 12–14 values the search uses two disjoint five-cell windows. For 15 or more values it uses two six-cell windows. A shorter series uses a single window. The last two or more cells can never nominate a match. Each proposal fixes a positive scale, location and tolerance on the lookup cells. At least two of the final cells must agree. Below ten observations, require additional support from a separate source range with disjoint draws from the same initializer. A scaled copy does not supply that support. At length 12 or greater one exception may be shown as a partial match. A withheld check within a known workbook is distinct from a new paper evaluation.
+
+Inspect `scope.checked_prefixes` in `fields.json` for the reference families and budgets. Corroboration limits, discarded neighbors, missing R coverage and omitted spans can reduce coverage. Read `training_cells`, `withheld_cells`, `withheld_matched` and `exception_cells` in a new record or in the existing record's `prefix_checks`. These checks retain earlier evidence and do not add duplicate alerts for the same source and alignment.
+
+Use `python scripts/evidence_levels.py /case/investigation` to check the numerical index against all six saved stage ledgers. Verify the stage outputs against the original sources separately. The index counts overlapping review leads. Never use that count as a paper-level score.
+
 Run the full driver with the original reader-visible workbooks and figure images. Use a fresh directory. The fields pass is also available separately.
 
 ```sh

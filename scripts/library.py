@@ -29,7 +29,7 @@ IDCONV = "https://pmc.ncbi.nlm.nih.gov/tools/idconv/api/v1/articles/"
 OAI = "https://pmc.ncbi.nlm.nih.gov/api/oai/v1/mh/"
 CROSS = "https://api.crossref.org/works/"
 EPMC = "https://www.ebi.ac.uk/europepmc/webservices/rest/"
-HEADERS = {"User-Agent": "PubpeerCheck/0.4.0 (local public bibliographic lookup)"}
+HEADERS = {"User-Agent": "PubAICheck/0.10.0 (local public bibliographic lookup)"}
 
 
 def identifier(raw):
@@ -543,7 +543,7 @@ class Lookup:
                 IDCONV
                 + "?ids="
                 + quote(preferred, safe="/")
-                + "&format=json&tool=PubpeerCheck"
+                + "&format=json&tool=PubAICheck"
             )
             attempt("PMC IDs", lambda: convert(json.loads(get(convert_url)), keys))
             if "PMC IDs" not in record["providers"] or "doi" not in keys:

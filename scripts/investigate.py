@@ -28,14 +28,25 @@ def main():
         with log.open("wb") as stream:
             return subprocess.run(cmd, stdout=stream, stderr=subprocess.STDOUT, env=env).returncode
 
+    def progress():
+        pending = root/"coverage.tmp"
+        pending.write_text(json.dumps(stages,indent=2),encoding="utf8")
+        pending.replace(root/"coverage.json")
+
     for stage in ("audit", "sweep", "patterns", "extensions", "approximate", "fields"):
         start = time.monotonic()
         out = root/stage
         args = [reader if stage=="audit" else root/"audit", "--out", out]
         if stage=="extensions":
             args += ["--trials", str(a.trials)]
-        entry = stages[stage] = {"state":"failed"}
+        entry = stages[stage] = {"state":"running"}
+        progress()
         rc = call(stage, args, root/(stage+".log"))
+        entry["seconds_to_output"] = time.monotonic()-start
+        if not rc:
+            entry["state"] = "awaiting verification"
+            progress()
+        entry["state"] = "failed"
         if not rc and not call("verify", [out], root/(stage+".check")):
             doc = json.loads((out/(stage+".json")).read_text(encoding="utf8"))
             scope = doc.get("scope", {})
@@ -65,11 +76,18 @@ def main():
                 entry["layout_warnings"] = sum(bool(r["details"].get("shared_layout_risk"))
                                                 for r in doc["signals"])
         entry["seconds_with_check"] = time.monotonic()-start
-        (root/"coverage.json").write_text(json.dumps(stages,indent=2),encoding="utf8")
+        progress()
         if stage=="audit" and entry["state"]=="failed":
             break
     if any(s["state"]=="failed" for s in stages.values()):
         sys.exit("Incomplete run. Inspect stage logs and coverage.json")
+    import evidence_levels
+    evidence_levels.save(root)
+    evidence_levels.check(root)
+    for name, info in stages["fields"]["limits"]["fields"]["scope"].items():
+        if isinstance(info, dict) and isinstance(info.get("omitted"), str):
+            print("Skipped field check", name, "-", info["omitted"])
+    print("Numerical evidence is indexed by stage in numerical-evidence.json.")
     print("Checks passed. Inspect coverage.json and separate ledgers before interpretation.")
 
 

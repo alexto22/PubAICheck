@@ -79,7 +79,7 @@ def build(out, runs, items, cols, rows, width):
     lead = [
         """<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'"><title>Visual index</title>
     <style>body{font:16px/1.45 system-ui;color:#183247;padding:2vw}main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,505px),1fr));gap:20px}a,small{color:#066761}img{width:100%;height:auto}article{border-top:1px solid #9fb4bd;padding:16px 0;overflow-wrap:anywhere}input{padding:10px;font:inherit;width:min(400px,85%);margin-bottom:20px}p{max-width:85ch}summary{cursor:pointer}span{font-size:13px}</style>
-    <small>PubpeerCheck &nbsp; / &nbsp; PRIVATE INDEX</small><h1>Which regions match?</h1>"""
+    <small>PubAICheck &nbsp; / &nbsp; PRIVATE INDEX</small><h1>Which regions match?</h1>"""
     ]
     lead.append(
         f'<p>{len(items)} image exhibits across {len(runs)} checked runs. Only alerts with a saved preview are shown. Click the image for the full exhibit. Confirm panel labels and compare the unmarked source. A preview cannot establish reuse.</p><input type="search" aria-label="Filter exhibits" placeholder="Find by file, run or ID"><main>'

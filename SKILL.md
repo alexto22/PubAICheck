@@ -3,9 +3,11 @@ name: pubpeercheck
 description: Examine scientific papers, figures, supplementary spreadsheets and reader-accessible source data for evidence of data fabrication, falsification, reuse, transformed measurements, generated numbers or contradictions with results. Use for scientific fraud detection, PubPeer-style comments, Blacklight-style seeded RNG checks, image duplication, gels, flow cytometry, microscopy and research integrity audits. Use for checking reported statistics, workbook formulas, shared fluctuations across curves, model evaluation in released Python code, and publication notices across a DOI or reference library. Exclude financial fraud and routine manuscript editing.
 ---
 
-# PubpeerCheck
+# PubAICheck
 
-**v0.7.0-alpha** · Independent benchmarks have yet to establish how often the skill misses real problems or flags harmless patterns. Verify each finding against the original evidence.
+**v0.10.0-alpha** · Standalone alpha release. Independent benchmarks have yet to establish how often the skill misses real problems or flags harmless patterns. Verify each finding against the original evidence.
+
+Read the [experimental screening rules](references/screening-rules.md) before interpreting short column matches, embedded stream checks or local image detail. Check the exchangeability assumption, actual sampled cells, comparison limits and competing explanations. An adjusted P value applies only to the specified order check. Keep interrupted checkpoints separate from verified results.
 
 This independent skill has no affiliation with PubPeer.
 
@@ -34,12 +36,15 @@ For an uninformed review, use a fresh context with an unannotated reader packet 
 
 Follow the [revised workflow](references/REVISED.md) for source-only replication, separate approximate screening, regional image checks and mandatory source-linked challenges before export.
 
+Read `numerical-evidence.json` after all six stages verify. Use its stage and zero-based index to open each original record. Report how many values the rule accounts for, the denominator, exceptions and untouched check cells. Keep fitted, partial, order-only and fluctuation evidence separate. A missing count must stay unknown. A fit within the recorded rounding tolerance does not prove that the underlying observations were generated. See [field screening](references/field-evaluation.md).
+
 After the access and pre-review steps above, use Python 3.12 from the isolated
 environment with scripts/requirements.txt. Keep the output outside the packet.
 
 ~~~sh
 python -X utf8 scripts/investigate.py /case/reader --out /case/investigation
 ~~~
+
 
 Read the [real-paper evaluation instructions](references/field-evaluation.md). Inspect the additional fields ledger before closing a case. Keep short, partial, provisional and fluctuation leads separate from exact value replay.
 
@@ -77,7 +82,8 @@ Run from the skill directory. If installation is uncertain run `./scripts/doctor
 - **Check transformed and grouped data.** In a broad numerical review, also run ./scripts/patterns /case/scan --out /case/patterns and ./scripts/check /case/patterns before consulting external reports. Follow the [rules for nonlinear predictions, short groups and fluctuations](references/DISCOVERY.md#check-positions-and-transformed-series-independently). Record the positions that set the model and those that test it. Do not promote rank agreement, a fitted triplet or filtered noise to a raw-value result. Skip this independent grid when the user limits the search.
 - A normal scan reads journal XML text and tables. Use `./scripts/jats ARTICLE --doi DOI --out NEW` for a separate index or explicit DOI verification. Check labels, footnotes and position against the displayed article. Never scan an extracted copy and its original together as independent evidence.
 - For an article, `--publication ID` records the declared identity. For a collection, freeze the complete roster with `./scripts/run --library EXPORT_OR_PUBLIC_IDS --out NEW`. The default is offline. Only use `--lookup` for public IDs, `--fetch-open` for eligible public XML in library mode, and `--references N` for a bounded cited-work check. Check notices in both directions and verify access, versions and eligibility before `./scripts/batch PLAN --out NEW --jobs 2`. Inspect inventory.html and preserve all unavailable entries. See the [example plan](assets/batch-example.json).
-- Start at worklist.html. Search by cell or evidence ID. Inspect matched groups, coverage, context, screening.json, audit.json and the originals. Check every signal in a group before making one decision. Nearby heading suggestions are unverified. Inspect direct measurements and cross-condition image matches before administrative repeats or digit patterns. Check masked and missing regions and cap warnings. Zero eligible pairs means the comparison did not run.
+- Start at worklist.html. The default view shows high-confidence matches and suspicious leads. Confidence refers to the observed relationship only. Select All priorities or search by cell or evidence ID to include informational groups. Check every signal in a group before making one decision. Nearby heading suggestions are unverified. Inspect matched groups, coverage, context, screening.json, audit.json and the originals. Check masked and missing regions and cap warnings. Zero eligible pairs means the comparison did not run.
+- After the fields pass, open fields/panels.html and expand Informational to check isolated marks on white backgrounds. Use fields.json for original coordinates, context exclusions and coverage limits. Inspect informational items before concluding a review, especially when ranks are outcomes or sparse features may be meaningful.
 - **Review in both directions.** Check which plotted result each source range could support. Also start from each consequential plot and find the supporting records. Verify printed order, headings, means, ranges, number of objects and sample IDs. Use ./scripts/map-groups with the [synthetic example](assets/groups-example.json) for a recorded label, row or unit comparison. Report ambiguity and preserve competing mappings. Check both a prefix and any excluded or repeated tail. A numerical identity alone cannot decide where the graph ended.
 - **Identifiers.** Check the original file for damaged subject or gene IDs. Verify date-like labels before opening a CSV in a spreadsheet. Check collisions, effect directions and the fields needed to identify each row.
 - **Numbers.** Use `./scripts/trace PLAN --file w=FILE --out NEW` to check named cells. For comparable curves, [compare fluctuations across all selected pairs](references/REPLAY.md#compare-fluctuations-across-curves-on-a-shared-axis) before interpreting a match. Reproduce source order, fit, every exception and denominators. For generated numbers give engine, seed, offset, transforms, rounding, search effort and a wrong-seed or shifted control. Ask whether the values were described as real measurements.

@@ -11,6 +11,7 @@ from openpyxl import Workbook
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 from null_workbooks import score
+import evidence_levels
 
 with TemporaryDirectory() as tmp:
     case = Path(tmp) / "0"
@@ -37,5 +38,18 @@ with TemporaryDirectory() as tmp:
     ledger = json.loads((out / "fields/fields.json").read_bytes())
     assert [x["formula_cell"] for x in ledger["formula_checks"]["review"]] == ["D2"]
     assert any(x["sheet"] == "Synthetic" and x["seed"] == 42 for x in ledger["records"])
-    assert json.loads((out / "audit/audit.json").read_bytes())["skill_version"] == "0.7.0-alpha"
+    assert json.loads((out / "audit/audit.json").read_bytes())["skill_version"] == "0.10.0-alpha"
+    assert ledger["scope"]["checked_prefixes"]["confirming_checks"] > 0
+    evidence_levels.check(out)
+    index = out / evidence_levels.REPORT
+    changes = json.loads(index.read_bytes())
+    assert changes["records"] and sum(changes["counts"].values()) == len(changes["records"])
+    changes["records"][0]["matched"] = 10**8
+    index.write_text(json.dumps(changes), encoding="utf-8")
+    try:
+        evidence_levels.check(out)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("Evidence tamper was accepted")
     print("PASS six stages, field evidence, summary-in-range and clean range, calibration count")

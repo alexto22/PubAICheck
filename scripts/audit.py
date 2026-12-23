@@ -1,4 +1,4 @@
-"""PubpeerCheck scientific integrity screening. Never modify input files."""
+"""PubAICheck scientific integrity screening. Never modify input files."""
 
 import argparse
 import csv
@@ -414,6 +414,7 @@ class Audit:
         replays = self.attempt(
             "generator discovery", "all series", self.discovery.finish
         )
+        self.attempt("short column matches", "tables", self.links.order_check.finish)
         self.attempt("nearby headers", "tables", self.links.annotate)
         self.cover["selection"] = dict(
             requested_files=len(files),
@@ -475,9 +476,12 @@ class Audit:
                     path,
                     "Source changed or unavailable. Discard dependent results and rerun",
                 )
+        from alert_context import partition
+        self.hits, observations = partition(self.hits, self.meta)
         data = dict(
+            observations=observations,
             version="2.0",
-            skill_version="0.7.0-alpha",
+            skill_version="0.10.0-alpha",
             utc=datetime.now(timezone.utc).isoformat(),
             args=vars(self.args),
             inputs=self.meta,

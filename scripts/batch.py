@@ -172,7 +172,7 @@ h1{letter-spacing:-.8px} small,a{color:#006865} main{overflow:auto}table{border-
 th{text-align:left;background:#edf2f3}td,th{vertical-align:top;padding:12px 10px;border-bottom:1px solid #d1dade}
 td:nth-child(2){min-width:240px;max-width:430px}td:nth-child(3){min-width:190px}td:nth-child(n+4){text-align:center}
 input{padding:9px;width:min(440px,90%);margin-bottom:20px;font:inherit}p{max-width:85ch}.err{color:#8d3b1d}</style>
-<small>PubpeerCheck &nbsp; / &nbsp; PRIVATE INVENTORY</small><h1>Which materials were screened?</h1>"""
+<small>PubAICheck &nbsp; / &nbsp; PRIVATE INVENTORY</small><h1>Which materials were screened?</h1>"""
     ]
     h.append(
         "<p>"

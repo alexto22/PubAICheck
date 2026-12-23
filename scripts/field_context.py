@@ -36,6 +36,22 @@ def summarize(pic):
         p['edges']=float(np.mean((b-a)>90))
     return p
 
+def surrounding_paper(pic, field, region):
+    """Fraction of the surrounding field that is near-white in every channel."""
+    x,y,u,v=field
+    l,t,r,b=region
+    if not (x<=l<r<=u and y<=t<b<=v):
+        return None
+    height,width=pic.shape[:2]
+    yy,xx=np.ogrid[:height,:width]
+    px=x+(xx+.5)*(u-x)/width
+    py=y+(yy+.5)*(v-y)/height
+    outside=(px<l)|(px>=r)|(py<t)|(py>=b)
+    if outside.mean()<.75:
+        return None
+    return float(np.mean(pic[outside].min(axis=1)>=245))
+
+
 def measure(a,b,h,fields):
     M=matrix(h)
     if M is None:return {}
@@ -296,7 +312,12 @@ def screen(hits,frames,inputs,scope):
                 z=h['fields']
                 if all(z):
                     pics=[memo.get(('pixel',p,tuple(b)))for p,b in zip(h['labels'],z)]
-                    if all(t is not None for t in pics):h['alignment']=measure(*pics,h,z)
+                    if all(t is not None for t in pics):
+                        h['alignment']=measure(*pics,h,z)
+                        if h['method']=='corresponding field detail':
+                            h['surrounding_paper']=[
+                                surrounding_paper(pic,field,region)
+                                for pic,field,region in zip(pics,z,h['regions'])]
                 h['words']=[fw.indicators(box or r,r,words.get(name,[]))for name,box,r in zip(h['labels'],z,h['regions'])]
                 h['sequence_context']=fw.sequence(words.get(h['labels'][0],[]))
                 h['reason']=attested(h,z)

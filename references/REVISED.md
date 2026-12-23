@@ -1,6 +1,6 @@
 # Keep approximate leads separate and require evidence before export
 
-The fifth stage of investigate.py screens for approximate matches. The sixth checks additional numerical patterns, tables and images. See [field screening](field-evaluation.md). Use the pinned environment. Set up Rscript before freezing a run if R coverage matters. Check the recorded engine status. New scans record v0.7.0-alpha. The verifier still accepts earlier supported scan versions. Identify builds by the package manifest and code hashes.
+The fifth stage of investigate.py screens for approximate matches. The sixth checks additional numerical patterns, tables and images. See [field screening](field-evaluation.md). Use the pinned environment. Set up Rscript before freezing a run if R coverage matters. Check the recorded engine status. New scans record v0.10.0-alpha. The verifier still accepts earlier supported scan versions. Identify builds by the package manifest and code hashes.
 
 ## Search visible values without changing exact grades
 

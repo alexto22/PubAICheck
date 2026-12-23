@@ -4,7 +4,7 @@ One rounded eight-point fit is an internal candidate only. Both blocks must
 intersect all their rounding intervals with the same reference initializer
 at nonoverlapping positions. Never treat a parameter search as a p value.
 """
-import os,hashlib,shutil,subprocess,tempfile
+import os,hashlib,shutil,tempfile
 from pathlib import Path
 from functools import lru_cache
 from collections import defaultdict
@@ -29,22 +29,18 @@ def symbols(rows):
         key=(key<<9)|(np.floor((theta+np.pi)*(512/(2*np.pi))).astype(np.uint64)&511)
     return key
 
-def build(out):
-    prog=subprocess.Popen(['Rscript','--vanilla',str(SCRIPT),str(SIZE)],stdout=subprocess.PIPE)
-    try:
+def build(out,count=SIZE):
+    from r_reference import blocks
+    if not 0<count<=SIZE:
+        raise ValueError("Invalid octet reference count")
+    with blocks(SCRIPT,count,96,16384,out.parent,portable=os.name=="nt") as stream:
         with out.open('wb')as f:
-            for a in range(0,SIZE,16384):
-                n=min(16384,SIZE-a)
-                data=prog.stdout.read(n*96*8)
-                if len(data)!=n*96*8:raise OSError('Reference output incomplete')
+            for a,n,data in stream:
                 v=np.frombuffer(data,dtype='<f8').reshape(n,96)
                 q=ndtri((np.floor(v[:,::2]*2**27)+v[:,1::2])*2**-27)
                 k=symbols(q.reshape(-1,8))
                 packed=(k<<BITS)|np.arange(a*WIDTH,(a+n)*WIDTH,dtype=np.uint64)
                 packed.astype('<u8',copy=False).tofile(f)
-        if prog.wait()!=0:raise OSError('R exited before completing references')
-    finally:
-        if prog.poll()is None:prog.kill();prog.wait()
     vals=np.memmap(out,dtype='<u8',mode='r+')
     vals.sort(kind='quicksort');vals.flush()
     del vals
@@ -53,6 +49,7 @@ def build(out):
 def reference():
     bank=get_bank()
     dep=Path(__file__).read_bytes().split(b'\ndef neighbours(')[0]
+    dep+=Path(__file__).with_name("r_reference.py").read_bytes()
     code=hashlib.sha256(dep+bank.sig.encode()+sha(SCRIPT).encode()).hexdigest()[:16]
     f=bank.home/('octet-'+code+'.u64');h=f.with_suffix('.sha256')
     if not f.exists()or not h.exists():

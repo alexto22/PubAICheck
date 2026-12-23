@@ -42,6 +42,7 @@ def tier(h):
             return 3
     if t in (
         "paired series rule",
+        "short ordered column match",
         "repeated block in a series",
         "RNG sequence candidate",
         "ordered RNG match",
@@ -83,6 +84,60 @@ def tier(h):
     return 1
 
 
+def shared_axis(h):
+    """Only recognize an axis if each whole column segment has its own label."""
+    if h["test"] not in ("ordered series repeated", "ordered block repeated",
+                         "short ordered column match", "repeated block in a series"):
+        return
+    labels = h["details"].get("nearby_text_unverified", [])
+    if len(labels)<2 or len(labels)!=len(h["locations"]):
+        return
+    names = []
+    for row, loc in zip(labels,h["locations"]):
+        span = row["range"]
+        match = re.fullmatch(r"([A-Z]+)(\d+):\1(\d+)",span)
+        if not match or not str(loc).endswith("!"+span):
+            return
+        col, start, end = match.groups()
+        if int(end)<=int(start):
+            return
+        name = str(row["nearby"].get(col+str(int(start)-1),"")).strip().casefold()
+        if not re.fullmatch(r"(time|wavelength|frequency|distance)(?:\s*\((?:s|ms|min|h|nm|hz|khz|mm|cm)\))?",name):
+            return
+        names.append(name)
+    if len(set(names))==1:
+        return names[0]
+
+
+def review_priority(h):
+    """Display priority only. Never change the saved queue or a review decision."""
+    d = h["details"]
+    test = h["test"]
+    if "replay_index" in d and d.get("grade") == "replay":
+        return 0, "Generator replay matched. Check declared simulation and how the values were used."
+    if test == "identical display plane" and tier(h) != 3:
+        return 0, "Identical display pixels. Check for a shared source or a repeated export."
+    if d.get("numbering_context"):
+        cells = dict.fromkeys(f"{r['header']} ({r['cell']})" for r in d["numbering_context"])
+        return 2, "Numbering under " + ", ".join(cells) + ". Check whether ranks are outcomes."
+    if test == "table / identical_after_rounding":
+        return 2, "Values coincide after rounding. Check original precision and expected variation."
+    if test == "table / missing_last_digits":
+        return 2, "Check instrument resolution, rounding and export precision before interpreting absent digits."
+    axis = shared_axis(h)
+    if axis:
+        return 2, "Both ranges are labelled " + axis + ". Check whether these are shared measurement coordinates."
+    if test == "short ordered column match":
+        return 1, d["assumption"]
+    if test == "table / digit_distribution":
+        return 2, "Descriptive digit counts only."
+    if test in ("image registration", "within-image registration") and d.get("shared_layout_risk"):
+        return 2, "Weak support away from shared graphics. Check labels, axes and acquisition noise."
+    if tier(h) == 3:
+        return 2, "Possible document structure or small display element."
+    return 1, "Check the source and plausible explanations before reporting."
+
+
 def label(h):
     kind = h["test"]
     d = h["details"]
@@ -117,6 +172,9 @@ def label(h):
         if d["intercept"]:
             s += f" and an offset of {d['intercept']:.9g}"
         return s
+    if kind == "short ordered column match":
+        precision = "stored values" if d["decimal_places"] is None else f'{d["decimal_places"]} decimal places'
+        return f'{d["matched"]} of {d["n"]} in order at {precision} · adjusted P = {d["adjusted_p"]:.3g}'
     if kind == "repeated block in a series":
         return f"{d['n']} values repeated in the same {d['axis']}"
     if kind in ("ordered series repeated", "ordered block repeated"):
@@ -212,6 +270,7 @@ def range_pair(h):
         "ordered series repeated",
         "ordered block repeated",
         "paired series rule",
+        "short ordered column match",
         "curve / shared fluctuations",
         "series in reverse order",
     ):

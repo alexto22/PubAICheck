@@ -13,6 +13,8 @@ import field_registration
 import field_edges
 import field_correspondence as fc
 import lane_detail
+import field_detail
+import field_routes
 from read_series import sha
 
 
@@ -25,6 +27,10 @@ def panels(inputs):
     frames={};strata=[];narrow=[];textures=[]
     scope['correspondence']=fc.empty()
     images=[];hits=[];views=[];strips=[];locals_=[];parts={};plots=[]
+    scope["local_detail"] = field_detail.empty()
+    proposals = []
+    routes = []
+    scope["regional_detail"] = field_routes.empty()
     for name in sorted(inputs):
         path=Path(name)
         if path.suffix.lower() not in ('.jpg','.jpeg','.png','.tiff','.tif','.bmp','.webp'):continue
@@ -59,6 +65,8 @@ def panels(inputs):
             textures.extend(fc.extract(a,name,frames[name],scope['correspondence']))
             strata.extend(lane_detail.collect(a,name,scope['band_scan']['strips'].get(name,[]),scope['object_strips']))
             narrow.extend(field_edges.screen(a,name,boxes,scope['edge_overlap']))
+            proposals.extend(field_detail.extract(a,name,frames[name],scope["local_detail"]))
+            routes.append(field_routes.extract(a,name,frames[name],scope["regional_detail"]))
             del a,desc
         except Exception as exc:
             scope['gaps'].append([name,str(exc)[:180]])
@@ -116,6 +124,11 @@ def panels(inputs):
     kept=field_context.screen(final,frames,inputs,scope)
     import field_fluorescence
     field_fluorescence.recheck(kept,scope)
+    additional = field_detail.search(proposals,scope["local_detail"])
+    additional.extend(field_routes.search(routes,scope["regional_detail"]))
+    field_detail.merge(kept,additional,scope)
+    if scope["regional_detail"]["omitted"]:
+        scope["gaps"].append(["regional detail","Check regional_detail for proposal and alignment limits."])
     for name in frames:
         if sha(Path(name))!=inputs[name]:raise ValueError('Figure changed while scanning')
     return kept,scope

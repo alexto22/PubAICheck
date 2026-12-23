@@ -85,7 +85,7 @@ aside{background:#fff3df;padding:14px;border-left:4px solid #a50} details{border
 summary{cursor:pointer}pre{font-size:13px;white-space:pre-wrap;background:#f2f6f9;padding:10px}img{width:100%}
 button{background:#e2efee;border:1px solid #adcac7;color:#164343;padding:6px 10px;margin:2px 4px 3px 0;border-radius:5px;cursor:pointer}
 button:hover,button:focus{background:#cde4e0}input{margin-top:12px;padding:12px;width:95%;font:inherit}b{color:#00776c}p{max-width:88ch}</style>
-<header><small>PubpeerCheck &nbsp; / &nbsp; LOCAL REVIEW</small><h1>Evidence queue</h1>"""
+<header><small>PubAICheck &nbsp; / &nbsp; LOCAL REVIEW</small><h1>Evidence queue</h1>"""
     sections = [
         head,
         total + "</header>",

@@ -9,6 +9,8 @@ PubAICheck is a Codex skill that combines **computational detection and AI audit
 
 ## How we built it
 
+(The only human written notes) I have idea what codex does. "Swarm persistent" is how I built it.
+
 PubAICheck draws on [open-source tools and review practices](#credits) from the research integrity community. Codex wrote the software and ran the tests under a researcher’s direction. Much of the weekly token budget went into investigating individual misses and false alarms, then testing whether a change helped on other papers.
 
 ## How PubAICheck finds hidden patterns

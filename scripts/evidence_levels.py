@@ -39,7 +39,7 @@ def classify(kind, n, matched, *, stage="", exceptions=None):
     if label in {"ordering only", "monotone order", "rank only", "rank agreement"}:
         return ORDER
     if any(term in label for term in ("fluctuation", "filtered", "map difference",
-                                      "replicate contrast", "repeated shape", "detrended")):
+                                      "replicate contrast", "local affine profile", "repeated shape", "detrended")):
         return PROFILE
     if stage in ("approximate", "extensions") or label in {
             "approximate only", "paired resemblance", "rounded response fit",

@@ -180,6 +180,18 @@ class Linkage:
             c["omitted"] += max(0, len(prev) - 12)
             prev.append(d)
         self.order_check.table(name, columns)
+        from compact_reuse import search
+        scope=self.a.cover.setdefault('compact patches',dict(tested=0,large_sheets=0,truncated=False))
+        for ranges,values,shape in search(rows,scope):
+            self.a.hit("ordered block repeated",[name+"!"+r for r in ranges],
+                dict(n=len(values),occurrences=2,distinct=len(set(values)),shape=shape,
+                     first_values=values[:8],axes=['rectangle']*2,
+                     check="Exact compact match. Check shared controls and source formulas."))
+
+        import fragment_copy
+        partial_scope=self.a.cover.setdefault('near copies',dict(tested=0,emitted=0,skipped=0,limited=False))
+        for ranges,info in fragment_copy.search(rows,partial_scope):
+            self.a.hit("ordered block repeated",[name+"!"+r for r in ranges],info)
 
     def collect(self, test, key, orig, d):
         c = self.counts

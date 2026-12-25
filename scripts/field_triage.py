@@ -62,6 +62,8 @@ def panel_worklist(matches):
 
 
 def rank(item):
+    if item.get("time_signal"):
+        return {"priority":"first","review_reasons":[item["reason"]]}
     props=item.get('context_profiles',[])
     diagnostics=item.get('alignment',{})
     reason=[]

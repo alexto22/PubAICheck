@@ -481,7 +481,7 @@ class Audit:
         data = dict(
             observations=observations,
             version="2.0",
-            skill_version="0.10.1-alpha",
+            skill_version="0.11.0-dev",
             utc=datetime.now(timezone.utc).isoformat(),
             args=vars(self.args),
             inputs=self.meta,

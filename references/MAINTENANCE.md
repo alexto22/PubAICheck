@@ -76,3 +76,14 @@ Run `./scripts/doctor` after installation or after moving PubAICheck. It checks 
 The 0.5 package adds tests/replays.py, tests/public_figures.py, tests/ledgers.py, tests/streams.py, tests/calibration.py, tests/sweeps.py and tests/patterns.py to the earlier suites. They exercise short fragments, transformed series, decoy grids, hard negatives, explicit group mapping, graphic geometry, image controls, independent checks and changes made after sealing. The published reference check compares all 25 rounded entries of a [documented normal sample](https://www.mathworks.com/help/matlab/ref/double.randn.html). See [practice](PRACTICE.md) for project and method credits. No version of MATLAB is required or identified.
 
 Before changing a detector, run the same locked inputs and rejection tests with the old and new versions. Score by independent case and correct source location. Separate leads from confirmed numerical matches and interpretation. Include ordinary procedures such as plotting jitter and known simulations. Report control outcomes, unavailable engines, runtime, coverage caps and losses. Freeze results and file hashes before reading the withheld key. Never recycle a newly explained miss into the independent score. Any study benchmark, source material, private label or adjudication file belongs outside the distributable skill.
+
+## AI review workflow
+
+The v0.13 release retains the 0.11.0-dev scan identifier for compatibility with the tested verification rules. Identify the release by MANIFEST.json and its file hashes. A coverage snapshot describes review work separately from the detector manifest. The following public instructions informed the workflow. They are design references only. No additional scanner, model, network call, posting or automatic second opinion is enabled.
+
+- [PaperConan](https://github.com/zixixr/paperconan/blob/main/skills/paperconan/SKILL.md) informed asset accounting and separation of human or AI discoveries from detector records.
+- [Academic Integrity Skill](https://github.com/1anj/academic-integrity-skill/blob/main/SKILL.md) informed assay checks and correction planning.
+- [Geng Skills](https://github.com/HoneyMeta/geng-skills/blob/main/SKILL.md) informed direct visual inspection, statistical interpretation and reference verification.
+- [PubBug](https://github.com/dnncha/pubbug/blob/main/.agents/skills/pubbug-peer-audit-loop/SKILL.md) informed comparison provenance and regression review.
+- [Audit Science](https://github.com/marcusbuffett/science-audit/blob/main/AGENTS.md) informed the independent challenge procedure only. Its companion remains excluded.
+- [Academic Integrity Hunter](https://github.com/NeoSpecies/AcademicIntegrityHunter/blob/main/SKILL.md) informed the review of rounding and digit signals. No aggregate suspicion score is used.

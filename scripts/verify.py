@@ -116,7 +116,7 @@ def evidence_links(out, data, manifest, signals):
     if Counter(x for g in q for x in g["ids"]) != Counter(signals.keys()):
         raise ValueError("Queue does not cover each signal exactly once")
     screening = json.loads((out / "screening.json").read_text())
-    if "replays" in screening or data.get("skill_version") in ("0.5.0-alpha","0.6.0-pilot", "0.7.0-alpha", "0.8.0-dev", "0.10.0-dev", "0.10.0-alpha", "0.10.1-alpha"):
+    if "replays" in screening or data.get("skill_version") in ("0.5.0-alpha","0.6.0-pilot", "0.7.0-alpha", "0.8.0-dev", "0.10.0-dev", "0.10.0-alpha", "0.10.1-alpha", "0.11.0-dev"):
         from attest import validate
         validate(data,screening,signals)
     for section in ("text", "formulas", "profiles", "model"):
@@ -235,7 +235,7 @@ def verify(out, complete=False, issues=None):
     signals = {x["id"]: x for x in d["signals"]}
     if len(signals) != len(d["signals"]):
         errors.append("Duplicate signal IDs")
-    if d.get("skill_version") in ("0.4.0-alpha","0.5.0-alpha","0.6.0-pilot", "0.7.0-alpha", "0.8.0-dev", "0.10.0-dev", "0.10.0-alpha", "0.10.1-alpha") or "screening.json" in manifest:
+    if d.get("skill_version") in ("0.4.0-alpha","0.5.0-alpha","0.6.0-pilot", "0.7.0-alpha", "0.8.0-dev", "0.10.0-dev", "0.10.0-alpha", "0.10.1-alpha", "0.11.0-dev") or "screening.json" in manifest:
         try:
             evidence_links(out, d, manifest, signals)
         except (

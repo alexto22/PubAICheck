@@ -53,18 +53,60 @@ def recheck(kept,scope):
     @lru_cache(maxsize=2)
     def load(k):
         with Image.open(k)as im:return np.asarray(im.convert('RGB'))
-    rest=[];n=0
+    rest=[];n=0;small=0
     for h in scope['context']:
         evidence=confirm(h,load) if n<120 else None
+        if not evidence and small<60 and h.get("anchors",0)>=12 and h.get("detail",0)>=.92 and h.get("signal",0)>=.985:
+            evidence=small_repeat(h,load)
+            small+=1
         if h.get('anchors',0)>=28 and h.get('fine',0)>=.5:n+=1
         if not evidence:rest.append(h);continue
         h['initial_deferral']=h.pop('reason')
         h['interior_channels']=evidence
         h['review_group']=1+max((j.get('review_group',0)for j in kept),default=0)
         kept.append(h)
-    load.cache_clear()
+    import field_time
     scope['triage']['channel_promotions']=len(scope['context'])-len(rest)
+    scope['triage']['small_checked']=small
+    if small>=60:scope.setdefault('gaps',[]).append(['small repeats','Candidate limit reached'])
     scope['triage']['channel_limit']=n>=120
     scope['triage']['review']=len(kept)
     scope['triage']['field_pairs']+=scope['triage']['channel_promotions']
     scope['context']=rest
+    field_time.recheck(kept,scope,load)
+    load.cache_clear()
+
+
+def small_repeat(h,load):
+    """Verify a disjoint single-channel patch against displaced alignments."""
+    if h.get('method')!='distributed texture' or h.get('reason')!='No two distinct bounded fields identified':return
+    if h['labels'][0]!=h['labels'][1] or h.get('anchors',0)<12:return
+    if h.get('detail',0)<.92 or h.get('signal',0)<.985:return
+    r,s=h['regions']
+    if iou(r,s)>0 or any(not 24<=n<=96 for l,t,u,v in (r,s) for n in (u-l,v-t)):return
+    M=matrix(h)
+    if M is None or np.linalg.norm(M[:2,:2]-np.eye(2))>.12:return
+    im=load(h['labels'][0])
+    a,b=[im[t:v,l:u] for l,t,u,v in (r,s)]
+    if any(z.size==0 or z.mean()>58 for z in (a,b)):return
+    tm=np.linalg.inv(crop_to_box(s,*b.shape[:2][::-1]))@M@crop_to_box(r,*a.shape[:2][::-1])
+    a=cv.warpAffine(a,tm[:2],b.shape[:2][::-1])
+    ch=int(a.std((0,1)).argmax())
+    for z in (a,b):
+        dev=z.std((0,1))
+        if dev[ch]<18 or np.delete(dev,ch).max()>.4*dev[ch]:return
+    mask=(np.ptp(a,2)>20)|(np.ptp(b,2)>20)
+    mask[:3]=mask[-3:]=False
+    mask[:,:3]=mask[:,-3:]=False
+    if mask.sum()<300:return
+    x,y=[z[:,:,ch].astype(np.float32) for z in (a,b)]
+    def corr(x,y):
+        if min(x[mask].std(),y[mask].std())<3:return 0.
+        return float(np.corrcoef(x[mask],y[mask])[0,1])
+    raw=corr(x,y)
+    if raw<.985:return
+    x,y=[z-cv.GaussianBlur(z,(0,0),1.4) for z in (x,y)]
+    fine=corr(x,y)
+    shifted=max(corr(x,np.roll(y,i,j)) for i in (-2,2) for j in (0,1))
+    if fine>=.91 and fine-shifted>.18:
+        return dict(channel=ch,active_pixels=int(mask.sum()),raw=raw,fine=fine,shifted=shifted)

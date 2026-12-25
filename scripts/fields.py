@@ -22,7 +22,7 @@ def screen(audit, checkpoint=None):
     seq,coverage=field_read.collect(audit,copies,short,context,duplicates)
     embedded = []
     relationships = duplicates.finish()
-    if audit.get("skill_version") in ("0.8.0-dev", "0.10.0-dev", "0.10.0-alpha", "0.10.1-alpha"):
+    if audit.get("skill_version") in ("0.8.0-dev", "0.10.0-dev", "0.10.0-alpha", "0.10.1-alpha", "0.11.0-dev"):
         import embedded_streams, field_groups
         tails, tail_scope = field_groups.shared_tails(seq)
         relationships["review"].extend(tails)
@@ -33,10 +33,12 @@ def screen(audit, checkpoint=None):
         if checkpoint is not None:
             checkpoint("stream screening", groups + embedded, tails)
     z,bank=field_series.search(seq) if seq else ([],{})
-    if audit.get("skill_version") in ("0.8.0-dev", "0.10.0-dev", "0.10.0-alpha", "0.10.1-alpha"):
+    if audit.get("skill_version") in ("0.8.0-dev", "0.10.0-dev", "0.10.0-alpha", "0.10.1-alpha", "0.11.0-dev"):
         bank["embedded_streams"] = stream_scope
         bank["linked_groups"] = group_scope
         bank["shared_tails"] = tail_scope
+    import field_reordered
+    reordered,bank["reordered_batches"]=field_reordered.search(seq)
     batches,segments=field_segments.search(seq) if seq else ([],{})
     z.extend(batches)
     bank["separate_groups"]=segments
@@ -54,6 +56,7 @@ def screen(audit, checkpoint=None):
             bank[label]=dict(omitted=str(exc)[:180])
     linked,bank['gapped_blocks']=field_fragments.gaps(seq,z+prof)
     prof.extend(linked)
+    prof.extend(reordered)
     short_hits,bank['short_pairs']=field_pairs.search(short)
     prof.extend(short_hits)
     neighbours,bank['short_families']=field_adjacent.search(short)
@@ -73,7 +76,7 @@ def screen(audit, checkpoint=None):
         known.add(key)
         rest.append(r)
     records=list(distinct.values())+rest
-    if audit.get("skill_version") in ("0.8.0-dev", "0.10.0-dev", "0.10.0-alpha", "0.10.1-alpha"):
+    if audit.get("skill_version") in ("0.8.0-dev", "0.10.0-dev", "0.10.0-alpha", "0.10.1-alpha", "0.11.0-dev"):
         import field_prefix
         more, short_scope = field_prefix.search(seq)
         bank["checked_prefixes"] = short_scope
@@ -106,6 +109,14 @@ def screen(audit, checkpoint=None):
                 records.append(r)
             else:
                 prior.setdefault("group_checks", []).append(r)
+    if audit.get("skill_version")=="0.11.0-dev":
+        import local_windows
+        windows,bank["local_windows"]=local_windows.search(seq)
+        known={(r.get("source"),r.get("sheet"),r.get("cells"),r.get("model"),r.get("seed")) for r in records}
+        records.extend(r for r in windows if (r["source"],r["sheet"],r["cells"],r["model"],r["seed"]) not in known)
+    import field_related
+    extra,bank["related_series"]=field_related.search(seq,records)
+    records.extend(extra)
     if checkpoint is not None:
         checkpoint("numerical screening", records, relationships["review"])
     hits,images=panels(inputs)

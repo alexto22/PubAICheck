@@ -1,89 +1,123 @@
 # PubAICheck
 
-**Check a scientific paper against its figures, spreadsheets and published source data.** PubAICheck is a local Codex skill that points reviewers to specific cells, image regions and calculations. Each finding needs a human check against the original material and study design.
+PubAICheck is a Codex skill that combines **computational detection and AI auditing** to check scientific papers against their figures and published source data.
 
-[Download v0.10.1-alpha](https://github.com/alexto22/PubAICheck/raw/main/releases/v0.10.1-alpha/PubAICheck-0.10.1-alpha.zip) · [SHA-256](releases/v0.10.1-alpha/SHA256SUMS.txt) · [Install](#install) · [Benchmarks](#benchmarks) · [Release notes](releases/v0.10.1-alpha/README.md)
+- **For a large collection**, run the computational checks alone. Use the flagged cells, image regions and statistical discrepancies to decide which papers warrant a closer look.
+- **For one paper**, use both. Codex reviews the original material independently, then compares its observations with the scan. For example, the software can show that two panels share an image. The AI review checks whether the authors described a shared control.
 
-Formerly PubpeerCheck. Use `$pubaicheck` in Codex. The project is independent of PubPeer.
+[Download v0.13.0-alpha](https://github.com/alexto22/PubAICheck/releases/download/v0.13.0-alpha/PubAICheck-0.13.0-alpha.zip) · [Install and try it](#install-and-try-it) · [Methods](#how-pubaicheck-finds-hidden-patterns) · [Benchmarks](#benchmarks) · [Limitations](#limitations)
 
-## What changed in v0.10
+## How we built it
 
-In a replay against v0.7, PubAICheck found 16 more short sequences and 28 more edited sequences in synthetic data. It eliminated 76 alerts across three groups of synthetic controls and retained every previously detected target in the scored comparison. The two versions found the same verified targets in real papers.
+PubAICheck draws on [open-source tools and review practices](#credits) from the research integrity community. Codex wrote the software and ran the tests under a researcher’s direction. Much of the weekly token budget went into investigating individual misses and false alarms, then testing whether a change helped on other papers.
 
-These cases informed development. Performance on new papers remains unknown.
+## How PubAICheck finds hidden patterns
 
-## What you can check
+Many of the reference errors involve random-number generators (RNGs). PubAICheck combines several searches for patterns that survive changes to spreadsheet values.
 
-- **Images** — Locate matching regions after cropping, rotation or reflection. Inspect shared labels and scale bars before interpreting a match.
-- **Numbers** — Trace repeated values, transformed series and matches to seeded random generators back to their cells.
-- **Reported results** — Recalculate statistics, inspect spreadsheet formulas and compare reported values with source data.
+| Method | What it lets us find |
+| --- | --- |
+| **Generator coverage** | The [PubBug scanner](https://github.com/dnncha/pubbug/blob/d3794ba9145d27d4a5f65c9d13db6306aff1401d/src/lib/forensics/supplement.ts) we tested checks NumPy’s legacy normal and uniform draws and Python’s uniform draws. PubAICheck also checks R, newer NumPy generators and MATLAB-compatible normal draws. [Audit Science](https://github.com/marcusbuffett/science-audit/blob/6d42d389aeefb50b8745a056ef9b52bcaf88a88b/batch_scanner/detectors/source_data_forensics.py) covers these major families too. |
+| **Search depth** | PubBug’s column check tries the first five starting positions. PubAICheck can search much deeper. For example, its curve check searches 524,288 draws from one default MATLAB-compatible sequence. |
+| **Processed data** | PubAICheck tests whether scaling and rounding explain the recorded values. For curves, it can also isolate small fluctuations around a trend and check whether the same pattern continues in data it set aside. |
 
-### A finding you can reproduce
-
-In the [synthetic demo](#try-the-demo), line 4 of `Synthetic results.txt` reports a two-sided *t*(10) = 2.10 with *P* < 0.05. PubAICheck recalculates **P = 0.0621**. Even allowing for rounding, the range is 0.0616–0.0626. Open finding E00013 to check the calculation and the original sentence together.
-
-## Install
-
-Extract the ZIP and place the `pubaicheck` folder in your Codex skills directory, usually `~/.codex/skills/`. When upgrading, move the old `pubpeercheck` folder outside the skills directory first. From the new folder on macOS or Linux, run
-
-```sh
-python3.12 -m venv .venv
-.venv/bin/python -m pip install -r scripts/requirements.txt
-.venv/bin/python -m pip install reportlab
-./scripts/doctor
-```
-
-On Windows, use `py -3.12 -m venv .venv`, run both pip commands with `.venv\Scripts\python.exe` and check the installation with `.venv\Scripts\python.exe -X utf8 scripts/doctor.py`. Rscript is optional for R reference streams. See [runtime and font settings](references/MAINTENANCE.md).
-
-Restart Codex and try this prompt with a paper and its released workbook.
-
-> Use $pubaicheck to compare Figure 3 with the workbook. Show the exact cells and arithmetic. Check for legitimate reuse and explain which conclusions depend on these values.
-
-### Try the demo
-
-From the installed folder, choose a fresh output directory.
-
-```sh
-./scripts/run --demo --out ./demo-review
-./scripts/check ./demo-review/scan
-```
-
-Open `demo-review/scan/worklist.html`. For a full review, keep the input files separate from the output folder. See the [review workflow](references/SCREENING.md) and [evidence checks](references/REPLAY.md).
+**An example from the earlier v0.10 benchmark.** In one curve, the match began more than 62,000 draws into a generator’s output. [PubAICheck’s curve check](scripts/field_curves.py) used the first 204 values to fit the pattern, kept that fit fixed and verified it in **four out of four** later sections. Neither Audit Science nor PubBug matched this target in the tested runs. This is evidence of matching fluctuations. It does not establish an exact reconstruction of the original values.
 
 ## Benchmarks
 
-[Download the scores](benchmarks/v0.10/Scores.csv) · [Read the methods and limitations](benchmarks/v0.10/README.md) · [Explore the 11 historical sets](benchmarks/RELEASES.md)
-
-We scored 54 of 85 measurements across 52 categories. A dash means the score was unavailable or outside the tool’s scope. Shading includes ties, even when every tool scored zero. Compare tools only where their targets and denominators match.
+**PubAICheck v0.13 located 141/179 verified errors (78.77%)** on previously reviewed papers, up from 132/179 (73.74%) for the internal v0.12 baseline. The scanner found six additional image pairs and six additional numerical errors. Three earlier numerical matches missed the verification deadline. These scores exclude AI review.
 
 ### A · Real papers
 
-The 120-paper collection includes 80 known cases, 20 previously exposed discovery cases and 20 unverified papers. A1 and A2 count distinct verified targets. A2 replays a reconstructed selection. A3 counts papers that raised an alert. Its 100% alert rate cannot establish a false-positive rate.
+![Real-paper scores by target type and source](benchmarks/v0.13/A.png)
 
-![Both versions detected 314 of 478 known targets and 16 of 24 discovery targets. Both flagged all 20 unverified papers.](benchmarks/v0.10/A.png)
+We randomly retained 40 papers from earlier Blacklight and Metascience Observatory lists and added 20 retractions and 20 corrections from *Nature Communications*. We verified errors in 51 of 80 papers. The 40 notice papers supplied 33 of the 179 scored errors. Each verified error counts once. Tools cover different subsets, so compare denominators alongside percentages. A2 uses previously seen replacements despite its historical label.
 
-### B · Image detection
+### How timeouts affected the scores
 
-The synthetic tests require correct localization. Both versions missed all 40 background duplications. We lacked verified locations for duplicate pairs in the real image packets.
+**The benchmark allowed 600 seconds per paper.** Workbooks and follow-up image checks shared that time. Only findings verified before the deadline earned credit. We kept all scored targets in the denominator and retained earlier verified results from incomplete runs.
 
-![Image detection by transformation, with unavailable real-paper scores shown as dashes](benchmarks/v0.10/B.png)
+- **A1 numerical errors.** Two papers ran out of time during verification. Three targets credited in v0.12 lost credit. The published A1 total includes those misses.
+- **D1 real seeded sequences.** A third paper timed out. Recovery fell from 11/11 (100%) to 9/11 (81.82%). The synthetic result stayed at 874/874 (100%). D1 overlaps A1 and uses its own scoring rule. Do not add the losses together.
+- **A3 alerts.** Seven of 20 papers had incomplete coverage. Both papers without alerts timed out. The change from 20/20 to 18/20 alerts cannot establish a reduction in false alarms.
 
-### C · Numerical detection
+### B · What AI review added
 
-Detection rose from 24/40 to 40/40 for short synthetic sequences and from 12/40 to 40/40 for edited sequences. Both versions missed all eight sample-size inflation cases. The two scored real-data rows reuse targets from A.
+In a separate v0.13 review of 30 previously missed targets across 13 papers, Astra Medium and Terra Medium each located **2/30 (6.67%)**. They found different targets. Astra located image overlaps. Terra investigated scanner leads for two numerical sequences. Neither match established how the original data were generated. [AI pilot and follow-up methods](benchmarks/v0.13/README.md#b--ai-review)
 
-![Numerical tests for generated sequences, data duplication, formulas and reported statistics](benchmarks/v0.10/C.png)
+<details>
+<summary><strong>C · Image detection</strong></summary>
 
-### D · False alarms
+![Image detection](benchmarks/v0.13/C.png)
 
-Lower is better. Alerts fell from 8/8 to 0/8 for shared numerical patterns, from 8/8 to 0/8 for short coincidences and from 60/60 to 0/60 for clean workbooks. Both versions flagged one of 40 shared scale bars.
+</details>
 
-![False alarms on synthetic controls, including shared graphics and numerical coincidences](benchmarks/v0.10/D.png)
+<details>
+<summary><strong>D · Numerical detection</strong></summary>
 
-## Interpretation
+![Numerical detection](benchmarks/v0.13/D.png)
 
-An alert is a lead. Shared controls, rounding and documented reuse can explain a match. Check the evidence, report missing coverage and avoid inferring intent. A quiet scan cannot establish that a paper is error-free.
+</details>
 
-## Third-party code
+<details>
+<summary><strong>E · False alarms</strong></summary>
 
-The bundled components retain their MIT licences and attribution. See [PaperConan](scripts/vendor/paperconan/LICENSE), [HoneyMeta Geng](scripts/vendor/geng/LICENSE), [Academic Integrity Skill](scripts/vendor/integrity/LICENSE) and [PubBug](scripts/vendor/pubbug/LICENSE). The [maintenance notes](references/MAINTENANCE.md) identify revisions, reused materials and scope.
+![False alarms](benchmarks/v0.13/E.png)
+
+</details>
+
+[Methods and coverage](benchmarks/v0.13/README.md) · [Real-paper scores](benchmarks/v0.13/A.csv) · [C–E scores](benchmarks/v0.13/C-E.csv) · [Archived v0.10 results](benchmarks/v0.10/README.md)
+
+## Limitations
+
+The scanner missed 38 verified A1 targets, including 34 numerical errors and four image pairs. It also missed all 40 synthetic background duplications and all eight sample-size inflation cases. A generator can start from many seeds, skip draws or produce groups that someone later rearranges, rounds or edits. The scanner tests a limited set of these possibilities.
+
+These papers informed development. Performance on new papers remains unknown. Check each finding against the original records. A disclosed simulation can produce a perfect match to a generator, and a match alone cannot establish intent.
+
+## Install and try it
+
+Download the [v0.13.0-alpha ZIP](releases/v0.13.0-alpha/PubAICheck-0.13.0-alpha.zip). Verify its [SHA-256 checksum](releases/v0.13.0-alpha/SHA256SUMS.txt) and extract `pubaicheck` into `~/.codex/skills/`. Move any older installation outside that directory first.
+
+From the new `pubaicheck` folder on macOS or Linux, run
+
+```sh
+python3.12 -m venv .venv
+.venv/bin/python -m pip install -r scripts/requirements.txt reportlab
+./scripts/doctor
+```
+
+<details>
+<summary>Windows setup in PowerShell</summary>
+
+```powershell
+py -3.12 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r scripts/requirements.txt reportlab
+.\.venv\Scripts\python.exe -X utf8 scripts/doctor.py
+```
+
+</details>
+
+Install R with `Rscript` on your PATH for R reference sequences. Restart Codex and provide the articles, publication links and publicly released supplements.
+
+**Screen a collection**
+
+```text
+Use $pubaicheck to run computational checks only on these papers.
+List the strongest matches by paper, with the exact locations and any
+files you couldn't check.
+```
+
+**Review one paper**
+
+```text
+Use $pubaicheck for both computational checks and an AI audit.
+Inspect the original figures and worksheets before reading the scan.
+Show the evidence, possible explanations and which conclusions depend
+on each finding.
+```
+
+## Credits
+
+PubAICheck uses code and review guidance from [PaperConan](scripts/vendor/paperconan/LICENSE), [HoneyMeta Geng](scripts/vendor/geng/LICENSE), [Academic Integrity Skill](scripts/vendor/integrity/LICENSE) and [PubBug](scripts/vendor/pubbug/LICENSE). Shared code can produce overlapping results. [Attribution and setup notes](references/MAINTENANCE.md)
+
+Formerly PubpeerCheck. Independent of PubPeer.

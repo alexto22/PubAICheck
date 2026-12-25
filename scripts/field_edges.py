@@ -86,14 +86,15 @@ def accept(p):
     return (np.mean(abs(b.astype(float)-cv.GaussianBlur(b,(0,0),1.1))>2.)>.24
             and np.mean(abs(b[2:,2:].astype(float)-b[:-2,:-2])>3.)>.32)
 
-def compare(p,q,label,a,b):
+def compare(p,q,label,a,b,native=False):
     left=whiten(p)
     h,w=left.shape
     hits=[]
     scales=(1.,.99,1.01,.98,1.02,.97,1.03,.96,1.04)
-    for scale in scales:
+    for scale in ((1.,) if native else scales):
         target=(round(w*scale),round(h*scale))
-        scaled=cv.resize(q,target,interpolation=cv.INTER_CUBIC)
+        if native:target=q.shape[1],q.shape[0]
+        scaled=q if native else cv.resize(q,target,interpolation=cv.INTER_CUBIC)
         right=whiten(scaled)
         s=peak(left,right)
         if not s:continue
@@ -143,4 +144,28 @@ def screen(im,name,boxes,scope):
         scope['compared']+=1
         hit=compare(p,q,name,a,b)
         if hit:hits.append(hit)
+    # Diagonal neighbours can share a very thin strip. Keep original pixels
+    # because normalizing even a one-pixel size difference blurs the strip.
+    scope.setdefault('diagonal',0)
+    for a,b in itertools.combinations(candidates,2):
+        x,y,r,t=a
+        l,u,s,v=b
+        w,h=r-x,t-y
+        if not (.9*w<=s-l<=1.1*w and .9*h<=v-u<=1.1*h):continue
+        if not (.94*w<=abs(l-x)<=1.4*w and .94*h<=abs(u-y)<=1.4*h):continue
+        if iou(a,b)>0:continue
+        if scope['diagonal']>=120:
+            scope['omitted']+=1
+            break
+        scope['diagonal']+=1
+        for z in (a,b):
+            if tuple(z) in data:continue
+            x,y,r,t=z
+            p=im[y+2:t-2,x+2:r-2]
+            data[tuple(z)]=p if accept(p) else None
+        p,q=data[tuple(a)],data[tuple(b)]
+        if p is None or q is None:continue
+        hit=compare(p,q,name,a,b,native=True)
+        if hit and hit['area']>=900 and hit['unmarked_detail']>=.78 and min(hit['supported_sections'])>.60:
+            hits.append(hit)
     return hits

@@ -14,6 +14,7 @@ import field_edges
 import field_correspondence as fc
 import lane_detail
 import field_detail
+import well_detail
 import field_routes
 from read_series import sha
 
@@ -22,6 +23,8 @@ def panels(inputs):
     mp.cv.setNumThreads(1)
     mp.cv.setRNGSeed(27)
     scope=mp.empty()
+    wells=[]
+    scope['well_detail']=dict(tested=0,added=0)
     scope.update(data=figure_data.empty(),gaps=[],context=[],samples=0,feature_pairs=0,band_scan=bands.empty())
     scope.update(landmarks=field_registration.empty(),object_strips=lane_detail.empty(),edge_overlap=field_edges.empty())
     frames={};strata=[];narrow=[];textures=[]
@@ -67,6 +70,11 @@ def panels(inputs):
             narrow.extend(field_edges.screen(a,name,boxes,scope['edge_overlap']))
             proposals.extend(field_detail.extract(a,name,frames[name],scope["local_detail"]))
             routes.append(field_routes.extract(a,name,frames[name],scope["regional_detail"]))
+            available=200-len(wells)
+            batch=well_detail.tiles(a,name) if available else []
+            if not available or len(batch)>=72 or len(batch)>available:
+                scope['gaps'].append([name,'Well interior candidate limit reached'])
+            wells.extend(batch[:available])
             del a,desc
         except Exception as exc:
             scope['gaps'].append([name,str(exc)[:180]])
@@ -127,6 +135,7 @@ def panels(inputs):
     additional = field_detail.search(proposals,scope["local_detail"])
     additional.extend(field_routes.search(routes,scope["regional_detail"]))
     field_detail.merge(kept,additional,scope)
+    well_detail.screen(wells,kept,scope)
     if scope["regional_detail"]["omitted"]:
         scope["gaps"].append(["regional detail","Check regional_detail for proposal and alignment limits."])
     for name in frames:

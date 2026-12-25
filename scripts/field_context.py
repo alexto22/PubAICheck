@@ -9,6 +9,8 @@ from field_quality import profile,assignments,rough,classify
 from multipanel import iou,rgb
 from read_series import sha
 
+TIME_BACKGROUND = 'Matching background across labelled times. Check the time series'
+
 def crop_to_box(area,w=210,h=210):
     x,y,x1,y1=area
     a=(x1-x)/w;b=(y1-y)/h
@@ -129,7 +131,7 @@ def attested(h,boxes):
             return 'Check source view against a labelled composite or inset'
         if same and all(w['timing'] for w in annotations) and m.get('shared',0)>.64:
             if set(annotations[0]['timing'])!=set(annotations[1]['timing']):
-                return 'Matching background across labelled times. Check the time series'
+                return TIME_BACKGROUND
         if same and any(w['timing'] for w in annotations)and m.get('shared',0)>.64:
             if h.get('fine',0)<.64 and (m.get('stable',0)<.86 or any('time' in t.lower() or 'sec' in t.lower() for w in annotations for t in w['timing'])):
                 return 'Check the time-series labels and whether the same field is expected'

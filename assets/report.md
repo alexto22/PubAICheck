@@ -19,6 +19,8 @@ Include aligned panels, source cells, units and calculations where relevant. Pre
 
 ## Coverage and unresolved questions
 
+Distinguish originals inspected by the reviewer from items processed only by software. Report coverage by file, panel and worksheet, including unavailable or deferred items. State what was identified before the scan, what the scan added and whether an independent reviewer challenged the result. Keep preliminary, unresolved and explained observations separate from verified discrepancies.
+
 | Layer | Run, partial, untested or not applicable | Inputs, denominators and eligible comparisons | Limits, failed checks and pending evidence |
 |---|---|---|---|
 

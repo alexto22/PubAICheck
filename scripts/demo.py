@@ -102,7 +102,7 @@ def generate(root):
                     p.name,
                     "Simulated",
                     "Synthetic reader packet",
-                    "0.10.1-alpha",
+                    "0.11.0-dev",
                     datetime.now(timezone.utc).date(),
                     "All",
                     "scripts/demo.py",

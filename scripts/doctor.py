@@ -19,7 +19,7 @@ parser.add_argument(
 a = parser.parse_args()
 errors = []
 notes = []
-print("PubAICheck v0.10.1-alpha")
+print("PubAICheck v0.13.0-alpha (scan compatibility ID v0.11.0-dev)")
 print("Analysis runtime", sys.executable, sys.version.split()[0])
 if sys.version_info[:2] < (3, 11):
     errors.append("Python 3.11 or later required. Use 3.12 with pinned packages.")
@@ -101,6 +101,7 @@ if a.tests and not errors:
         "linked",
         "challenge",
         "field",
+        "time_signal_checks",
         "relations",
         "reconciliation",
         "decisions",
@@ -132,6 +133,7 @@ if a.tests and not errors:
         "review_priority",
         "development_checks",
         "adoption",
+        "ai_review_checks",
     ):
         print("Testing", t, flush=True)
         code = subprocess.call(

@@ -242,6 +242,9 @@ def profile_svg(p):
 
 
 def display_locations(hit):
+    if hit.get("review_block"):
+        name = short(hit["locations"][0].split("::", 1)[0])
+        return [name + " · " + x for x in hit["review_block"]["ranges"]]
     details = hit["details"]
     if (
         hit["test"].startswith("table / cross_sheet")
@@ -275,7 +278,45 @@ def equation(a, offset, trend=None):
     )
 
 
+def block_lead(h):
+    block = h["review_block"]
+    kind = block.get("kind")
+    lines = []
+    for i, address in enumerate(display_locations(h)):
+        line = e(address)
+        if kind == "flat":
+            line += " · " + e(block["values"][i]) + " in every row"
+        lines.append(line)
+    html = ['<p>' + "<br>".join(lines) + "</p>"]
+    if kind == "segments":
+        coords = " ↔ ".join(e(x) for x in block["coordinates"])
+        html.append("<p>The neighboring coordinates match throughout this range. "
+                    + coords + ".</p>"
+                    + f'<p>The {len(block["members"]):,} separate intervals cover {block["marked"]:,} positions. '
+                    'The count above includes every position between the first and last intervals. '
+                    'Check whether the two series share a reference or control.</p>')
+    elif kind == "differences":
+        html.append("<p>Second column minus first column</p><ul>")
+        for difference, n in block["frequencies"]:
+            html.append(f"<li>{difference} in {n:,} " + ("row" if n == 1 else "rows") + "</li>")
+        html.append("</ul>")
+    elif kind == "flat":
+        html.append("<p>The differences stay fixed because each column contains one value. Check whether these are settings or measurements.</p>")
+    elif block.get("permuted"):
+        html.append("<p>The rows match as a set, including repeated rows. Check whether one table is a sorted copy of the other.</p>")
+    else:
+        html.append("<p>Check whether the labels describe separate measurements or a shared source.</p>")
+    children = block["members"][1:]
+    links = " · ".join(f'<a href="table-context.html#{e(key)}">{e(key)}</a>' for key in children)
+    html.append(f'<details><summary>Original checks ({len(block["members"]):,})</summary>'
+                f'<p>{e(h["id"])} appears here. Open each linked record for its original cells.</p>'
+                f'<div class="panel">{links}</div></details>')
+    return "".join(html)
+
+
 def lead(h, screen):
+    if h.get("review_block"):
+        return block_lead(h)
     d = h["details"]
     parts = []
     if h["test"] == "short ordered column match":
@@ -896,6 +937,10 @@ def scope(data, screen):
     return "".join(parts)
 
 
+def original(hit):
+    return {key: val for key, val in hit.items() if key != "review_block"}
+
+
 def worklist(out, groups, lookup, data, screen, advice):
     # Preserve queue.json and all IDs. A weak first member must never hide
     # another lead grouped on the same sheet.
@@ -909,7 +954,7 @@ def worklist(out, groups, lookup, data, screen, advice):
     types = Counter(category(lookup[g["ids"][0]]) for g in groups)
     parts = [
         HEAD,
-        '<nav><div class="brand">Pubpeer<b>Check</b> <span>'
+        '<nav><div class="brand">PubAI<b>Check</b> <span>Scan engine '
         + e(data.get("skill_version", ""))
         + '</span></div><div><a href="index.html">All observations</a><a href="audit.json">Sources</a><a href="screening.json">Calculations</a></div></nav>',
     ]
@@ -933,6 +978,13 @@ def worklist(out, groups, lookup, data, screen, advice):
             f'<div class="metric"><strong>{n}</strong><small>{title}</small></div>'
         )
     parts.append("</section>")
+    table = data.get("coverage", {}).get("table_review", {})
+    if table and table["before"] > table["active"]:
+        parts.append(
+            f'<p class="note">Review {table["active"]:,} of {table["before"]:,} original alerts here. '
+            f'<a href="table-context.html">See the other {table["before"]-table["active"]:,} records</a> '
+            'and why they were linked or saved as context.</p>'
+        )
     parts.append(scope(data, screen))
     parts.append(
         '<main><p>Priority reflects the strongest match in each group. Search includes informational groups by default. '
@@ -987,7 +1039,7 @@ def worklist(out, groups, lookup, data, screen, advice):
             + e(names)
             + "</span>"
         )
-        if short_context(h):
+        if not h.get("review_block") and short_context(h):
             parts.append(
                 '<br><span class="cue">Check nearby labels · '
                 + e(short_context(h))
@@ -1003,7 +1055,7 @@ def worklist(out, groups, lookup, data, screen, advice):
             + "</a></div>"
         )
         parts.append(lead(h, screen))
-        if not h["details"].get("condition"):
+        if not h.get("review_block") and not h["details"].get("condition"):
             parts.append("<p>" + e(advice(h["test"])) + "</p>")
         if h.get("image"):
             parts.append(
@@ -1018,7 +1070,7 @@ def worklist(out, groups, lookup, data, screen, advice):
             for member in g["ids"]:
                 row = lookup[member]
                 member_level, why = priorities[member]
-                detail = short_context(row) or row["details"].get("rule", "")
+                detail = "" if row.get("review_block") else short_context(row) or row["details"].get("rule", "")
                 anchor = ' id="' + e(member) + '"' if member != h["id"] else ""
                 parts.append(
                     '<div class="row"'
@@ -1041,7 +1093,7 @@ def worklist(out, groups, lookup, data, screen, advice):
                     if row.get("image"):
                         parts.append('<img loading="lazy" alt="Image comparison" src="' + e(row["image"]) + '">')
                     parts.append("<details><summary>Technical record · " + e(member)
-                                 + "</summary><pre>" + e(json.dumps(row, ensure_ascii=False, indent=2))
+                                 + "</summary><pre>" + e(json.dumps(original(row), ensure_ascii=False, indent=2))
                                  + "</pre></details>")
                 parts.append("</div>")
             parts.append("</details>")
@@ -1049,7 +1101,7 @@ def worklist(out, groups, lookup, data, screen, advice):
             "<details><summary>Technical record · "
             + e(h["id"])
             + "</summary><pre>"
-            + e(json.dumps(h, ensure_ascii=False, indent=2))
+            + e(json.dumps(original(h), ensure_ascii=False, indent=2))
             + "</pre></details></div></details>"
         )
     parts.append(END)

@@ -4,8 +4,8 @@ import json
 from collections import Counter
 from html import escape
 
-from priorities import ORDER, label, make_queue, short_context, tier
-from workbench import worklist
+from priorities import ORDER, for_review, label, make_queue, short_context, tier
+from workbench import display_locations, short, worklist
 from verify import counted
 
 
@@ -23,6 +23,73 @@ def advice(test):
     if "blot" in test:
         return "Check true lane boundaries, disclosure and uncropped scans."
     return "Trace to raw values. Check labels, derived columns, units, paired data, shared controls and repeated exports."
+
+
+def table_context(out, data):
+    """A separate, searchable (Find in page) view with links back to the original IDs."""
+    summary = data.get("coverage", {}).get("table_review")
+    if not summary:
+        return ""
+    moved = [x for x in data.get("observations", []) if x.get("routing")]
+    if not moved:
+        return ""
+    linked = summary["duplicate"] + summary.get("block", 0)
+    context = len(moved) - linked
+    text = (f'{summary["active"]:,} of {summary["before"]:,} alerts remain on the review list. '
+            f'{linked:,} repeat or expand another comparison. {context:,} are saved as context.')
+    breakdown = (
+        ("Repeated checks", "duplicate"), ("Grouped comparisons", "block"),
+        ("Numbering", "index"), ("Category codes", "category"),
+        ("Sample sizes", "sample_size"), ("Measurement axes", "axis"),
+        ("Patterns forced by the values or scale", "constraint"),
+    )
+    ids = {x["id"] for x in moved}
+    html = [
+        '<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">',
+        '<title>Linked checks and context</title><style>body{max-width:1000px;padding:20px;margin:auto;'
+        'font:16px/1.45 system-ui;color:#16324a}a,b{color:#006865}details{border-top:1px solid #ccdadd;'
+        'padding:12px 0}summary{cursor:pointer}pre{white-space:pre-wrap}details,pre{overflow-wrap:anywhere}'
+        'details:target{background:#eef6fd}</style>',
+        '<a href="worklist.html">Return to review</a><h1>Linked checks and context</h1>',
+        '<p>' + text + '</p><p>Check the labels and original values. A category code can explain a pattern even when a data error remains.</p>',
+        "<ul>" + "".join(f"<li>{label} · {summary[k]:,}</li>" for label, k in breakdown if summary.get(k)) + "</ul>",
+    ]
+    blocks = summary.get("blocks", {})
+    if blocks:
+        html.append("<h2>Comparisons to review together</h2><p>Open the retained record to see all ranges and the individual checks.</p>")
+        for original_hit in data["signals"]:
+            key = original_hit["id"]
+            if key in blocks:
+                hit = for_review(data, original_hit)
+                html.append(f'<p><a href="worklist.html#{escape(key)}">{escape(key)}</a> · '
+                            + escape(label(hit)) + '<br><small>'
+                            + escape(" · ".join(display_locations(hit))) + '</small></p>')
+    html.append("<h2>Original records</h2>")
+    for h in moved:
+        d = h["details"]
+        if h["test"].startswith("table /") and "block" in d:
+            name, sheet = h["locations"]
+            loc = f'{short(name)} · {sheet} · rows {d["block"]["rows"]}'
+        else:
+            loc = " ↔ ".join(short(x) for x in h["locations"])
+        link = ""
+        if h["duplicate_of"]:
+            key = escape(h["duplicate_of"])
+            target = "" if key in ids else "worklist.html"
+            link = f' <a href="{target}#{key}">See {key}</a>'
+        html.append(f'<details id="{escape(h["id"])}"><summary><b>{escape(h["id"])}</b> · '
+                    f'{escape(loc)}<br>{escape(h["context_reason"])}{link}</summary>'
+                    f'<pre>{escape(json.dumps(h, ensure_ascii=False, indent=2))}</pre></details>')
+    html.append("""<script>
+function visit() {
+  const target = document.getElementById(location.hash.substring(1));
+  if (target && target.tagName === 'DETAILS') target.open = true;
+}
+window.addEventListener('hashchange', visit);
+visit();
+</script>""")
+    (out / "table-context.html").write_text("".join(html) + "</html>", encoding="utf-8")
+    return text
 
 
 def publish(out, d, screening=None):
@@ -46,9 +113,10 @@ def publish(out, d, screening=None):
     if d.get("args", {}).get("demo") is True:
         total = "Synthetic demonstration · " + total
     cnt = Counter(h["test"] for h in d["signals"])
+    context = table_context(out, d)
     queue = make_queue(d)
     (out / "queue.json").write_text(json.dumps(queue, indent=2))
-    lookup = {h["id"]: h for h in d["signals"]}
+    lookup = {h["id"]: for_review(d, h) for h in d["signals"]}
     worklist(out, queue, lookup, d, screening or {}, advice)
     hits = [lookup[i] for g in queue for i in g["ids"]]
     totals = Counter(g["queue"] for g in queue)
@@ -68,6 +136,7 @@ def publish(out, d, screening=None):
     (out / "summary.md").write_text(
         "# Scientific integrity screen\n\n"
         + total
+        + ("\n\n" + context + " See table-context.html." if context else "")
         + "\n\n"
         + "Group related signals. Record reporting errors, unresolved causes, possible fabrication and possible falsification separately in the linked review. No automatic attribution of intent. Start with worklist.html. Review index.html and audit.json before interpretation.\n\n"
         + "## Where to start\n\n"
@@ -92,6 +161,8 @@ button:hover,button:focus{background:#cde4e0}input{margin-top:12px;padding:12px;
         "<aside>Observations include routine summaries and can overlap. Neither their count nor an empty screen establishes research integrity. Verify the source and claim. Record the mechanism, evidence of creation, evidence of alteration and impact separately. Use scripts/check with --init-issues outside this run.</aside>",
         '<p><a href="worklist.html"><b>Open grouped worklist</b></a> &nbsp; · &nbsp; <a href="audit.json">Machine record</a> &nbsp; <a href="review.json">Decision ledger</a></p>',
     ]
+    if context:
+        sections.append('<p>' + context + ' <a href="table-context.html">Inspect saved checks</a></p>')
     if (out / "tables/scan.json").exists():
         sections.append(
             '<a href="tables/scan.json">Detailed table evidence</a> · <a href="prefilter.json">Filter context</a>'
@@ -148,13 +219,15 @@ button:hover,button:focus{background:#cde4e0}input{margin-top:12px;padding:12px;
                 "<br><small>Nearby text, verify in source · "
                 + esc(short_context(h))
                 + "</small>"
-                if short_context(h)
+                if not h.get("review_block") and short_context(h)
                 else ""
             )
             + "<br><small>"
-            + esc(" · ".join(map(str, h["locations"])))
+            + esc(" · ".join(display_locations(h) if h.get("review_block") else map(str, h["locations"])))
             + "</small></summary>"
         )
+        if h.get("review_block"):
+            sections.append(f'<p><a href="worklist.html#{esc(h["id"])}">Compare the full ranges and inspect every linked record</a></p>')
         if h["image"]:
             sections.append(
                 f'<img loading="lazy" alt="Aligned source and target" src="{h["image"]}">'

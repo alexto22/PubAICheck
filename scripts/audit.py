@@ -390,6 +390,12 @@ class Audit:
                 "row_b",
                 "col_a",
                 "col_b",
+                "col_idx",
+                "step",
+                "dup_value",
+                "slope",
+                "intercept",
+                "sum",
                 "col_a_idx",
                 "col_b_idx",
                 "row_a_idx",
@@ -477,7 +483,10 @@ class Audit:
                     "Source changed or unavailable. Discard dependent results and rerun",
                 )
         from alert_context import partition
+        from table_review import route
         self.hits, observations = partition(self.hits, self.meta)
+        self.hits, archived, self.cover["table_review"] = route(self.hits, self.meta)
+        observations.extend(archived)
         data = dict(
             observations=observations,
             version="2.0",
@@ -523,6 +532,7 @@ class Audit:
                 (
                     counted(len(self.meta), "file"),
                     counted(len(self.hits), "screening observation"),
+                    counted(len(archived), "check linked or saved as context", "checks linked or saved as context"),
                     counted(len(self.gaps), "limitation"),
                     str(self.out / "worklist.html"),
                 )

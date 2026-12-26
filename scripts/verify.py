@@ -190,6 +190,10 @@ def evidence_links(out, data, manifest, signals):
         if item["test"].startswith(("curve /", "reporting /", "model /", "formula /")):
             if observed[key] != item["details"].get("occurrences", 1):
                 raise ValueError("Unaccounted evidence for " + key)
+    # Grouped ranges still carry their own aligned-window denominators.
+    # Verify their links even though only the parent needs a review decision.
+    linked = [h for h in data.get("observations", []) if "routing" in h]
+    for item in [*signals.values(), *linked]:
         for window in item["details"].get("aligned_windows", []):
             original = profile["aligned_windows"][window["index"]]
             if any(original[k] != v for k, v in window.items() if k != "index"):
@@ -247,8 +251,18 @@ def verify(out, complete=False, issues=None):
             OSError,
         ) as exc:
             errors.append("Evidence links inconsistent. " + str(exc))
+    archived = [h for h in d.get("observations", []) if "routing" in h]
+    if "table_review" in d.get("coverage", {}) or archived:
+        from table_review import validate
+        try:
+            validate(d, archived)
+            if archived and "table-context.html" not in manifest:
+                errors.append("Missing table context index")
+        except (KeyError, ValueError, TypeError, AttributeError, IndexError) as exc:
+            errors.append("Table review mismatch. " + str(exc))
     tables = None
-    for key, h in signals.items():
+    for h in [*signals.values(), *archived]:
+        key = h["id"]
         if h.get("image") and h["image"] not in manifest:
             errors.append("Image absent " + key)
         if h["test"].startswith("table /"):

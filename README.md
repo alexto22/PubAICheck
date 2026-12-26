@@ -5,7 +5,19 @@ PubAICheck is a Codex skill that combines **computational detection and AI audit
 - **For a large collection**, run the computational checks alone. Use the flagged cells, image regions and statistical discrepancies to decide which papers warrant a closer look.
 - **For one paper**, use both. Codex reviews the original material independently, then compares its observations with the scan. For example, the software can show that two panels share an image. The AI review checks whether the authors described a shared control.
 
-[Download v0.14.0-alpha](https://github.com/alexto22/PubAICheck/releases/download/v0.14.0-alpha/PubAICheck-0.14.0-alpha.zip) · [Install and try it](#install-and-try-it) · [Methods](#how-pubaicheck-finds-hidden-patterns) · [Benchmarks](#benchmarks) · [Limitations](#limitations)
+[Download v0.15.0-alpha](https://github.com/alexto22/PubAICheck/releases/download/v0.15.0-alpha/PubAICheck-0.15.0-alpha.zip) · [Install and try it](#install-and-try-it) · [Methods](#how-pubaicheck-finds-hidden-patterns) · [Benchmarks](#benchmarks) · [Limitations](#limitations)
+
+## Release highlights
+
+- **v0.15** — Reduced repetitive alerts by grouping related findings and recognizing routine spreadsheet patterns.
+- **v0.14** — Redesigned PDF reports with plain-language explanations and annotated evidence.
+- **v0.13** — Improved detection of partial image overlaps and manipulated numerical sequences.
+- **v0.10.1** — Renamed the project and Codex skill to PubAICheck.
+- **v0.10** — Improved random-number detection and reduced false alarms.
+- **v0.7** — Expanded screening to six stages, covering additional numerical and image checks.
+- **v0.5** — Introduced deeper searches for artificially generated numerical data.
+- **v0.4** — Integrated spreadsheet, image and statistical checks into one workflow.
+- **v0.3** — Introduced computational screening and AI-assisted scientific auditing.
 
 ## What a report looks like
 
@@ -17,7 +29,7 @@ We highlighted overlapping regions in two retracted papers and placed the images
 
 > Both rows start with 3817. The next two readings differ. The file has no sample IDs, so we can’t tell whether the groups share a reference.
 
-The report shows the comparison and where to check it. The working brief keeps the follow-up steps. [How to write a finding](references/SHORT-REPORTS.md) · [Release notes](releases/v0.14.0-alpha/README.md)
+The report shows the comparison and where to check it. The working brief keeps the follow-up steps. [How to write a finding](references/SHORT-REPORTS.md) · [Release notes](releases/v0.15.0-alpha/README.md)
 
 ## How we built it
 
@@ -39,7 +51,7 @@ Many of the reference errors involve random-number generators (RNGs). PubAICheck
 
 ## Benchmarks
 
-The results below are from v0.13. Version 0.14 changes reporting only. The detection and scoring code is unchanged.
+The results below are from v0.13. Version 0.14 changed reporting. Version 0.15 changes which spreadsheet alerts appear separately. We have not rerun the full benchmark for v0.15.
 
 **PubAICheck v0.13 located 141/179 verified errors (78.77%)** on previously reviewed papers, up from 132/179 (73.74%) for the internal v0.12 baseline. The scanner found six additional image pairs and six additional numerical errors. Three earlier numerical matches missed the verification deadline. These scores exclude AI review.
 
@@ -92,7 +104,7 @@ These papers informed development. Performance on new papers remains unknown. Ch
 
 ## Install and try it
 
-Download the [v0.14.0-alpha ZIP](releases/v0.14.0-alpha/PubAICheck-0.14.0-alpha.zip). Verify its [SHA-256 checksum](releases/v0.14.0-alpha/SHA256SUMS.txt) and extract `pubaicheck` into `~/.codex/skills/`. Move any older installation outside that directory first.
+Download the [v0.15.0-alpha ZIP](releases/v0.15.0-alpha/PubAICheck-0.15.0-alpha.zip). Verify its [SHA-256 checksum](releases/v0.15.0-alpha/SHA256SUMS.txt) and extract `pubaicheck` into `~/.codex/skills/`. Move any older installation outside that directory first.
 
 From the new `pubaicheck` folder on macOS or Linux, run
 

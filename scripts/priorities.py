@@ -109,8 +109,34 @@ def shared_axis(h):
         return names[0]
 
 
+def for_review(data, h):
+    """Attach block details only in the view. Keep the original detector record intact."""
+    block = data.get("coverage", {}).get("table_review", {}).get("blocks", {}).get(h["id"])
+    return dict(h, review_block=block) if block else h
+
+
+def block_label(block):
+    rows, cols = block["rows"], block["columns"]
+    if block.get("kind") == "segments":
+        exact = block["exact"]
+        return f"These series match at {exact:,} of {rows:,} aligned positions and differ at {rows-exact:,}."
+    if block.get("kind") == "flat":
+        return f"Each of these {cols} columns stays constant for {rows:,} rows."
+    if block.get("kind") == "columns":
+        return f"These {cols} columns contain the same {rows:,} values in the same order."
+    if block.get("kind") == "differences":
+        n = block["equal"]
+        k = len(block["frequencies"])
+        return f"The values match in {n:,} of {rows:,} rows. The difference takes {k} distinct values, including zero."
+    if block.get("permuted"):
+        return f"Both tables contain the same {rows:,} rows across {cols} columns, in a different order."
+    return f"The same {rows * cols:,} values appear in both regions ({rows:,} rows × {cols} columns)."
+
+
 def review_priority(h):
     """Display priority only. Never change the saved queue or a review decision."""
+    if h.get("review_block"):
+        return 1, "Review the full ranges together. Check the labels and whether the same source was expected."
     d = h["details"]
     test = h["test"]
     if "replay_index" in d and d.get("grade") == "replay":
@@ -139,6 +165,8 @@ def review_priority(h):
 
 
 def label(h):
+    if h.get("review_block"):
+        return block_label(h["review_block"])
     kind = h["test"]
     d = h["details"]
     if "replay_index" in d:
@@ -424,7 +452,7 @@ def make_queue(d):
             test=k[1],
             location=k[2],
             ids=[h["id"] for h in buckets[k]],
-            first=label(buckets[k][0]),
+            first=label(for_review(d, buckets[k][0])),
             nearby_text_unverified=short_context(buckets[k][0]),
         )
         for k in order

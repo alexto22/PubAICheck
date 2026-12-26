@@ -5,7 +5,15 @@ PubAICheck is a Codex skill that combines **computational detection and AI audit
 - **For a large collection**, run the computational checks alone. Use the flagged cells, image regions and statistical discrepancies to decide which papers warrant a closer look.
 - **For one paper**, use both. Codex reviews the original material independently, then compares its observations with the scan. For example, the software can show that two panels share an image. The AI review checks whether the authors described a shared control.
 
-[Download v0.13.0-alpha](https://github.com/alexto22/PubAICheck/releases/download/v0.13.0-alpha/PubAICheck-0.13.0-alpha.zip) · [Install and try it](#install-and-try-it) · [Methods](#how-pubaicheck-finds-hidden-patterns) · [Benchmarks](#benchmarks) · [Limitations](#limitations)
+[Download v0.14.0-alpha](https://github.com/alexto22/PubAICheck/releases/download/v0.14.0-alpha/PubAICheck-0.14.0-alpha.zip) · [Install and try it](#install-and-try-it) · [Methods](#how-pubaicheck-finds-hidden-patterns) · [Benchmarks](#benchmarks) · [Limitations](#limitations)
+
+## What a report looks like
+
+**Synthetic example from a spreadsheet**
+
+> Both rows start with 3817. The next two readings differ. The file has no sample IDs, so we can’t tell whether the groups share a reference.
+
+The report shows the comparison and where to check it. The working brief keeps the follow-up steps. [How to write a finding](references/SHORT-REPORTS.md) · [Release notes](releases/v0.14.0-alpha/README.md)
 
 ## How we built it
 
@@ -26,6 +34,8 @@ Many of the reference errors involve random-number generators (RNGs). PubAICheck
 **An example from the earlier v0.10 benchmark.** In one curve, the match began more than 62,000 draws into a generator’s output. [PubAICheck’s curve check](scripts/field_curves.py) used the first 204 values to fit the pattern, kept that fit fixed and verified it in **four out of four** later sections. Neither Audit Science nor PubBug matched this target in the tested runs. This is evidence of matching fluctuations. It does not establish an exact reconstruction of the original values.
 
 ## Benchmarks
+
+The results below are from v0.13. Version 0.14 changes reporting only. The detection and scoring code is unchanged.
 
 **PubAICheck v0.13 located 141/179 verified errors (78.77%)** on previously reviewed papers, up from 132/179 (73.74%) for the internal v0.12 baseline. The scanner found six additional image pairs and six additional numerical errors. Three earlier numerical matches missed the verification deadline. These scores exclude AI review.
 
@@ -78,7 +88,7 @@ These papers informed development. Performance on new papers remains unknown. Ch
 
 ## Install and try it
 
-Download the [v0.13.0-alpha ZIP](releases/v0.13.0-alpha/PubAICheck-0.13.0-alpha.zip). Verify its [SHA-256 checksum](releases/v0.13.0-alpha/SHA256SUMS.txt) and extract `pubaicheck` into `~/.codex/skills/`. Move any older installation outside that directory first.
+Download the [v0.14.0-alpha ZIP](releases/v0.14.0-alpha/PubAICheck-0.14.0-alpha.zip). Verify its [SHA-256 checksum](releases/v0.14.0-alpha/SHA256SUMS.txt) and extract `pubaicheck` into `~/.codex/skills/`. Move any older installation outside that directory first.
 
 From the new `pubaicheck` folder on macOS or Linux, run
 

@@ -8,7 +8,7 @@ Make a local PDF, individual 1920 × 1080 PNGs and a ZIP of the PNGs. Use the au
 
 - Use only reviewed findings. Group dependent hits. Lead with the clearest discrepancy that affects interpretation. State what agrees, what conflicts, and what could explain it. A difference alone cannot establish fabrication or intent. Keep unresolved coverage visible even if no candidate survives review.
 - Respect the requested audience. Restrict claims and exhibits to materials a reader can access. Separate checks using the article alone from those requiring supplements or source data. Label any assumed availability. Exclude private history, correspondence, internal analyses and findings that depend on them. Recompute from eligible inputs.
-- If a cover is needed, give a short question, scope and key limitation. For each material issue use a single slide or split dense evidence across slides. Use a teal panel and evidence label, then a one-line navy finding or question. Show the actual panel or source excerpt at left and a compact comparison or calculation at right. Identify the population, denominator, units, time, method and assumptions as applicable. Distinguish exact values from visual estimates and sensitivity checks. End with one specific, neutral question or resolving check in bold teal. Cite the figure and precise source location, including cells when useful. Avoid accusations and risk badges.
+- If a cover is needed, give a short question, scope and key limitation. For each material issue use a single slide or split dense evidence across slides. Use a teal panel and evidence label, then a one-line navy finding or question. Show the actual panel or source excerpt at left and a compact comparison or calculation at right. Identify the population, denominator, units, time, method and assumptions as applicable. Distinguish exact values from visual estimates and sensitivity checks. Use the reviewed consequence as the last line in bold teal. A statement is enough. Follow [the short report style](SHORT-REPORTS.md). Cite the figure and precise source location, including cells when useful. Avoid accusations and risk badges.
 - Preserve original colours, aspect ratio, axes, labels, scale bars and relevant annotations. Never synthesize evidence. If there is no suitable graphic, use a wider evidence table or a short quotation. Avoid invented examples in the delivered deck.
 
 ## Clarity check
@@ -29,12 +29,12 @@ Use `scripts/evidence_slides.py` with the [PubpeerCheck reporting environment](M
     deck.txt(520, 130, comparison_heading, 18, 'B', nav, w=400)
     deck.table(520, 175, [160, 120, 120], rows, hi=highlight_rows)
     deck.txt(520, 335, explanation, 16, w=400)
-    deck.foot(question, source_locator)
+    deck.foot(takeaway, source_locator)
     deck.save()
 
-Repeat head through foot per issue. Rows include a header at index zero. Crop is (left, top, right, bottom) in an aspect-preserving preview 800 pixels wide, or None for the entire source. Use explicit line breaks. Keep cover title, subtitle and scope to two lines each. Use a single line for slide headings, questions and citations. Fit content by editing or splitting. Pass fonts=[regular, bold, italic] with local TrueType paths if needed.
+Repeat head through foot per issue. Rows include a header at index zero. Crop is (left, top, right, bottom) in an aspect-preserving preview 800 pixels wide, or None for the entire source. Use explicit line breaks. Keep cover title, subtitle and scope to two lines each. Use a single line for slide headings and citations. Fit content by editing or splitting. Pass fonts=[regular, bold, italic] with local TrueType paths if needed.
 
-For other tools, use a white 960 × 540 page, 40 pt margins and Arial. Use navy #102B44 at 31 pt bold for headings, teal #006865 at 12 pt for evidence labels and 18 pt bold for questions. Body text is 15–17 pt #213B50. Use thin #B6C8CF table rules, right-aligned numbers and restrained #A44320 highlights. Place the italic 11 pt #506678 source line and page number at the bottom.
+For other tools, use a white 960 × 540 page, 40 pt margins and Arial. Use navy #102B44 at 31 pt bold for headings, teal #006865 at 12 pt for evidence labels and 18 pt bold for the takeaway. Body text is 15–17 pt #213B50. Use thin #B6C8CF table rules, right-aligned numbers and restrained #A44320 highlights. Place the italic 11 pt #506678 source line and page number at the bottom.
 
 Reopen the saved PDF and inspect every PNG at reading size. Check table alignment, glyphs, overlaps, panel crops and source numbers against originals. Verify ZIP contents and audience boundaries. Fix and re-export before delivery.
 
@@ -53,7 +53,7 @@ Use the layout helpers for source-based slides. Coordinates for excerpt are nati
     deck.head(article_and_panel, observation)
     deck.excerpt(png, native_box, 40, 145, 335, circles=[(cx, cy, rx, ry)])
     deck.grid(405, 165, widths, labelled_rows, highlight={(1, 1), (2, 1)})
-    deck.takeaway(resolving_question, [(label, publisher_url), (sheet_and_cells, data_url)])
+    deck.takeaway(takeaway, [(label, publisher_url), (sheet_and_cells, data_url)])
 
 A normalized overlay needs the original crops, group names, transformation and unaligned areas. A numerical match needs original row order, headers, values, exceptions, precision and independent units. Give a reference comparison if appropriate. For a generator, distinguish model fitting from predictions and show a failed control. Do not imply a probability of misconduct.
 
@@ -70,7 +70,7 @@ Use the reviewed issues (JSON schema version 2) and the original scan. The first
 ./scripts/present /case/scan --issues /case/issues.json --plan /case/layout.json --out /case/illustrated
 ```
 
-For each page adapt [the layout example](../assets/page-example.json). One page supports a single image, two labelled images, a comparison table, or one image and a table. The headline, observation, consequence, countercheck, limits and question come directly from the reviewed issue. Keep each item short. Never omit a material limitation to fit. Use the Python helper to split dense exhibits. Keep extra explanations in the technical record.
+For each page adapt [the layout example](../assets/page-example.json). One page supports a single image, two labelled images, a comparison table, or one image and a table. The headline, observation, consequence, countercheck and limits come directly from the reviewed issue. Keep each item short. Never omit a material limitation to fit. Use the Python helper to split dense exhibits. Keep extra explanations in the technical record.
 
 - Image boxes use native pixels. Mark a circle with [centre x, centre y, radius x, radius y] in the cropped image. Declare all annotations in captions. Preserve the original separately. Additional registered exhibits can use file, sha256 and origin from a checked comparison.
 - Original inputs must match a scanned hash. Other sources including derived images need a sha256 and explicit origin. File paths are relative to the plan unless absolute. A table can use @B35-style cell references and a sheet name. These are read directly from the workbook without recalculation. Check caches and displayed precision. Other strings are literal. Label derived values and their independent calculation. Each row must contain the same number of entries. Keep widths within 520 points beside an image or 880 alone. Highlight [row,column] uses zero-based indices with the header in row 0.

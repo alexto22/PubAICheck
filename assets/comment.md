@@ -1,7 +1,11 @@
-# Private draft for a public, verifiable question
+# Private draft of a short observation
 
-Write a short paragraph in original language using the following structure. Remove guidance and placeholders. Keep it private unless specifically authorized to post.
+Use the [short report style](../references/SHORT-REPORTS.md). Write in your own words, then remove these instructions.
 
-“In [figure and panel], [condition A] and [condition B] [observable relationship]. In [linked source file, sheet and cells, or labelled regions], [values in original order or precise geometry]. [Specific reason independence matters and what the caption or control check explains or leaves open]. Could [one named record] clarify [one narrow question]?”
+[Figure and panel or sheet and cells]
 
-Show the original source and a separate marked copy side by side where possible. Give exact transformation, crop or rounding details. Make the text understandable without the picture. Cite prior public reports and include relevant author replies or notices. Recheck visible labels, dates, publication version and current platform rules. Exclude private information, accusations, speculation about people and generic requests for entire raw datasets. Stop at a local draft.
+[One or two sentences comparing the two labels and what is visible. Include precise values, geometry or timing where useful.]
+
+[What you checked, what remains unclear and why it matters. A brief question about the comparison is optional. No request to the authors.]
+
+Show the source and any marked copy separately. Distinguish original and corrected versions. Cite earlier reports, author replies and notices where relevant. Verify the labels, dates and current platform rules. Omit private details, accusations and speculation about people. Keep the draft private.

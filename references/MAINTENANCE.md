@@ -79,7 +79,7 @@ Before changing a detector, run the same locked inputs and rejection tests with 
 
 ## AI review workflow
 
-The v0.13 release retains the 0.11.0-dev scan identifier for compatibility with the tested verification rules. Identify the release by MANIFEST.json and its file hashes. A coverage snapshot describes review work separately from the detector manifest. The following public instructions informed the workflow. They are design references only. No additional scanner, model, network call, posting or automatic second opinion is enabled.
+The v0.14 release retains the 0.11.0-dev scan identifier for compatibility with the tested verification rules. Identify the release by MANIFEST.json and its file hashes. A coverage snapshot describes review work separately from the detector manifest. The following public instructions informed the workflow. They are design references only. No additional scanner, model, network call, posting or automatic second opinion is enabled.
 
 - [PaperConan](https://github.com/zixixr/paperconan/blob/main/skills/paperconan/SKILL.md) informed asset accounting and separation of human or AI discoveries from detector records.
 - [Academic Integrity Skill](https://github.com/1anj/academic-integrity-skill/blob/main/SKILL.md) informed assay checks and correction planning.

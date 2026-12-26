@@ -162,6 +162,8 @@ def test(root):
         "Synthetic demonstration" in reader.read_text()
         and "Synthetic demonstration" in brief.read_text()
     )
+    assert "original record" not in reader.read_text()
+    assert "original record" in brief.read_text()
     assert "1 coverage limitation." in reader.read_text()
     assert out1["report_sections"] == {
         "Main finding": 3,

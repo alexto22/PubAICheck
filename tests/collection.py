@@ -142,6 +142,8 @@ with tempfile.TemporaryDirectory() as td:
         totals["findings"] == 1 and totals["questions"] == 1 and totals["pending"] == 0
     )
     html = (t / "first/index.html").read_text()
+    assert item["resolution"] not in html
+    assert item["resolution"] in (t / "first/collection.json").read_text()
     assert (
         "Label typo" not in html
         and "Manual &lt;img&gt;" in html

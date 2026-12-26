@@ -226,9 +226,10 @@ def render(data, folder):
                     + "</h3>"
                 ]
             )
-            for key in ["observation", "why", "countercheck", "limits", "resolution"]:
+            for key in ["observation", "limits", "why"]:
                 out.append("<p>" + esc(c[key]) + "</p>")
             out.append("<details><summary>Check the sources</summary>")
+            out.append("<p>" + esc(c["countercheck"]) + "</p>")
             for ref in c["sources"]:
                 out.append(
                     "<p>" + record(ref["record"]) + " · " + esc(ref["locator"]) + "</p>"

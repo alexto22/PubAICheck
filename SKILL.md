@@ -5,7 +5,7 @@ description: Examine scientific papers, figures, supplementary spreadsheets and 
 
 # PubAICheck
 
-**v0.13.0-alpha** · Computational screening and AI review. Independent benchmarks have yet to establish how often the skill misses real problems or flags harmless patterns. Verify each finding against the original evidence.
+**v0.14.0-alpha** · Computational screening and AI review. Independent benchmarks have yet to establish how often the skill misses real problems or flags harmless patterns. Verify each finding against the original evidence.
 
 Read the [experimental screening rules](references/screening-rules.md) before interpreting short column matches, embedded stream checks or local image detail. Check the exchangeability assumption, actual sampled cells, comparison limits and competing explanations. An adjusted P value applies only to the specified order check. Keep interrupted checkpoints separate from verified results.
 
@@ -111,7 +111,11 @@ For a collection run `./scripts/review-batch BATCH --plan PLAN --issues ID=REVIE
 
 Use `--complete` for fully documented runs. Otherwise state what remains pending and bound the conclusion to the reviewed evidence. The short draft filters by documented decisions. Manually verify every sentence, image and citation. A structural check cannot decide whether a scientific claim is true.
 
-Deliver a concise [evidence report](assets/report.md) and, by default, a **PDF with individual PNGs and a PNG ZIP** for substantive findings and explanations. Use `./scripts/present` with a reviewed layout or the [slide guide](references/SLIDES.md) for custom exhibits. Lead with one specific observation per page. Name both groups, show the actual comparison, explain what it changes and ask for the smallest resolving record. Leave minor display fixes in the internal log. If nothing qualifies, give scope, exclusions and limits without inventing a concern. Respect an explicit request for another format.
+### Write for someone looking at the figure
+
+Use [the short report style](references/SHORT-REPORTS.md) for chat, reader drafts, batch summaries and PDFs. Point to the exact panel or cells. Say what you see in one or two everyday sentences. For example, “The same five numbers appear in columns A and C, in the same order. The next three are different.” A statement is enough. A short question about a genuine puzzle is optional. Never append a routine request to the authors. Include limits and relevant corrections beside the finding. Keep the evidence needed to settle it in the working brief.
+
+Deliver a concise [evidence report](assets/report.md) and, by default, a **PDF with individual PNGs and a PNG ZIP** for substantive findings and explanations. Use `./scripts/present` with a reviewed layout or the [slide guide](references/SLIDES.md) for custom exhibits. Lead with one specific observation per page. Name both groups, show the actual comparison, explain why it matters in plain language and stop there. Leave minor display fixes in the internal log. If nothing qualifies, give scope, exclusions and limits without inventing a concern. Respect an explicit request for another format.
 
 See [maintenance and tests](references/MAINTENANCE.md). Never claim access to a proprietary service.
 

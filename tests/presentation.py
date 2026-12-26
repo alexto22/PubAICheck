@@ -152,6 +152,8 @@ with tempfile.TemporaryDirectory() as t:
         assert len(doc) == 2
         data = doc[0].get_textpage().get_text_bounded()
         assert data.count("3817") == 2 and "OPEN QUESTION" in data
+        assert case["resolution"] not in data
+        assert case["decision"]["why"] in data and case["limits"] in data
     run(dict(plan, pages=[]), "omitted", False)
     bad = copy.deepcopy(plan)
     bad["pages"][0]["images"][0]["sha256"] = "bad"

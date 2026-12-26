@@ -235,17 +235,18 @@ def render(deck, case, page, folder, scanned, exhibits, review_root=None):
             left=table.get("left", [0]),
             highlight=highlights,
         )
-    sentence(deck, 40, 371, q["why"], size=17, face="B", color=nav)
-    sentence(deck, 40, 414, q["countercheck"] + " " + case["limits"], size=15, lines=2)
+    # The next investigative step belongs in the private working brief.
+    sentence(deck, 40, 380, q["countercheck"] + " " + case["limits"], size=15, lines=2)
+    sentence(deck, 40, 449, q["why"], size=18, face="B", color=teal, lines=2)
     source_links = []
     for src in page.get("links", []):
         require(src["key"] in case["sources"], "Missing linked evidence source")
         source_links.append((src["text"], case["sources"][src["key"]]["record"]))
     if not source_links:
         caption = page.get("locator", case["location"])
-        deck.foot(case["resolution"], caption)
+        deck.foot("", caption)
     else:
-        deck.takeaway(case["resolution"], source_links)
+        deck.takeaway("", source_links)
 
 
 def draw_scope(deck, plan, stats):
@@ -259,7 +260,7 @@ def draw_scope(deck, plan, stats):
     deck.txt(40, 349, "What went into these pages", 17, "B", teal)
     sentence(deck, 40, 380, stats, size=16, lines=3)
     deck.foot(
-        "These checks cannot determine who prepared a file or why.", plan["title"]
+        "These checks cannot tell us why a pattern occurred.", plan["title"]
     )
 
 
@@ -332,7 +333,7 @@ def process(a):
             sections.append(count(len(questions), "open question"))
         status = "These pages cover " + " and ".join(sections) + ". "
     else:
-        status = "No reviewed observation justified a finding. This does not establish data validity. "
+        status = "No finding met the reporting criteria. Other problems may have gone undetected. "
     if ledger:
         status += (
             f"Of {len(ledger):,} machine checks flagged for review, {pending:,} remain open. "

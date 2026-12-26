@@ -9,6 +9,10 @@ PubAICheck is a Codex skill that combines **computational detection and AI audit
 
 ## What a report looks like
 
+[**View the example report (PDF, 2 pages)**](docs/PubAICheck-example.pdf)
+
+We highlighted overlapping regions in two retracted papers and placed the images side by side. The overlaps are consistent with the concerns described in the retraction notices. Neither notice identifies the exact pair we marked. The images alone cannot establish intent.
+
 **Synthetic example from a spreadsheet**
 
 > Both rows start with 3817. The next two readings differ. The file has no sample IDs, so we can’t tell whether the groups share a reference.

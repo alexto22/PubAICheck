@@ -68,6 +68,10 @@ The figures below show the last full run. We have not repeated the full benchmar
 
 ![Real-paper scores by target type and source](benchmarks/v0.13/A.png)
 
+<p align="center">
+  <a href="benchmarks/v0.16/README.md#western-blot-development-replay"><img src="benchmarks/v0.16/Western-blot.png" width="55%" alt="Western blot development replay on 10 papers. PubAICheck v0.16 without AI located 5/10 pairs (50%). NoFake with Codex located 6/10 (60%). The NoFake reviewer had seen the correction notices."></a>
+</p>
+
 We randomly retained 40 papers from earlier Blacklight and Metascience Observatory lists and added 20 retractions and 20 corrections from *Nature Communications*. We verified errors in 51 of 80 papers. The 40 notice papers supplied 33 of the 179 scored errors. Each verified error counts once. Tools cover different subsets, so compare denominators alongside percentages. A2 uses previously seen replacements despite its historical label.
 
 ### How timeouts affected the scores

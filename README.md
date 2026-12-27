@@ -52,15 +52,15 @@ Many of the reference errors involve random-number generators (RNGs). PubAICheck
 
 ## Benchmarks
 
-### v0.16 image checks
+### v0.16 scanner checks
 
 On ten papers with published corrections, the scanner located **5/10 known Western blot pairs (50%)**, up from **3/10 (30%)** in v0.15. It kept the original three detections. Of the four extra alerts, two matched the notices and two remain unresolved. We used these figures during development, so performance on new papers is still unknown.
 
-On a separate [A1 subset of three papers](benchmarks/v0.16/README.md), PubAICheck located 4/6 image pairs (66.7%) and a Codex review following NoFake’s workflow located 3/6 (50%). The methods shared one hit.
+The scanner also located 4/6 image pairs (66.7%) on a separate [A1 subset of three papers](benchmarks/v0.16/README.md#a1-image-subset).
 
 ### Full benchmark from v0.13
 
-The figures below show the last full run. We have not repeated the full benchmark for v0.16.
+Figures A, C, D and E show the last full run. The Western blot supplement under Figure A reports a separate AI-assisted review. We have not repeated the full benchmark for v0.16.
 
 **PubAICheck v0.13 located 141/179 verified errors (78.77%)** on previously reviewed papers, up from 132/179 (73.74%) for the internal v0.12 baseline. The scanner found six additional image pairs and six additional numerical errors. Three earlier numerical matches missed the verification deadline. These scores exclude AI review.
 
@@ -69,7 +69,7 @@ The figures below show the last full run. We have not repeated the full benchmar
 ![Real-paper scores by target type and source](benchmarks/v0.13/A.png)
 
 <p align="center">
-  <a href="benchmarks/v0.16/README.md#western-blot-development-replay"><img src="benchmarks/v0.16/Western-blot.png" width="55%" alt="Western blot development replay on 10 papers. PubAICheck v0.16 without AI located 5/10 pairs (50%). NoFake with Codex located 6/10 (60%). The NoFake reviewer had seen the correction notices."></a>
+  <a href="benchmarks/v0.16/README.md#ai-assisted-review-of-the-same-ten-papers"><img src="benchmarks/v0.16/Western-blot-AI.png" width="55%" alt="AI-assisted Western blot review of 10 papers. PubAICheck v0.15 with Codex shortlisted 8/10 pairs (80%), including three tentative leads. NoFake with Codex shortlisted 6/10 (60%). Only the NoFake reviewer had seen the correction notices in advance."></a>
 </p>
 
 We randomly retained 40 papers from earlier Blacklight and Metascience Observatory lists and added 20 retractions and 20 corrections from *Nature Communications*. We verified errors in 51 of 80 papers. The 40 notice papers supplied 33 of the 179 scored errors. Each verified error counts once. Tools cover different subsets, so compare denominators alongside percentages. A2 uses previously seen replacements despite its historical label.

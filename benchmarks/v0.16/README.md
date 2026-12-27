@@ -6,7 +6,11 @@ Every tool in the [active comparison](community.csv) needs at least one measured
 
 The v0.16 scanner found 5/10 pairs (50%) and v0.15 found 3/10 (30%). Both runs used the same 14 unmarked figures. One pair per correction counted. Each reported region had to cover at least half of its reference strip, with at least a quarter of the reported area inside that strip. We checked both locations visually. The new search reached a limit on four of the ten papers.
 
-In earlier reviews of those figures, v0.15 with AI review shortlisted 8/10 pairs, including three tentative leads. A Codex review following NoFake’s workflow shortlisted 6/10. The PubAICheck reviewer did not see the notices in advance. The NoFake reviewer did. These comparisons use different review procedures and do not measure performance on unseen papers.
+### AI-assisted review of the same ten papers
+
+Both workflows used Codex and the same 14 unmarked figures. With up to five pairs shortlisted per paper, **PubAICheck v0.15 with Codex located 8/10 pairs (80%)** and **NoFake with Codex located 6/10 (60%)**. Three of the eight PubAICheck matches were tentative leads. The score counts correct locations, regardless of confidence.
+
+The PubAICheck reviewer did not see the notices before recording predictions. The NoFake reviewer had already seen them and wrote an OpenCV script following NoFake’s guidance. These differences limit comparison. The AI-assisted result belongs to v0.15. The v0.16 replay above used the scanner alone.
 
 ## A1 image subset
 

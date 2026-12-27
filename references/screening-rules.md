@@ -47,3 +47,9 @@ Inspect images.regional_detail for proposals, skipped views, reasons and sample 
 ## Interrupted runs require a fresh verification
 
 Read coverage.json for running, awaiting verification, failed or verified stages. A surviving fields/unverified-partial.json records candidate matches and input provenance only. Do not promote it to a verified result. It disappears when the final ledger is ready to seal. Source checks, final verification and the existing stage limits still apply. The numerical index requires all six verified ledgers.
+
+## Western blot rows in v0.16
+
+The scanner checks short grayscale rows in the full figure, including stacked rows with a shared border. It compares lane order, local contrast, edges, shifts, reflections and small differences in scale. Two matching neighboring lanes must preserve spacing and order for a combined lead. The reported coordinates cover the supported span. Check the original full strip, background, adjacent lanes, labels, exposure, processing and possible shared controls before interpreting a match. A similar band shape alone does not demonstrate reuse.
+
+The supplemental search accepts up to 80 regions per figure and 200 per scan, checks up to 240 candidate alignments and adds at most five leads. It skips figures above 12 megapixels. Inspect images.blot_rows and the image coverage gaps for limits. Existing field, strip and lane checks run separately. The measurements describe selected matches and are not significance tests.

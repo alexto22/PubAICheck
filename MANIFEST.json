@@ -1,7 +1,7 @@
 {
-  "version": "0.15.0-alpha",
+  "version": "0.16.0-alpha",
   "files": {
-    "SKILL.md": "9e17bc8d2e028087fa2153c28a83d0e7ce4e6d16f094cacbdb9c2c2dc9275347",
+    "SKILL.md": "a8d30512bb9517b0416ecd5ba9454f03fb1059c45d02e45e728f9e485b3d60e2",
     "agents/openai.yaml": "b5071e2627ab311c72a5914256280fddc029310e823cf8d9e463b25d6a1c7c52",
     "assets/access.csv": "5c4db5f1c5179f9295303354fc815667c9e11f12f86cb0409a144120863bd25c",
     "assets/batch-example.json": "2f881b55d4d9b5b6d8b3b8c0f9f597d230ce3eba5c1e6029b84593ee372479ba",
@@ -40,7 +40,7 @@
     "references/SHORT-REPORTS.md": "125ae85c7f5a7fb3a97e856d7b8126d58c78f03c30d915e3038b451015d0e7fd",
     "references/SLIDES.md": "6b3665f0379757ba79490e3a2a242c5e3e6db86721d71b1ac30b2b7a023219b5",
     "references/field-evaluation.md": "edfaff691ea5f8dadb237ff59098bd0f86b9322a6b58dca26914502befa8692d",
-    "references/screening-rules.md": "d1144f08dc2ebf700761c5a55dc5ec2004b98dec09539993e7b2bc5dc43263d4",
+    "references/screening-rules.md": "32a7a82f02f04bec014243aa004cee7f2448470d4ceff1b8a22f0d0e87394c24",
     "scripts/agreement.py": "7761046a72b2e5a1c792b350db5267ca6bb2aa77b54d42009d9d9c3cfbc34f15",
     "scripts/ai_review.py": "0ae49dcad604197baa9e91b9d8f56f0f29c1bf882bf92bc2a1e11216cf735c81",
     "scripts/alert_context.py": "a9336552b794f90c836ab6974f753393f3c6ddee90c4ecb361106c000868ae1c",
@@ -66,7 +66,7 @@
     "scripts/demo.py": "e977060d1a67475b973d36917fb71dfedb9604190023b8c198f47887197f8b58",
     "scripts/discovery.py": "7454ea668a10b551d5f64f0e227cdfa91704577824c6efeaaf1076a61ad45040",
     "scripts/doctor": "c2a4a168a4daa1650f1b7d227bcca8e5a8ef04c84ef4722e220d768ab2357f2b",
-    "scripts/doctor.py": "6caf48c08c28d2368bf86fb15ad0cffd3e139b47ab79fb821672ba72e4ca69ca",
+    "scripts/doctor.py": "9712712451b018fad378f5d9ccf54fcb42472c218be6e2a352cc9f388ec48099",
     "scripts/embedded_streams.py": "8d25b13bbc8f20cbd0499bbb632eda7cb0d8d7e52c8655353501d880169457df",
     "scripts/evidence_levels.py": "e617012966a3350da19567f23798904d5ee26a18bfe56157fb63a0ead5908641",
     "scripts/evidence_slides.py": "9587943d7f9a89e51ef76144453f3e5e54040783bce4ed53d54183db7d0ff2d4",
@@ -117,7 +117,7 @@
     "scripts/field_words.py": "07ba74eebbc386bbd46e7ec967e3281d33708fe886713e3bd2942f6ababcfbc0",
     "scripts/fields.py": "8ee5090eac107ced471f7c882b3f9f2aa7262f989d9bd21e0fff8a97861f61c5",
     "scripts/figure_data.py": "7b06947366ab99b207419cb216d4e5ee3a77563d24a3f6d860d65b5c36dd1a76",
-    "scripts/figure_gallery.py": "04b717d74a26e04ee9f1e5eb25e5c4c9873c87f0387641795a527e6aa013612d",
+    "scripts/figure_gallery.py": "40cc7433506efd0cb761ec6b8eff4a34ba13a2a57fc822da174907db14f53819",
     "scripts/figure_words.swift": "e64e785e042c566fd255fe774e6131a85ae54cefa6d6aede9475344236774bb0",
     "scripts/fingerprints.py": "71faf22a0b0c20933c4cee5dbe9f7dd453cb56e7d7746f9b510973af056336ae",
     "scripts/formula_means.py": "6774855ff2642d2f67c8fced24f6230be27172ffc1f609a585fe92524392e130",
@@ -289,7 +289,9 @@
     "tests/sweeps.py": "8cb27f176230813dac14fcd34d796781db9e912e4d6d04377f7d982d2e29d2f0",
     "tests/table_review_checks.py": "5c12afb91ce7b76a2f4259d86f24f077e6844de75e92f01cd534922b14ceeae1",
     "tests/time_signal_checks.py": "48c486056e1119f261a5c7fca43273e2901af83ea8d2a9583e55fad1aa498e78",
-    "tests/windows_cli.py": "459982d31bfcbadb84b8e76db79038c748babdc69e668962e131b575325f58d8"
+    "tests/windows_cli.py": "459982d31bfcbadb84b8e76db79038c748babdc69e668962e131b575325f58d8",
+    "scripts/blot_rows.py": "6b388553d88d5865cccec22fe6acd9ae8b8465de6a93fc65c2547fc220ea2e77",
+    "tests/blot_rows_checks.py": "948fab1105355e04272f4801f0d763faac14d858c1d7fd169e42a88186a71a07"
   },
   "detector_version": "0.11.0-dev",
   "development_patch": "reverse-batch-order-1 + time-signal-1 + reconstruction-1 + focused-1"

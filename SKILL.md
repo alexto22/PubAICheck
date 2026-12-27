@@ -5,7 +5,7 @@ description: Examine scientific papers, figures, supplementary spreadsheets and 
 
 # PubAICheck
 
-**v0.15.0-alpha** · Computational screening and AI review. Independent benchmarks have yet to establish how often the skill misses real problems or flags harmless patterns. Verify each finding against the original evidence.
+**v0.16.0-alpha** · Computational screening and AI review. Independent benchmarks have yet to establish how often the skill misses real problems or flags harmless patterns. Verify each finding against the original evidence.
 
 Read the [experimental screening rules](references/screening-rules.md) before interpreting short column matches, embedded stream checks or local image detail. Check the exchangeability assumption, actual sampled cells, comparison limits and competing explanations. An adjusted P value applies only to the specified order check. Keep interrupted checkpoints separate from verified results.
 

@@ -13,6 +13,7 @@ import field_registration
 import field_edges
 import field_correspondence as fc
 import lane_detail
+import blot_rows
 import field_detail
 import well_detail
 import field_routes
@@ -24,6 +25,8 @@ def panels(inputs):
     mp.cv.setRNGSeed(27)
     scope=mp.empty()
     wells=[]
+    short_rows=[]
+    scope["blot_rows"]=blot_rows.empty()
     scope['well_detail']=dict(tested=0,added=0)
     scope.update(data=figure_data.empty(),gaps=[],context=[],samples=0,feature_pairs=0,band_scan=bands.empty())
     scope.update(landmarks=field_registration.empty(),object_strips=lane_detail.empty(),edge_overlap=field_edges.empty())
@@ -54,6 +57,7 @@ def panels(inputs):
                 parts[name,i]=mp.cv.resize(crop,None,fx=1/lim,fy=1/lim,interpolation=mp.cv.INTER_AREA) if lim>1 else crop.copy()
             plots.extend(figure_data.extract(a,name,scope["data"]))
             strips.extend(bands.extract(a,name,scope['band_scan']))
+            short_rows.extend(blot_rows.collect(a,name,scope["blot_rows"],blot_rows.MAX_ROWS-len(short_rows)))
             desc=local.describe(a,name)
             locals_.extend(local.pair(desc,desc))
             scope['feature_pairs']+=1
@@ -140,4 +144,7 @@ def panels(inputs):
         scope["gaps"].append(["regional detail","Check regional_detail for proposal and alignment limits."])
     for name in frames:
         if sha(Path(name))!=inputs[name]:raise ValueError('Figure changed while scanning')
+    kept.extend(blot_rows.search(short_rows,scope["blot_rows"],kept))
+    if scope["blot_rows"]["omitted"]:
+        scope["gaps"].append(["blot rows","Row or comparison budget reached."])
     return kept,scope

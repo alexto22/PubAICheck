@@ -1,7 +1,7 @@
 {
   "version": "0.16.0-alpha",
   "files": {
-    "SKILL.md": "a8d30512bb9517b0416ecd5ba9454f03fb1059c45d02e45e728f9e485b3d60e2",
+    "SKILL.md": "6f03606389014ba5e41da1efdc1fd562a54caa5ff5e56ba2b577c043392283c2",
     "agents/openai.yaml": "b5071e2627ab311c72a5914256280fddc029310e823cf8d9e463b25d6a1c7c52",
     "assets/access.csv": "5c4db5f1c5179f9295303354fc815667c9e11f12f86cb0409a144120863bd25c",
     "assets/batch-example.json": "2f881b55d4d9b5b6d8b3b8c0f9f597d230ce3eba5c1e6029b84593ee372479ba",
@@ -37,7 +37,7 @@
     "references/REVIEW.md": "083ab26db09aea77f8bfb431cf34b9abf2280cdb0b7f65dd8bf97deca32c7446",
     "references/REVISED.md": "886c6997d55a2dc024757387a5e8e1e6b17b032f382923f18b9d0f2947dffd0c",
     "references/SCREENING.md": "e7bf312ab736e4a8eb82ca0441c4368044f44e522cec3e2c2391282ed801ce6f",
-    "references/SHORT-REPORTS.md": "125ae85c7f5a7fb3a97e856d7b8126d58c78f03c30d915e3038b451015d0e7fd",
+    "references/SHORT-REPORTS.md": "0b8289e4030daf1d79fb49759f2543aedce2dd06b463bb170bb8a4556b2882e1",
     "references/SLIDES.md": "6b3665f0379757ba79490e3a2a242c5e3e6db86721d71b1ac30b2b7a023219b5",
     "references/field-evaluation.md": "edfaff691ea5f8dadb237ff59098bd0f86b9322a6b58dca26914502befa8692d",
     "references/screening-rules.md": "32a7a82f02f04bec014243aa004cee7f2448470d4ceff1b8a22f0d0e87394c24",

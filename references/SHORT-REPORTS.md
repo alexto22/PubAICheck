@@ -6,6 +6,7 @@ Write as if you and a colleague are looking at the same figure. Use the reader�
 
 These are examples, never evidence to paste into a case.
 
+- **Fictional example.** “The treated group still had fewer cells. I estimated the counts from the graph and repeated the test in the legend. I got two stars. The figure shows three.”
 - **Image.** “The two images in the bottom row look identical. One is labelled 0 h and the other 24 h.”
 - **Two groups.** “The control photo also appears under Treatment at 1 h.” If the figure really claims separate observations and the caption leaves this open, a short ending can work. “Different groups, different times, but the same picture?” Do not add a question to every finding.
 - **Numbers.** “Read down columns A and C. The first five numbers match, even after the decimal point. The last three differ.”

@@ -1,7 +1,7 @@
 {
   "version": "0.16.0-alpha",
   "files": {
-    "SKILL.md": "0e5008d53b22500b513ce1ad8b4a5249af1b94f2241f5cb1f534860e70cc1e6e",
+    "SKILL.md": "96b49dd35bb0ece597c8cbfc327e4a8af45ea8d19ac73363b93b24339d3ace11",
     "agents/openai.yaml": "b5071e2627ab311c72a5914256280fddc029310e823cf8d9e463b25d6a1c7c52",
     "assets/access.csv": "5c4db5f1c5179f9295303354fc815667c9e11f12f86cb0409a144120863bd25c",
     "assets/batch-example.json": "2f881b55d4d9b5b6d8b3b8c0f9f597d230ce3eba5c1e6029b84593ee372479ba",
@@ -23,7 +23,7 @@
     "assets/pre-review.csv": "08caec355d4ddde4a7bc87bb2ad84f2e841d6c44f1fe48ffc224f9b90c64f583",
     "assets/rates-example.json": "119083711bdb1c5002bd2d1b61db7627f6f844b249aa02b45e710dd5dad9cf90",
     "assets/report.md": "3f2a11b22dfdd49ee51ac667f4db4585dbb9cba8e2646f9d815620f7695585ab",
-    "assets/sample-report.pdf": "5a33f54562b8dc8b846c47df47d3ae0979eaf5c92abb39060fafd6f35b6c2e91",
+    "assets/sample-report.pdf": "644596691fa363188ada55469b52acf03daead0f763091747cc7549f1af163af",
     "assets/trace-example.json": "06de6d424379360db48f244839bdad0cd987e49e9456e4c2725f580201ac3938",
     "references/AI-REVIEW.md": "c22c1034c70bd00731c367ba110bd47093f653c88f012a5c560c367f7802ace8",
     "references/BENCHMARKS.md": "ab1770680dc99353697bafdabf70ba76702c0977a91e07ae8032e47c15cb80f8",
@@ -38,8 +38,8 @@
     "references/REVIEW.md": "083ab26db09aea77f8bfb431cf34b9abf2280cdb0b7f65dd8bf97deca32c7446",
     "references/REVISED.md": "886c6997d55a2dc024757387a5e8e1e6b17b032f382923f18b9d0f2947dffd0c",
     "references/SCREENING.md": "e7bf312ab736e4a8eb82ca0441c4368044f44e522cec3e2c2391282ed801ce6f",
-    "references/SHORT-REPORTS.md": "0b8289e4030daf1d79fb49759f2543aedce2dd06b463bb170bb8a4556b2882e1",
-    "references/SLIDES.md": "8552d75d66d775fc70ea7a1816186842600bc3bf425e7022387b5dab667edc8d",
+    "references/SHORT-REPORTS.md": "d50d97cfee3f72301ae56d9ee725b3c549ad01a6d680ca0d1f8a8214b944b467",
+    "references/SLIDES.md": "9d42933113a9456af9566eec49491362088fd3e3e798a8625dbcb1ae3ea9f984",
     "references/field-evaluation.md": "edfaff691ea5f8dadb237ff59098bd0f86b9322a6b58dca26914502befa8692d",
     "references/screening-rules.md": "32a7a82f02f04bec014243aa004cee7f2448470d4ceff1b8a22f0d0e87394c24",
     "scripts/agreement.py": "7761046a72b2e5a1c792b350db5267ca6bb2aa77b54d42009d9d9c3cfbc34f15",

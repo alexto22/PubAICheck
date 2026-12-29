@@ -1,6 +1,6 @@
 # Short reports
 
-Write as if you and a colleague are looking at the same figure. Use the reader’s language. Start with the panel or cell range and the two labels that matter. Say what matches or differs. Stop when the reader can see the point.
+Write as if you and a colleague are looking at the same figure. Use the reader’s language. Start with the panel or cell range and the two labels that matter. Say what matches or differs. Point to a specific detail, explain why it matters and say what remains uncertain. A close resemblance alone cannot establish reuse.
 
 ## Examples of wording
 
@@ -8,10 +8,10 @@ These are examples, never evidence to paste into a case.
 
 - **Fictional example.** “The treated group still had fewer cells. I estimated the counts from the graph and repeated the test in the legend. I got two stars. The figure shows three.”
 - **Image.** “The two images in the bottom row look identical. One is labelled 0 h and the other 24 h.”
-- **Two groups.** “The control photo also appears under Treatment at 1 h.” If the figure really claims separate observations and the caption leaves this open, a short ending can work. “Different groups, different times, but the same picture?” Do not add a question to every finding.
+- **Two groups.** “Look at the two photos labelled Control and Treatment at 1 h. Even the small cluster of cells in the lower left lines up. I can’t tell from these crops whether the photos show different samples.”
 - **Numbers.** “Read down columns A and C. The first five numbers match, even after the decimal point. The last three differ.”
 - **Random numbers.** “I tried the settings listed below. They gave me the same 24 numbers in the same order.” Say this only after an exact replay. For a partial result, give the count and exceptions. A similar curve alone cannot tell us how someone generated the numbers.
-- **Known correction.** “The original figure showed the 24 h photo twice. The authors replaced the 0 h photo in the correction.” Label a corrected exhibit clearly. If only the notice is available, attribute the observation to it. Never show the corrected image as proof of the earlier duplication.
+- **Known correction after unblinding.** “The original figure showed the 24 h photo twice. The authors replaced the 0 h photo in the correction.” Label a corrected exhibit clearly. If only the notice is available, attribute the observation to it. Never show the corrected image as proof of the earlier duplication.
 - **Incomplete review.** “I checked the workbook. The image check ran out of time.” Use the actual coverage and explain what remains unchecked.
 
 ## Put each fact in one place

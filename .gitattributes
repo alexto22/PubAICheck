@@ -2,3 +2,4 @@
 * text=auto eol=lf
 *.png binary
 *.zip binary
+assets/sample-report.pdf binary

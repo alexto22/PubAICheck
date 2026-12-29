@@ -1,5 +1,7 @@
 # Evidence slides
 
+Use the [three-page sample report](../assets/sample-report.pdf) as the default reference for audit PDFs after the evidence review. Match its proportions, headline, short question, evidence and direct answer. Put detailed checks last when needed. Adapt the number of pages to the case. The dimensions below apply to the widescreen slide template. Keep the sample separate from case evidence and blind review packets.
+
 **Reader access is required.** Follow [the evidence boundary](../SKILL.md#reader-only-evidence) before using any example.
 
 Make a local PDF, individual 1920 × 1080 PNGs and a ZIP of the PNGs. Use the audience's language. Link the PDF and ZIP and preview key checked slides inline where possible. Keep the technical audit, decision ledger and reproducible calculations alongside the deck, outside sealed scan outputs.

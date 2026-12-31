@@ -1,6 +1,7 @@
 """PubAICheck scientific integrity screening. Never modify input files."""
 
 import argparse
+import scale_checks
 import csv
 import hashlib
 import json
@@ -57,6 +58,7 @@ class Audit:
         self.out = args.out
         self.tmp = tmp
         self.hits = []
+        self.scale_leads = []
         self.gaps = []
         self.meta = {}
         self.ids = {}
@@ -112,6 +114,8 @@ class Audit:
         with Image.open(p) as im:
             self.meta[name].update(mode=im.mode, size=list(im.size))
             self.gallery.add(name, im)
+            if p.suffix.lower() in (".png",".jpeg",".jpg",".webp"):
+                self.attempt("axis endpoints",name,lambda: scale_checks.image_leads(self,name,im))
             if p in self.args.blot and len(self.blot_previews) < 32:
                 self.blot_previews[name] = vision.gray(im)
             elif p in self.args.blot:
@@ -164,15 +168,21 @@ class Audit:
         if ext in (".py", ".ipynb"):
             self.attempt("model code", name, lambda: self.model_review.ingest(p))
             return
+        if ext in (".txt",".md"):
+            self.attempt("outcome scale",name,lambda: scale_checks.text_leads(self,p))
         if ext in (".txt", ".md", ".tex", ".docx", ".nxml", ".xml"):
             self.attempt("statistical text", name, lambda: self.text_screen.document(p))
         if ext in TABLES:
-            key = f"in{len(self.ids):04d}" + ext
-            stage = self.tmp / key
-            shutil.copyfile(p, stage)
-            if sha(stage) != m["sha256"]:
-                stage.unlink()
-                raise ValueError("file changed during staging")
+            if name in self.prepared:
+                key,digest=self.prepared[name]
+                if digest!=m["sha256"]:raise ValueError("Input changed during table scan")
+            else:
+                key = f"in{len(self.ids):04d}" + ext
+                stage = self.tmp / key
+                shutil.copyfile(p, stage)
+                if sha(stage) != m["sha256"]:
+                    stage.unlink()
+                    raise ValueError("file changed during staging")
             self.ids[key] = name
         if ext in (".xlsx", ".xlsm"):
             raw.workbook(self, p, name)
@@ -244,9 +254,7 @@ class Audit:
         else:
             self.skip("contents", name, "unsupported format. Hash only")
 
-    def pc(self):
-        if not self.ids:
-            return
+    def table_process(self):
         d = self.out / "tables"
         cmd = [
             sys.executable,
@@ -265,6 +273,14 @@ class Audit:
         r = subprocess.run(
             cmd, cwd=V, capture_output=True, encoding='utf-8', timeout=self.args.timeout
         )
+        return r
+
+    def pc(self):
+        if not self.ids:return
+        if self.prepared and set(self.ids.values())!=set(self.prepared):
+            raise ValueError("Staged table list changed")
+        d=self.out/"tables"
+        r=self.worker.result() if self.worker else self.table_process()
         (self.out / "table-engine.log").write_text(r.stdout + r.stderr)
         if not (d / "scan.json").is_file():
             raise RuntimeError("No scan.json. See table-engine.log")
@@ -411,6 +427,28 @@ class Audit:
         self.hit("table / " + str(x.get("kind", group)), loc, detail)
 
     def run(self, files):
+        from concurrent.futures import ThreadPoolExecutor
+        self.worker=None
+        self.prepared={}
+        with ThreadPoolExecutor(1) as pool:
+            tables=[p for p in files if p.suffix.lower() in TABLES]
+            if (not self.args.claims and any(p.suffix.lower()==".xlsx" and p.stat().st_size>16000000 for p in tables)
+                    and all(p.stat().st_size<=self.args.max_mb*1000000 and p.name not in ("matrix.mtx","matrix.mtx.gz") for p in tables)):
+                try:
+                    for i,p in enumerate(tables):
+                        ext=p.suffix.lower()
+                        if ext in (".xlsx",".xlsm",".xlsb",".docx"):raw.archive_ok(p)
+                        key=f"in{i:04d}"+ext
+                        shutil.copyfile(p,self.tmp/key)
+                        self.prepared[str(p)]=(key,sha(self.tmp/key))
+                except Exception:
+                    for item in self.tmp.glob("in*"):item.unlink()
+                    self.prepared.clear()
+                else:
+                    self.worker=pool.submit(self.table_process)
+            self.run_stages(files)
+
+    def run_stages(self,files):
         self.selected = set(map(str, files))
         for p in files:
             self.attempt("ingest", str(p), lambda: self.ingest(p))
@@ -482,6 +520,8 @@ class Audit:
                     path,
                     "Source changed or unavailable. Discard dependent results and rerun",
                 )
+        for kind,locations,details in self.scale_leads:
+            self.hit("Review / "+kind,locations,details)
         from alert_context import partition
         from table_review import route
         self.hits, observations = partition(self.hits, self.meta)

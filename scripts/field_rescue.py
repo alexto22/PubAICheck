@@ -25,12 +25,12 @@ def channel_info(x):
         return med/(med.max()+.01)
     return None
 
-def check(h,load):
+def check(h,load,expanded=False):
     if len(h.get('regions',[]))!=2 or 'preview_scales' not in h or 'source_to_target' not in h:
         return 'no native alignment',{}
     if h.get('method') not in ('distributed texture','corresponding field detail','local texture'):
         return 'other detector',{}
-    if h.get('anchors',0)<12 or h.get('detail',0)<.74 or h.get('fine',0)<.50:
+    if h.get('anchors',0)<12 or h.get('detail',0)<(.70 if expanded else .74) or h.get('fine',0)<.50:
         return 'weak registration',{}
     M=matrix(h)
     if M is None or not np.isfinite(M).all():
@@ -87,6 +87,11 @@ def check(h,load):
         if rho<.5 or h['anchors']<25 or support<5:
             return 'limited channel agreement',proof
         return 'aligned channels',proof
+    if expanded:
+        if (rho>=.60 and rho-max(offsets)>.30 and support>=6 and mask.sum()>=650
+                and h['fine']>=.60 and not cross):
+            return 'repeated detail',proof
+        return 'no wider support',proof
     if min(m.shape)<20 or rho<.65 or h['fine']<.6 or support<5 or mask.sum()<500:
         return 'insufficient interior detail',proof
     return 'repeated detail',proof
@@ -122,6 +127,16 @@ def review(kept,scope,inputs):
             continue
         status,proof=check(h,load)
         if proof or status=='insufficient overlap':tested+=1
+        if (status=='weak registration' and h.get('reason')=='Colour overlay differs between views'
+                and h.get('anchors',0)>=12 and h.get('detail',0)>=.70 and all(h.get('fields') or [None])):
+            regions=[]
+            for (x,y,r,b),(l,t,u,v) in zip(h['regions'],h['fields']):
+                pad=max(4,round(min(r-x,b-y)*.2))
+                regions.append([max(l,x-pad),max(t,y-pad),min(u,r+pad),min(v,b+pad)])
+            if len(regions)==2 and all(min(r-x,b-y)>=30 for x,y,r,b in regions):
+                tested+=1
+                status,proof=check(dict(h,regions=regions),load,expanded=True)
+                proof['expanded_regions']=regions
         rec.update(decision=status,evidence=proof)
         if status in ('repeated detail','aligned channels'):
             candidates.append((proof['tiles'],proof['detail']*min(1,proof['pixels']/1400),index))
@@ -138,7 +153,7 @@ def review(kept,scope,inputs):
         item['initial_deferral']=item.pop('reason','')
         item['second_check']=row['evidence']
         item['review_only']=True
-        item['review_note']=('Different colour channels may show the same field. Verify the legend and original channels.'
+        item['review_note']=('Check shared channels and disclosed overlays. Wider texture agrees despite colour differences.' if 'expanded_regions' in row['evidence'] else 'Different colour channels may show the same field. Verify the legend and original channels.'
             if row['decision']=='aligned channels' else 'Check whether a control, template or repeated view explains the matching detail.')
         item['review_group']=1+max((a.get('review_group',0) for a in kept),default=0)
         row['panel_index']=len(kept)

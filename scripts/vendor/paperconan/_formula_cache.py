@@ -187,32 +187,37 @@ def inspect_ooxml_formula_cache(
             count = 0
             cells = []
             with zf.open(member) as stream:
-                stack = []
-                for event, elem in ET.iterparse(
-                    stream, events=("start", "end")
-                ):
-                    if event == "start":
-                        stack.append(elem)
-                        continue
-                    parent = stack[-2] if len(stack) > 1 else None
-                    if elem.tag == _CELL_TAG:
-                        formula = elem.find(f"{{{_MAIN_NS}}}f")
-                        value = elem.find(f"{{{_MAIN_NS}}}v")
-                        if formula is not None and (
-                            value is None
-                            or value.text is None
-                            or not value.text.strip()
-                        ):
-                            count += 1
-                            if len(cells) < example_limit:
-                                cells.append(elem.attrib.get("r", "?"))
-                    # Detach finished elements to bound memory, but keep a cell's
-                    # children until the cell end event so its formula and value
-                    # nodes remain available for inspection.
-                    if parent is not None and parent.tag != _CELL_TAG:
-                        parent.remove(elem)
-                        elem.clear()
+                # Stream the direct children of each cell without building
+                # worksheet trees. Preserve the first cached value and formula.
+                from xml.parsers import expat
+                parser=expat.ParserCreate(namespace_separator="}")
+                state=[None,False,None,False]
+                stack=[]
+                def reject(*args):
+                    raise ValueError("Unexpected worksheet DTD")
+                def start(tag,attrs):
+                    if tag==_CELL_TAG[1:]:
+                        state[:]=[attrs.get("r","?"),False,None,False]
+                    elif stack and stack[-1]==_CELL_TAG[1:]:
+                        if tag==_MAIN_NS+"}f":state[1]=True
+                        if tag==_MAIN_NS+"}v" and state[2] is None:
+                            state[2]=""
+                            state[3]=True
+                    stack.append(tag)
+                def data(text):
+                    if state[3] and text.strip():state[2]="cached"
+                def end(tag):
+                    nonlocal count
                     stack.pop()
+                    if tag==_MAIN_NS+"}v":state[3]=False
+                    if tag==_CELL_TAG[1:] and state[1] and not state[2]:
+                        count+=1
+                        if len(cells)<example_limit:cells.append(state[0])
+                parser.StartDoctypeDeclHandler=reject
+                parser.StartElementHandler=start
+                parser.EndElementHandler=end
+                parser.CharacterDataHandler=data
+                parser.ParseFile(stream)
             if count:
                 gaps[sheet_name] = {"count": count, "cells": cells}
     return gaps

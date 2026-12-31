@@ -28,24 +28,35 @@ def main():
         with log.open("wb") as stream:
             return subprocess.run(cmd, stdout=stream, stderr=subprocess.STDOUT, env=env).returncode
 
-    def progress():
+    from concurrent.futures import ThreadPoolExecutor
+    from threading import Lock
+    from tempfile import TemporaryDirectory
+    lock=Lock()
+    def progress(stage,entry):
+        with lock:
+            stages[stage]=entry.copy()
+            write_progress()
+
+    def write_progress():
         pending = root/"coverage.tmp"
         pending.write_text(json.dumps(stages,indent=2),encoding="utf8")
         pending.replace(root/"coverage.json")
 
-    for stage in ("audit", "sweep", "patterns", "extensions", "approximate", "fields"):
+    def scan_stage(stage):
         start = time.monotonic()
         out = root/stage
         args = [reader if stage=="audit" else root/"audit", "--out", out]
+        if stage=="fields" and prefetch is not None and prefetch.result()==0:
+            args += ["--preliminary",preview]
         if stage=="extensions":
             args += ["--trials", str(a.trials)]
-        entry = stages[stage] = {"state":"running"}
-        progress()
+        entry = {"state":"running"}
+        progress(stage,entry)
         rc = call(stage, args, root/(stage+".log"))
         entry["seconds_to_output"] = time.monotonic()-start
         if not rc:
             entry["state"] = "awaiting verification"
-            progress()
+            progress(stage,entry)
         entry["state"] = "failed"
         if not rc and not call("verify", [out], root/(stage+".check")):
             doc = json.loads((out/(stage+".json")).read_text(encoding="utf8"))
@@ -78,9 +89,18 @@ def main():
                 entry["layout_warnings"] = sum(bool(r["details"].get("shared_layout_risk"))
                                                 for r in doc["signals"])
         entry["seconds_with_check"] = time.monotonic()-start
-        progress()
-        if stage=="audit" and entry["state"]=="failed":
-            break
+        progress(stage,entry)
+    large=any(p.is_file() and not p.is_symlink() and p.stat().st_size>16000000
+              for p in reader.rglob("*") if p.suffix.lower() in (".xlsx",".xlsm"))
+    prefetch=None
+    with TemporaryDirectory() as tmp, ThreadPoolExecutor(max_workers=4 if large else 1) as pool:
+        if large:
+            preview=Path(tmp)/"preliminary.json"
+            prefetch=pool.submit(call,"field_preview",[reader,preview],root/"field-preview.log")
+        scan_stage("audit")
+        if stages["audit"]["state"]=="verified":
+            order=("fields","sweep","extensions","approximate","patterns") if large else ("sweep","patterns","extensions","approximate","fields")
+            list(pool.map(scan_stage,order))
     if any(s["state"]=="failed" for s in stages.values()):
         sys.exit("Incomplete run. Inspect stage logs and coverage.json")
     import evidence_levels

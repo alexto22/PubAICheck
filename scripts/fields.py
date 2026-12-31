@@ -145,10 +145,21 @@ def main():
     cmd=argparse.ArgumentParser(description=__doc__)
     cmd.add_argument('scan',type=Path)
     cmd.add_argument('--out',type=Path,required=True)
+    cmd.add_argument("--preliminary",type=Path,help=argparse.SUPPRESS)
     args=cmd.parse_args()
     args.out.mkdir(parents=True)
     partial=args.out/"unverified-partial.json"
-    result=compute(args.scan, partial)
+    result=None
+    if args.preliminary:
+        audit,source=pinned(args.scan)
+        preview=json.loads(args.preliminary.read_bytes())
+        if (preview['inputs']==source['inputs'] and len(source['inputs'])==len(audit['inputs'])
+                and list(preview['inputs'])==list(audit['inputs'])
+                and audit['skill_version']=='0.11.0-dev'
+                and all(sha(Path(k))==v for k,v in source['inputs'].items())):
+            result=dict(source=source,**preview)
+    if result is None:
+        result=compute(args.scan, partial)
     (args.out/'fields.json').write_text(json.dumps(result,indent=1,allow_nan=False),encoding='utf-8')
     (args.out/'panels.html').write_text(field_triage.panel_worklist(result['panel_matches']),encoding='utf-8')
     if "embedded_streams" in result["scope"]:

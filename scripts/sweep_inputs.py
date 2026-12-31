@@ -52,23 +52,28 @@ class Block:
 def columns_and_rows(sh, z):
     rows = set()
     cols = set()
-    with z.open(sh._worksheet_path) as f:
-        for _, e in ET.iterparse(f, events=("end",)):
-            key = e.tag.rsplit("}", 1)[-1]
-            if key == "sheetFormatPr" and e.get("zeroHeight", "0").lower() in (
-                "true",
-                "1",
-            ):
-                raise ValueError("Default-hidden rows. Inspect visibility manually.")
-            if e.get("hidden", "0").lower() in ("true", "1"):
-                if key == "row":
-                    require(e.get("r") is not None, "Unresolved hidden row")
-                    rows.add(int(e.get("r")))
-                elif key == "col":
-                    a, b = int(e.get("min", "1")), int(e.get("max", "16384"))
-                    require(1 <= a <= b <= 16384, "Invalid column range")
-                    cols.update(range(a, b + 1))
-            e.clear()
+    # Retain visibility and reject entity declarations without allocating an
+    # Element for every cell. Expat resolves namespace prefixes before callbacks.
+    from xml.parsers import expat
+    parser=expat.ParserCreate(namespace_separator="}")
+    def reject(*args):
+        raise ValueError("Unexpected worksheet DTD")
+    parser.StartDoctypeDeclHandler=reject
+    def visit(tag,attrs):
+        key=tag.rsplit("}",1)[-1]
+        if key=="sheetFormatPr" and attrs.get("zeroHeight","0").lower() in ("1","true"):
+            raise ValueError("Default-hidden rows. Inspect visibility manually.")
+        if key not in ("col","row") or attrs.get("hidden","0").lower() not in ("true","1"):return
+        if key=="row":
+            require("r" in attrs,"Unresolved hidden row")
+            rows.add(int(attrs["r"]))
+        else:
+            a,b=int(attrs.get("min","1")),int(attrs.get("max","16384"))
+            require(1<=a<=b<=16384,"Invalid column range")
+            cols.update(range(a,b+1))
+    parser.StartElementHandler=visit
+    with z.open(sh._worksheet_path) as stream:
+        parser.ParseFile(stream)
     return rows, cols
 
 

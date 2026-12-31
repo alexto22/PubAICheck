@@ -55,6 +55,8 @@ def workbook(a, p, name):
 
                 a.formulas.visibility[label] = (False, set(), set())
                 a.attempt("formula inspection", label, inspect)
+                import scale_checks
+                a.attempt("baseline denominator",label,lambda: scale_checks.sheet_leads(a,name,s))
                 a.attempt(
                     "statistical table", label, lambda: a.text_screen.worksheet(name, s)
                 )

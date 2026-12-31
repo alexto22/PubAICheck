@@ -2,7 +2,7 @@
 import time
 import cv2 as cv
 from PIL import Image
-import row_fragments,round_fields,patch_reuse,gel_geometry
+import strip_profile,row_fragments,round_fields,patch_reuse,gel_geometry
 from multipanel import iou
 
 def same(a,b):
@@ -16,7 +16,7 @@ def scan(names,hits,scope):
     start=time.monotonic()
     added=[]
     logs=scope['image_followup']={}
-    modules=[round_fields,gel_geometry,row_fragments,patch_reuse]
+    modules=[round_fields,gel_geometry,row_fragments,patch_reuse,strip_profile]
     for mod in modules:
         route=mod.__name__
         log=logs[route]=dict(added=0,linked=0,items={})

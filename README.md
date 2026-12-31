@@ -5,10 +5,11 @@ PubAICheck is a Codex skill that combines **computational detection and AI audit
 - **For a large collection**, run the computational checks alone. Use the flagged cells, image regions and statistical discrepancies to decide which papers warrant a closer look.
 - **For one paper**, use both. Codex reviews the original material independently, then compares its observations with the scan. For example, the software can show that two panels share an image. The AI review checks whether the authors described a shared control.
 
-[Download v0.16.0-alpha](https://github.com/alexto22/PubAICheck/releases/download/v0.16.0-alpha/PubAICheck-0.16.0-alpha.zip) · [Install and try it](#install-and-try-it) · [Methods](#how-pubaicheck-finds-hidden-patterns) · [Benchmarks](#benchmarks) · [Limitations](#limitations)
+[Download v0.18.0-alpha](https://github.com/alexto22/PubAICheck/releases/download/v0.18.0-alpha/PubAICheck-0.18.0-alpha.zip) · [Install and try it](#install-and-try-it) · [Methods](#how-pubaicheck-finds-hidden-patterns) · [Benchmarks](#benchmarks) · [Limitations](#limitations)
 
 ## Release highlights
 
+- **v0.18** — Checks for reused gel lanes and small image regions, and compares reported percentages with counts in article tables.
 - **v0.16** — Added checks for repeated Western blot strips, including short rows and rows that share a frame.
 - **v0.15** — Reduced repetitive alerts by grouping related findings and recognizing routine spreadsheet patterns.
 - **v0.14** — Redesigned PDF reports with plain-language explanations and annotated evidence.
@@ -30,7 +31,7 @@ We highlighted overlapping regions in two retracted papers and placed the images
 
 > Both rows start with 3817. The next two readings differ. The file has no sample IDs, so we can’t tell whether the groups share a reference.
 
-The report shows the comparison and where to check it. The working brief keeps the follow-up steps. [How to write a finding](references/SHORT-REPORTS.md) · [Release notes](releases/v0.16.0-alpha/README.md)
+The report shows the comparison and where to check it. The working brief keeps the follow-up steps. [How to write a finding](references/SHORT-REPORTS.md) · [Release notes](releases/v0.18.0-alpha/README.md)
 
 ## How we built it
 
@@ -60,7 +61,7 @@ The scanner also located 4/6 image pairs (66.7%) on a separate [A1 subset of thr
 
 ### Full benchmark from v0.13
 
-Figures A, C, D and E show the last full run. The Western blot supplement under Figure A reports a separate AI-assisted review. We have not repeated the full benchmark for v0.16.
+Figures A, C, D and E show the last full run. The Western blot supplement under Figure A reports a separate AI-assisted review. The figures below retain their original version labels. We have not repeated the full benchmark for v0.18.
 
 **PubAICheck v0.13 located 141/179 verified errors (78.77%)** on previously reviewed papers, up from 132/179 (73.74%) for the internal v0.12 baseline. The scanner found six additional image pairs and six additional numerical errors. Three earlier numerical matches missed the verification deadline. These scores exclude AI review.
 
@@ -117,7 +118,7 @@ These papers informed development. Performance on new papers remains unknown. Ch
 
 ## Install and try it
 
-Download the [v0.16.0-alpha ZIP](releases/v0.16.0-alpha/PubAICheck-0.16.0-alpha.zip). Verify its [SHA-256 checksum](releases/v0.16.0-alpha/SHA256SUMS.txt) and extract `pubaicheck` into `~/.codex/skills/`. Move any older installation outside that directory first.
+Download the [v0.18.0-alpha ZIP](releases/v0.18.0-alpha/PubAICheck-0.18.0-alpha.zip). Verify its [SHA-256 checksum](releases/v0.18.0-alpha/SHA256SUMS.txt) and extract `pubaicheck` into `~/.codex/skills/`. Move any older installation outside that directory first.
 
 From the new `pubaicheck` folder on macOS or Linux, run
 

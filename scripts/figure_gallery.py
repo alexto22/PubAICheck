@@ -147,4 +147,8 @@ def panels(inputs):
     kept.extend(blot_rows.search(short_rows,scope["blot_rows"],kept))
     if scope["blot_rows"]["omitted"]:
         scope["gaps"].append(["blot rows","Row or comparison budget reached."])
+    import field_rescue
+    field_rescue.review(kept,scope,inputs)
+    import image_followup
+    image_followup.scan(list(frames),kept,scope)
     return kept,scope

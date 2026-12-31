@@ -119,11 +119,13 @@ def screen(audit, checkpoint=None):
     records.extend(extra)
     if checkpoint is not None:
         checkpoint("numerical screening", records, relationships["review"])
+    import published_counts
+    arith=published_counts.scan(inputs)
     hits,images=panels(inputs)
     for item in hits:item.update(field_triage.rank(item))
     for name,digest in inputs.items():
         if sha(Path(name))!=digest:raise ValueError('Source changed during search')
-    return dict(series_checks=relationships,formula_checks=formula_means.compare(inputs),group_sizes=legend_counts.compare(inputs),repetitions=copies.finish(),inputs=inputs,coverage=coverage,scope=bank,profiles=info,images=images,
+    return dict(published_counts=arith,series_checks=relationships,formula_checks=formula_means.compare(inputs),group_sizes=legend_counts.compare(inputs),repetitions=copies.finish(),inputs=inputs,coverage=coverage,scope=bank,profiles=info,images=images,
                 records=records,panel_matches=hits,
                 caution='Screening only. Compare data provenance, plotting, model outputs, shared controls, channels, intentional reuse and all exceptions with the originals. Fitted and fluctuation leads cannot establish the origin of raw observations.')
 

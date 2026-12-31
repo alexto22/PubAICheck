@@ -31,6 +31,8 @@ def panel_worklist(matches):
         for index, item in rows:
             reason = ("Small mark on a mostly white field. Check plot symbols and grid lines."
                       if graphic_only(item) else "Check the regions against their source panels.")
+            if item.get("review_only"):
+                reason = "Review only. " + escape(item["review_note"])
             locations = " ↔ ".join(f"{name} {box}" for name, box in zip(item["labels"], item["regions"]))
             body.append(
                 f'<details id="P{index}"><summary>panel_matches/{index} · {escape(item["method"])}</summary>'

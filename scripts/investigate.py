@@ -67,6 +67,8 @@ def main():
                 entry["panel_matches"]=len(doc["panel_matches"])
                 entry["panel_groups"]=doc["images"].get("triage",{}).get("field_pairs",0)
                 entry["context_only"]=len(doc["images"].get("context",[]))
+                entry["printed_count_review"]=len(doc["published_counts"]["review"])
+                entry["adjacent_triplet_groups"]=len(doc["repetitions"]["adjacent_triplets"]["blocks"])
                 entry["repeated_data_review"]=len(doc["repetitions"]["review"])
                 entry["repeated_data_retained"]=doc["repetitions"]["retained"]
                 entry["limits"]["repeated_data"]=doc["repetitions"]["omitted"]

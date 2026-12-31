@@ -22,6 +22,8 @@ def useful(seq):
 
 class Index:
     def __init__(self):
+        from short_blocks import NeighborPairs
+        self.neighbors=NeighborPairs()
         self.cache={}
         self.records=[]
         self.titles={}
@@ -161,6 +163,7 @@ class Index:
                  total=len(x),different=len(x)-sum(same),use='Check for a shared reference, common subject, copied axis or intentional redisplay.'))
 
     def add_block(self,path,title,rows,first):
+        self.neighbors.add(path,title,rows,first)
         # These checks target small tables. Cap the number of otherwise eligible
         # windows separately, without changing what the numerical reader receives.
         for i in range(max(0,len(rows)-2)):
@@ -188,5 +191,5 @@ class Index:
             self.submit(site,axis,x)
 
     def finish(self):
-        return dict(review=self.alerts,checked=dict(self.visited),omitted=dict(self.omitted),retained=len(self.records),
+        return dict(adjacent_triplets=self.neighbors.finish(),review=self.alerts,checked=dict(self.visited),omitted=dict(self.omitted),retained=len(self.records),
                     records=self.records,description='Exact localized copies for contextual review. A row or column example may be part of a larger shared interval.')

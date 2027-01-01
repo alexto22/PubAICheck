@@ -23,7 +23,7 @@ def representative(matches,ids):
 def select(matches,limit=6):
     groups=defaultdict(list)
     for i,h in enumerate(matches):
-        groups[tuple(sorted(zip(h['labels'],map(tuple,h['regions']))))].append(i)
+        groups[(h.get('pdf_page'),tuple(sorted(zip(h['labels'],map(tuple,h['regions'])))))].append(i)
     def rank(ids):
         checks=[matches[i]for i in ids]
         return (any('second_check'in x or 'thirds'in x and 'shape'in x for x in checks),
@@ -54,7 +54,10 @@ def off_overlay(a,b,valid):
 
 def card(paths,h,file):
     boxes=h.get('second_check',{}).get('expanded_regions',h['regions'])
-    pics=[getpic(p)for p in paths]
+    if 'pdf_page' in h:
+        from pdf_pairs import picture
+        pics=[picture(paths[0],h['pdf_page'])]*2
+    else:pics=[getpic(p)for p in paths]
     canvas=Image.new('RGB',(840,386),'white');pen=ImageDraw.Draw(canvas)
     def place(im,x,y,w,h):
         ratio=min(w/im.width,h/im.height)
@@ -110,10 +113,16 @@ def make(reader,scan,out):
     for p in reader.rglob('*'):
         if p.is_file() and not p.is_symlink():files[p.name].append(p)
     rows=[];matches=f['panel_matches']
-    for ids in select(matches):
+    groups=select(matches,limit=len(matches)) if matches else []
+    pdf_groups=[g for g in groups if 'pdf_page' in matches[g[0]]]
+    ordinary=[g for g in groups if 'pdf_page' not in matches[g[0]]]
+    for ids in ordinary[:6]+pdf_groups[:8]:
         index=representative(matches,ids);h=matches[index];key='I'+str(ids[0])
         data={k:h[k]for k in ('regions','review_note','detail','fine','shape','edges','thirds','second_check','initial_deferral','anchors','flipped','orientation')if k in h}
         data.update(id=key,source_index=index,files=list(map(name,h['labels'])),checks=[matches[i]['method'] for i in ids],indices=ids)
+        if 'pdf_page' in h:
+            data['pdf_page']=h['pdf_page']
+            data['files']=[n+' page '+str(h['pdf_page']) for n in data['files']]
         paths=[]
         for n in h['labels']:
             candidates=[p for p in files[name(n)] if digest(p)==f['inputs'].get(n)]

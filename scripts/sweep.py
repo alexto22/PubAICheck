@@ -35,6 +35,16 @@ def pinned(scan):
         "Use a verified release scan",
     )
     inputs = {k: v["sha256"] for k, v in audit["inputs"].items() if v.get("sha256")}
+    # A file explicitly skipped by audit cannot enter downstream checks.
+    skipped=[]
+    for name,meta in audit['inputs'].items():
+        if name in inputs:continue
+        limit=audit.get('args',{}).get('max_mb',200)*1000000
+        if meta.get('bytes',0)>limit and not Path(name).is_symlink() and Path(name).stat().st_size==meta['bytes']:
+            skipped.append(name)
+    if skipped:
+        warnings=list(warnings)+['Oversized file omitted from follow-up: '+n for n in skipped]
+        audit=dict(audit,inputs={k:v for k,v in audit['inputs'].items() if k not in skipped})
     return audit, dict(
         scan=str(scan),
         audit=sha(scan / "audit.json"),

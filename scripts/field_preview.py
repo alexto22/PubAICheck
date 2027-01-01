@@ -12,7 +12,7 @@ if __name__=='__main__':
         if f.is_symlink():raise ValueError('Linked input')
         if f.is_file() and f.name!='.DS_Store':
             require_source(f)
-            if f.stat().st_size>200000000:raise ValueError('Oversized input')
+            if f.stat().st_size>200000000:continue
             inputs[str(f)]=dict(sha256=sha(f))
     result=fields.screen(dict(inputs=inputs,args={},skill_version='0.11.0-dev'))
     with dest.open('x',encoding='utf8')as fp:

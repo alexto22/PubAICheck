@@ -122,6 +122,9 @@ def screen(audit, checkpoint=None):
     import published_counts
     arith=published_counts.scan(inputs)
     hits,images=panels(inputs)
+    import pdf_pairs
+    extra,images['pdf_panels']=pdf_pairs.search(inputs)
+    hits.extend(extra)
     for item in hits:item.update(field_triage.rank(item))
     for name,digest in inputs.items():
         if sha(Path(name))!=digest:raise ValueError('Source changed during search')

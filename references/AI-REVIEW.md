@@ -4,7 +4,19 @@ Use this procedure for Codex reviews. Keep the computational scan, independent o
 
 ## First pass
 
-Include the independent numerical pass below before saving first.txt.
+Complete two separate passes before opening any scanner output. First compare image panels, including supplementary PDFs. Record the figures and pages inspected and the gaps. Then check equations, tables and underlying measurements independently. Keep all image notes when starting the numerical pass.
+
+Save first.txt and a private first.json before reading any alerts. Use this structure, replacing the examples with actual coverage and specific observations. An empty list means no concerns in the material examined.
+
+```json
+{"images":{"coverage":"pages and panels checked or missing","concerns":["location and observation"]},"numbers":{"coverage":"equations and tables checked or missing","concerns":[]}}
+```
+
+Keep these records unchanged. Give each concern an ID in list order starting at first-images-1 or first-numbers-1. Resolve every ID using the priority decision rules below. Copy its original text into the decision's observation field. A missing scanner match cannot explain away a concern. When several alerts describe one problem, link their decisions to the same final finding. Keep unavailable or unresolved checks visible in the working brief.
+
+Check coverage.json for oversized inputs, page and region limits and unavailable evidence. The detailed PDF comparison is limited to separated panels on the same raster-containing page. Check cross-page pairs and vector-only plots manually. Review the complete panel worklist for shared fields even if no preview card was selected.
+
+Before delivery run `python scripts/review_decisions.py review.json decisions.json final.json first.json` with the private files. For a missing scan use an empty JSON array for review.json and record why. Validation checks the records. Recheck the actual evidence against each claim.
 
 1. Establish the question, permitted inputs and budget. Record the paper version and file inventory. Keep any supplied allegations, comments, prior scans, keys and model answers out of an independent session. If already seen, call it an informed review. Do not claim a fresh blind result.
 2. Read the methods and legends first. Identify each central claim, supposed independent units, shared controls, expected transformations and an observation that would contradict it. Predict which panels, cells or numbers must agree and which should be independent. Use the existing pre-review and source lock for a formal review.
@@ -97,3 +109,7 @@ or `{"ids":["A","C"],"state":"unresolved","limits":"Only a thumbnail of C was av
 Run check before seal. The utility checks declared sets only. Reconcile them against the original inventory yourself. If the time budget expires, list skipped comparisons and disclose incomplete coverage. Never infer a clean result from a completed ledger.
 
 For a reported priority item, include claim in its decision, copied exactly from the corresponding final finding’s issue. Verify that the claim addresses the specific discrepancy in the evidence. For instance, handle a baseline denominator and a separate plotting discrepancy independently. If one remains unresolved, give it its own honest decision. Verify the locations, evidence and claim together. A matching index or quote alone cannot establish agreement.
+
+## Additional prepared evidence
+
+Follow [prepared evidence checks](PREPARED.md) after locking the independent pass. Keep the additional review log separate from the standard priority decisions. Record any overlap between them.

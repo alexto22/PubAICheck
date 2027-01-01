@@ -13,6 +13,28 @@ def check(rows,decisions,findings):
             claim=d.get('claim')
             if not isinstance(claim,str) or not claim.strip() or claim!=findings[n].get('issue'):raise ValueError(i+' claim must match the final issue')
         elif d.get('index') is not None:raise ValueError(i+' unexpected index')
+
+def first_pass(record):
+    """Preserve independent concerns even when absent from detector priorities."""
+    rows=[]
+    for lane in ('images','numbers'):
+        part=record[lane]
+        if not isinstance(part.get('coverage'),str) or not part['coverage'].strip():
+            raise ValueError(lane+' needs a coverage statement')
+        if not isinstance(part.get('concerns'),list):raise ValueError(lane+' concerns')
+        for index,text in enumerate(part['concerns'],1):
+            if not isinstance(text,str) or not text.strip():raise ValueError(lane+' blank concern')
+            rows.append(dict(id='first-'+lane+'-'+str(index),observation=text))
+    return rows
+
 if __name__=='__main__':
-    rows,decisions,report=[json.loads(Path(p).read_bytes())for p in sys.argv[1:]]
+    args=[json.loads(Path(p).read_bytes())for p in sys.argv[1:]]
+    if len(args) not in (3,4):raise ValueError('review.json decisions.json final.json [first.json]')
+    rows,decisions,report=args[:3]
+    if len(args)==4:
+        preserved=first_pass(args[3])
+        for row in preserved:
+            if decisions.get(row['id'],{}).get('observation')!=row['observation']:
+                raise ValueError(row['id']+' must retain original observation')
+        rows=rows+preserved
     check(rows,decisions,report['findings'])

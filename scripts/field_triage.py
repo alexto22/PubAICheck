@@ -42,6 +42,7 @@ def panel_worklist(matches):
         first = rows[0][1]
         names = [str(name).replace(chr(92), "/").rsplit("/",1)[-1] for name in first["labels"]]
         subject = escape(" ↔ ".join(names))
+        if 'pdf_page' in first:subject+=' page '+str(int(first['pdf_page']))
         methods = escape(", ".join(dict.fromkeys(r["method"] for _,r in rows)))
         count = f"{len(rows)} matches" if len(rows)>1 else "1 match"
         (info if quiet else visible).append(

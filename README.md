@@ -5,10 +5,11 @@ PubAICheck is a Codex skill that combines **computational detection and AI audit
 - **For a large collection**, run the computational checks alone. Use the flagged cells, image regions and statistical discrepancies to decide which papers warrant a closer look.
 - **For one paper**, use both. Codex reviews the original material independently, then compares its observations with the scan. For example, the software can show that two panels share an image. The AI review checks whether the authors described a shared control.
 
-[Download v0.22.0-alpha](https://github.com/alexto22/PubAICheck/releases/download/v0.22.0-alpha/PubAICheck-0.22.0-alpha.zip) · [Install and try it](#install-and-try-it) · [Methods](#how-pubaicheck-finds-hidden-patterns) · [Benchmarks](#benchmarks) · [Limitations](#limitations)
+[Download v0.26.0-beta](https://github.com/alexto22/PubAICheck/releases/download/v0.26.0-beta/PubAICheck-0.26.0-beta.zip) · [Install and try it](#install-and-try-it) · [Methods](#how-pubaicheck-finds-hidden-patterns) · [Benchmarks](#benchmarks) · [Limitations](#limitations)
 
 ## Release highlights
 
+- **v0.26 beta** — Combines independent AI review with checks for reused figures, conflicting sample sizes, unit conversions and graph scales.
 - **v0.22** — Adds a separate check of equations and tables and gives reviewers paired image regions and numerical comparisons to verify.
 - **v0.18** — Checks for reused gel lanes and small image regions, and compares reported percentages with counts in article tables.
 - **v0.16** — Added checks for repeated Western blot strips, including short rows and rows that share a frame.
@@ -32,7 +33,7 @@ We highlighted overlapping regions in two retracted papers and placed the images
 
 > Both rows start with 3817. The next two readings differ. The file has no sample IDs, so we can’t tell whether the groups share a reference.
 
-The report shows the comparison and where to check it. The working brief keeps the follow-up steps. [How to write a finding](references/SHORT-REPORTS.md) · [Release notes](releases/v0.22.0-alpha/README.md)
+The report shows the comparison and where to check it. The working brief keeps the follow-up steps. [How to write a finding](references/SHORT-REPORTS.md) · [Release notes](releases/v0.26.0-beta/README.md)
 
 ## How we built it
 
@@ -53,6 +54,20 @@ Many of the reference errors involve random-number generators (RNGs). PubAICheck
 **An example from the earlier v0.10 benchmark.** In one curve, the match began more than 62,000 draws into a generator’s output. [PubAICheck’s curve check](scripts/field_curves.py) used the first 204 values to fit the pattern, kept that fit fixed and verified it in **four out of four** later sections. Neither Audit Science nor PubBug matched this target in the tested runs. This is evidence of matching fluctuations. It does not establish an exact reconstruction of the original values.
 
 ## Benchmarks
+
+### Beta test
+
+PubAICheck v0.26 combined independent AI review and mathematical checks on 20 previously seen papers. The reviewers found **34 of 46 verified errors (73.9%)**, seven more than v0.25. They retained all 27 earlier detections.
+
+| Error type | v0.26 beta | Previous best on these papers | Change |
+| --- | ---: | ---: | ---: |
+| Images | **19/25 (76.0%)** | 17/25 (68.0%) · v0.24 and v0.25 | +8.0 pp |
+| Numbers | **15/21 (71.4%)** | 11/21 (52.4%) · v0.23 | +19.0 pp |
+| Overall | **34/46 (73.9%)** | 27/46 (58.7%) · v0.25 | +15.2 pp |
+
+The test counted distinct verified errors in ten retracted and ten corrected papers. Each row uses its strongest earlier result on the same cases. Changes are in percentage points. The scanner had 600 seconds per paper, including time charged for reused results. AI review time was separate.
+
+This development replay informed the beta. It measures recall on familiar cases. It does not estimate false alarms or performance on new papers. The [prepared evidence workflow](references/PREPARED.md) uses reviewer-supplied inputs. The older benchmarks below retain their original versions.
 
 ### v0.16 scanner checks
 
@@ -119,7 +134,7 @@ These papers informed development. Performance on new papers remains unknown. Ch
 
 ## Install and try it
 
-Download the [v0.22.0-alpha ZIP](releases/v0.22.0-alpha/PubAICheck-0.22.0-alpha.zip). Verify its [SHA-256 checksum](releases/v0.22.0-alpha/SHA256SUMS.txt) and extract `pubaicheck` into `~/.codex/skills/`. Move any older installation outside that directory first.
+Download the [v0.26.0-beta ZIP](https://github.com/alexto22/PubAICheck/releases/download/v0.26.0-beta/PubAICheck-0.26.0-beta.zip). Verify its [SHA-256 checksum](releases/v0.26.0-beta/SHA256SUMS.txt) and extract `pubaicheck` into `~/.codex/skills/`. Move any older installation outside that directory first.
 
 From the new `pubaicheck` folder on macOS or Linux, run
 

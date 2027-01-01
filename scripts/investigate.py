@@ -88,6 +88,9 @@ def main():
             if stage=="audit":
                 entry["layout_warnings"] = sum(bool(r["details"].get("shared_layout_risk"))
                                                 for r in doc["signals"])
+        if stage=='fields' and entry.get('state')=='verified':
+            entry['pdf_panels']=doc.get('images',{}).get('pdf_panels',{})
+            entry['source_warnings']=doc.get('source',{}).get('source_warnings',[])
         entry["seconds_with_check"] = time.monotonic()-start
         progress(stage,entry)
     large=any(p.is_file() and not p.is_symlink() and p.stat().st_size>16000000

@@ -1,5 +1,7 @@
 # Short reports
 
+Read the [report writing guide](report-writing/GUIDE.md) and its examples after sealing any blind findings. Name the unresolved concern first. Keep a successful calculation in the supporting text if it leaves that concern open.
+
 Write as if you and a colleague are looking at the same figure. Use the reader’s language. Start with the panel or cell range and the two labels that matter. Say what matches or differs. Point to a specific detail, explain why it matters and say what remains uncertain. A close resemblance alone cannot establish reuse.
 
 ## Examples of wording

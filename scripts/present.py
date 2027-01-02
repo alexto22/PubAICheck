@@ -61,11 +61,24 @@ def title(deck, label, headline):
         len(label.splitlines()) == 1 and len(headline.splitlines()) == 1,
         "Use a single line for labels and headlines",
     )
-    deck.txt(40, 32, label, 12, "B", teal)
     size = next(
-        (j for j in range(31, 23, -1) if fm.stringWidth(headline, "B", j) <= 877), None
+        (j for j in range(31, 23, -1) if fm.stringWidth(headline, "B", j) <= 876), None
     )
-    require(size is not None, "Shorten headline to one line")
+    if size is None:
+        question, sep, answer = headline.partition("? ")
+        if sep and answer.strip():
+            lines = [question + "?", answer.strip()]
+        else:
+            words = headline.split()
+            require(len(words) >= 2, "Shorten headline")
+            parts = [(" ".join(words[:i]), " ".join(words[i:])) for i in range(1, len(words))]
+            lines = min(parts, key=lambda pair: max(fm.stringWidth(s, "B", 23) for s in pair))
+        require(all(fm.stringWidth(line, "B", 23) <= 876 for line in lines),
+                "Shorten headline to fit two lines")
+        deck.txt(40, 17, label, 12, "B", teal)
+        deck.txt(39, 45, "\n".join(lines), 23, "B", nav)
+        return
+    deck.txt(40, 32, label, 12, "B", teal)
     deck.txt(39, 73, headline, size, "B", nav)
 
 

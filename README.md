@@ -5,12 +5,12 @@ PubAICheck is a Codex skill that combines **computational detection and AI audit
 - **For a large collection**, run the computational checks alone. Use the flagged cells, image regions and statistical discrepancies to decide which papers warrant a closer look.
 - **For one paper**, use both. Codex reviews the original material independently, then compares its observations with the scan. For example, the software can show that two panels share an image. The AI review checks whether the authors described a shared control.
 
-[Download v0.27.1-beta](https://github.com/alexto22/PubAICheck/releases/download/v0.27.1-beta/PubAICheck-0.27.1-beta.zip) · [Install and try it](#install-and-try-it) · [Methods](#how-pubaicheck-finds-hidden-patterns) · [Benchmarks](#benchmarks) · [Limitations](#limitations)
+[Download v0.27.2-beta](https://github.com/alexto22/PubAICheck/releases/download/v0.27.2-beta/PubAICheck-0.27.2-beta.zip) · [Install and try it](#install-and-try-it) · [Methods](#how-pubaicheck-finds-hidden-patterns) · [Benchmarks](#benchmarks) · [Limitations](#limitations)
 
 ## Release highlights
 
+- **v0.27.2 beta** — Reports put the concern in the headline, show where to check it and give longer PDF titles two lines.
 - **v0.27.1 beta** — Adds blot, well and chart comparisons, flags axes with too few ticks and saves other findings when article text is unreadable.
-
 - **v0.26 beta** — Combines independent AI review with checks for reused figures, conflicting sample sizes, unit conversions and graph scales.
 - **v0.22** — Adds a separate check of equations and tables and gives reviewers paired image regions and numerical comparisons to verify.
 - **v0.18** — Checks for reused gel lanes and small image regions, and compares reported percentages with counts in article tables.
@@ -35,7 +35,7 @@ We highlighted overlapping regions in two retracted papers and placed the images
 
 > Both rows start with 3817. The next two readings differ. The file has no sample IDs, so we can’t tell whether the groups share a reference.
 
-The report shows the comparison and where to check it. The working brief keeps the follow-up steps. [How to write a finding](references/SHORT-REPORTS.md) · [Release notes](releases/v0.27.1-beta/README.md)
+The report shows the comparison and where to check it. The working brief keeps the follow-up steps. [How to write a finding](references/SHORT-REPORTS.md) · [Release notes](releases/v0.27.2-beta/README.md)
 
 ## How we built it
 
@@ -136,7 +136,7 @@ These papers informed development. Performance on new papers remains unknown. Ch
 
 ## Install and try it
 
-Download the [v0.27.1-beta ZIP](https://github.com/alexto22/PubAICheck/releases/download/v0.27.1-beta/PubAICheck-0.27.1-beta.zip). Verify its [SHA-256 checksum](releases/v0.27.1-beta/SHA256SUMS.txt) and extract `pubaicheck` into `~/.codex/skills/`. Move any older installation outside that directory first.
+Download the [v0.27.2-beta ZIP](https://github.com/alexto22/PubAICheck/releases/download/v0.27.2-beta/PubAICheck-0.27.2-beta.zip). Verify its [SHA-256 checksum](releases/v0.27.2-beta/SHA256SUMS.txt) and extract `pubaicheck` into `~/.codex/skills/`. Move any older installation outside that directory first.
 
 From the new `pubaicheck` folder on macOS or Linux, run
 

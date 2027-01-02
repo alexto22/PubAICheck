@@ -118,7 +118,7 @@ def check(root, d):
         sha256=hashes,
         seconds=time.monotonic() - start,
         coverage=d.get("coverage", "unspecified"),
-        version="0.27.1-beta",
+        version="0.27.2-beta",
     )
     return v
 

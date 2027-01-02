@@ -8,6 +8,8 @@ State whether the review uses verified public sources or simulates reader access
 
 ## What needs explaining
 
+Apply the [writing guide](../references/report-writing/GUIDE.md). Give each independent finding a title that names the concern or explains how it was resolved.
+
 Omit routine methods and statistical reporting concerns throughout. Follow the [short report style](../references/SHORT-REPORTS.md). Start with the clearest data discrepancy. Name the panel, group and time. Tell the reader exactly where to look and compare the two observations in ordinary words. Show the arithmetic in one step if useful. Explain which conclusion depends on the difference and what could account for it. Keep requests out of the reader text. Distinguish what the records show from assumptions. Repeat only for independent issues. Keep detector names, evidence IDs and detailed statistical notation in the technical record below.
 
 ## Technical findings

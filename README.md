@@ -59,6 +59,17 @@ Many of the reference errors involve random-number generators (RNGs). PubAICheck
 
 ### Beta test
 
+PubAICheck v0.27 found **37 of 46 verified errors (80.4%)** in the final reports, up from **34 of 46 (73.9%)** for v0.26. It found four errors that v0.26 missed and missed one that v0.26 found.
+
+![Final report recall for v0.27 and v0.26. Numerical errors 16/21 vs 15/21, image errors 21/25 vs 19/25, retractions 18/22 vs 17/22, corrections 19/24 vs 17/24.](benchmarks/v0.27/Beta.png)
+
+Both versions reviewed the same ten retracted and ten corrected papers. The v0.27 replay reused the prepared inputs, first AI review and earlier scanner results. New checks shared the original 600-second scanner limit per paper. AI review time was separate.
+
+The scores count verified errors that made it into the final reports. Differences can reflect both the added checks and reviewer judgment. This replay cannot tell us how often the tool raises false alarms or how well it performs on new papers.
+
+<details>
+<summary>Earlier beta test · v0.26 and previous best scores</summary>
+
 PubAICheck v0.26 combined independent AI review and mathematical checks on 20 previously seen papers. The reviewers found **34 of 46 verified errors (73.9%)**, seven more than v0.25. They retained all 27 earlier detections.
 
 | Error type | v0.26 beta | Previous best on these papers | Change |
@@ -70,6 +81,8 @@ PubAICheck v0.26 combined independent AI review and mathematical checks on 20 pr
 The test counted distinct verified errors in ten retracted and ten corrected papers. Each row uses its strongest earlier result on the same cases. Changes are in percentage points. The scanner had 600 seconds per paper, including time charged for reused results. AI review time was separate.
 
 This development replay informed the beta. It measures recall on familiar cases. It does not estimate false alarms or performance on new papers. The [prepared evidence workflow](references/PREPARED.md) uses reviewer-supplied inputs. The older benchmarks below retain their original versions.
+
+</details>
 
 ### v0.16 scanner checks
 

@@ -310,7 +310,7 @@ def main():
         with tempfile.TemporaryDirectory(dir=out.parent) as tmp:
             stage = Path(tmp) / "report"
             stage.mkdir()
-            (stage / "index.html").write_text(render(doc, out))
+            (stage / "index.html").write_text(render(doc, out), encoding="utf-8")
             (stage / "collection.json").write_text(json.dumps(doc, indent=2) + "\n")
             seal(stage)
             require(not out.exists() and not out.is_symlink(), "Target now exists")

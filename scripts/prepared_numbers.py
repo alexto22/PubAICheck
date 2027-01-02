@@ -88,7 +88,7 @@ def check(rows, base):
                 continue
             if k == "axis":
                 if len(a) < 3:
-                    continue
+                    raise ValueError("Need at least three ticks to check axis spacing")
                 gaps0 = [round(y - x, 10) for x, y in zip(a, a[1:])]
                 if max(gaps0) - min(gaps0) > max(1e-9, 0.035 * max(map(abs, gaps0))):
                     hit("unequal linear tick steps", [i], gaps0)

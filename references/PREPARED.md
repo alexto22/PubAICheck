@@ -40,7 +40,7 @@ Each numerical row holds location, kind, group and data. Reuse a group only for 
 | dimension | [property, printed unit] |
 | parts | [printed total, component, component, ...] for a complete breakdown |
 | percent | [count, denominator, printed percent] |
-| axis or series | Linear tick values in visual order or ordered times in a single series |
+| axis or series | At least three linear tick values in visual order or ordered times in a single series |
 | range | [lower, upper] |
 | table | [a, b, c, d, P] for a complete 2 by 2 table in row order |
 | column | [xlsx file, sheet, column letter, role, first row, last row]. Only the role measurement enters duplicate testing. Use id, category or binary otherwise. |
@@ -65,3 +65,18 @@ On Windows use the skill environment's Python with scripts/prepared.py and the s
 Review active and secondary pairs as lists of zero-based indices into hits. Secondary pairs have support confined to small corners of both fields, often printed annotations. Check these when a corner could contain real data. Weak proposals are unconfirmed. For numbers and linked, use the row indices in their respective input lists. Extra checks compare printed sample sizes around matched fields, unit prefixes and full figures against PDF pages. A unit change may be a valid conversion. Verify the magnitude and the source.
 
 Resolve each first-pass concern and each meaningful scanner lead against original evidence. Record the location, relation, supporting details, contrary evidence, source of discovery and decision. Keep AI-only findings when independently supported. A scanner miss is a reason to investigate coverage. Separate a missing input from a rejected match or absent rule. For a new detector, test the underlying relationship on a documented example, unrelated controls and previously detected cases. Keep development tests separate from the original results.
+
+## Review extended candidates in v0.27
+
+The same prepared command runs these checks automatically. Supply the following where available, using only cleared reader inputs. Record missing material in coverage.
+
+- Add an optional "article" with the relative path to a UTF-8 or BOM-marked UTF-16 text extract. Preserve the article or PDF page reference. This enables mouse dose denominator and repeated response-rate checks. In linked, use rows such as ["Methods treatment", "massdose", "agent A", [2, "mg", 20, "g"]]. Different drugs can have different doses.
+- Add optional "charts" as a list of relative figure paths. These need no supplementary PDF. Charts, figures and panel source images are checked for repeated colored bars. Compare axis ranges, error bars and normalized controls. Identical heights alone cannot establish reuse.
+- For lane counts, start the band label and linked location with the same panel ID, for example "3d". Use ["3d loading control", "lanes", "series A", [["0","1","2","3","4","5"], 6]]. Check the reported peak positions against each lane. A mismatch alone cannot tell which label is incorrect.
+- For adjacent current axes, use numbers rows with locations "3a" and "3b", kind "dimension" and values ["current","mA"] or ["current","A"]. Include a "3a y" axis row with printed ticks. Compare measurement conditions before inferring a prefix error.
+- For timing, use a figure name such as Fig3.png, linked ["Results F3","repeat","pulse",[250,"MHz"]] and numbers ["3a ns","axis","delay",[-8,0,8]]. Manually count intervals. A panel can be misidentified or half-spacing can be measured.
+- For a rendered supplemental well, use derived/name-3.png for page 3, with the whole uncropped page and a single corresponding PDF in supplements for high resolution verification. Keep the mapping in coverage.
+
+If article decoding fails, the other results are saved with an article gap. Fewer than three ticks produce a numberGaps entry because spacing cannot be checked. Two endpoints can still supply a span. Exit code 2 indicates partial coverage. Inspect the output before retrying.
+
+Read extended.leads, extended.counts and extended.gaps. Use zero-based image indices. For strip and well matches rotate the second crop counterclockwise by the reported angle. For verified well links the angle goes from first to second. For shifted fields the reverse flag swaps source and target. Verify interior features independently of annotations. Review candidates in groups, check all distinct pairs, and explicitly list any remaining coverage gaps. Do not present candidate counts as verified findings. Keep the first-pass record and give the evidence for decisions on uncertain matches.

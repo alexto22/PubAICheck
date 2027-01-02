@@ -550,7 +550,7 @@ def write_brief(obj, filename, ledger, demo=False):
         lines += [
             "No reviewed issue met the main-report criteria. This does not establish data validity."
         ]
-    with filename.open("x") as f:
+    with filename.open("x", encoding="utf-8") as f:
         f.write("\n".join(lines) + "\n")
 
 
@@ -666,5 +666,5 @@ def reader_report(obj, filename, ledger, gaps, demo=False, folder=None):
             + str(g.get("reason", "See audit record"))
             for g in gaps
         ]
-    with filename.open("x") as f:
+    with filename.open("x", encoding="utf-8") as f:
         f.write("\n".join(lines) + "\n")

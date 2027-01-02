@@ -6,6 +6,7 @@ from pathlib import Path
 import time
 from reader_access import require_source
 from prepared_images import run
+from prepared_extended import extended
 from prepared_corners import screen
 from prepared_links import evaluate
 from prepared_extra import numerical, supplements
@@ -49,6 +50,8 @@ def check(root, d):
         "figures",
         "supplements",
         "coverage",
+        "article",
+        "charts",
     }:
         raise ValueError("Unknown preparation key")
     images = d["images"]
@@ -56,7 +59,11 @@ def check(root, d):
     samples = d.get("samples", {})
     figures = d.get("figures", [])
     pdfs = d.get("supplements", [])
-    names = set([*figures, *pdfs])
+    names = set([*figures, *pdfs, *d.get("charts", [])])
+    if "article" in d:
+        if Path(d["article"]).suffix.lower() != ".txt":
+            raise ValueError("Use a reader-visible .txt extract")
+        names.add(d["article"])
     for file, label, kind, *box in images:
         if (
             kind not in ("band", "field", "well", "other")
@@ -96,9 +103,11 @@ def check(root, d):
     )
     linked, gaps = evaluate(d.get("linked", []))
     sup = supplements(root, figures, pdfs) if pdfs else dict(extra=[], gaps=[], pages=0)
+    additions = extended(d, paths, v, gaps)
     if any(digest(p) != hashes[name] for name, p in paths.items()):
         raise ValueError("Source changed during scan")
     v.update(
+        extended=additions,
         active=active,
         secondary=secondary,
         extra=extra + sup["extra"],
@@ -109,7 +118,7 @@ def check(root, d):
         sha256=hashes,
         seconds=time.monotonic() - start,
         coverage=d.get("coverage", "unspecified"),
-        version="0.26.0-beta",
+        version="0.27.1-beta",
     )
     return v
 
@@ -137,8 +146,13 @@ def main():
         len(v["numbers"]) + len(v["linked"]),
         "additional",
         len(v["extra"]),
+        "extended candidates",
+        len(v["extended"]["leads"]),
     )
-    if any(v[k] for k in ("imageGaps", "numberGaps", "linkedGaps", "supplementGaps")):
+    if v["extended"]["gaps"] or any(
+        v[k] for k in ("imageGaps", "numberGaps", "linkedGaps", "supplementGaps")
+    ):
+        print("Partial coverage. Review the gap lists in the saved output.")
         raise SystemExit(2)
 
 

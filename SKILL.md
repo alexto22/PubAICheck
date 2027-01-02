@@ -5,7 +5,7 @@ description: Examine scientific papers, figures, supplementary spreadsheets and 
 
 # PubAICheck
 
-**v0.26.0-beta** · Computational screening and AI review. Independent benchmarks have yet to establish how often the skill misses real problems or flags harmless patterns. Verify each finding against the original evidence.
+**v0.27.1-beta** · Computational screening and AI review. Independent benchmarks have yet to establish how often the skill misses real problems or flags harmless patterns. Verify each finding against the original evidence.
 
 Read the [experimental screening rules](references/screening-rules.md) before interpreting short column matches, embedded stream checks or local image detail. Check the exchangeability assumption, actual sampled cells, comparison limits and competing explanations. An adjusted P value applies only to the specified order check. Keep interrupted checkpoints separate from verified results.
 
@@ -38,7 +38,7 @@ Before opening the scan, preserve separate image and numerical observations in f
 
 For any audit, read [AI review](references/AI-REVIEW.md) before opening detector results. Follow it in addition to the existing access and blind-review rules. Start with original evidence and record an independent first pass, including unflagged items. Inspect every in-scope image and visible worksheet or account for the gap. Declare comparable groups, time points and repeated controls in the comparison sets described in AI review. Account for each pair before sealing. Use [the coverage utility](scripts/ai_review.py) for a broad review. For a quick or direct AI-only request keep the review within scope and report coverage inline. Keep AI-only observations separate, challenge benign alternatives, and reconcile with detector findings only after the initial record is fixed. Report whether a separate reviewer participated.
 
-For individual audits, use [prepared evidence checks](references/PREPARED.md) in addition to the ordinary scanner. After freezing both independent passes, prepare the panel coordinates and numerical records and run `./scripts/prepared` on the cleared packet. Compare all findings with the originals. Preserve supported observations missed by the software. Track independent AI, mathematical and combined findings separately. Document skipped checks and coverage gaps.
+For individual audits, use [prepared evidence checks](references/PREPARED.md) in addition to the ordinary scanner. After freezing both independent passes, prepare the panel coordinates and numerical records and run `./scripts/prepared` on the cleared packet. Inspect the extended candidates, including rotated blots, well interiors and shifted fields. Group repeated evidence without dropping distinct panel pairs. Record why a plausible match was retained, rejected or left unresolved. Compare all findings with the originals. Preserve supported observations missed by the software. Track independent AI, mathematical and combined findings separately. Document skipped checks and coverage gaps.
 
 ## Run the six checks only on a cleared reader packet
 
